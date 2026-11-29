@@ -1082,11 +1082,17 @@ $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
 function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
 function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.po||e.dead)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
-function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(w>=5)l.push('healer');if(w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
+function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(G.key==='insane'?G.wave>=4:w>=5)l.push('healer');if(G.key==='insane'?G.wave>=6:w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
 function lordN(u){return u.k!='lord'&&G.units.some(function(l){return l.k=='lord'&&Math.hypot(l.x-u.x,l.y-u.y)<170})}
 function inv(e){return e.ty=='ghost'&&e.t%3>1.5}
 var ROUND_WAVES={easy:10,medium:15,hard:20,insane:30};
 var FINAL_HP={easy:3000,medium:6500,hard:11500,insane:26000};
+const CAMPAIGN_WIN_COINS={easy:500,medium:800,hard:1200,insane:2100};
+function victoryBonus(battle){return CAMPAIGN_WIN_COINS[battle.key]??500*battle.d.bm}
+function mapVictoryBonus(battle){
+  const multiplier=MP[battle.map]?.rw||1;
+  return Math.round(500*(multiplier-1)*(battle.d.bm||1));
+}
 function roundWaveLimit(key){return ROUND_WAVES[key]||10}
 function battleWaveLimit(){return G.tester?.waves??roundWaveLimit(G.key)}
 function roundBossSpec(key,wave,limit){
@@ -1249,9 +1255,12 @@ function upd(dt){
  G.en=G.en.filter(function(e){return!e.dead});G.shots=G.shots.filter(function(s){return(s.t-=dt)>0});
  if(G.past){PastMachine.update(dt);hud();return}
  if(G.god&&G.lives<1)G.lives=1;if(G.lives<=0){G.lives=0;if(G.key=='harvest'){thLose();hud();return}M.bank+=Math.floor(G.coins/2);return endGame(1,'База пала. Половина монет ушла в банк.')}
- if(G.run&&G.q==0&&!G.en.length&&!G.adminSpawns?.length){if(G.key=='harvest'){thClear();hud();return}G.run=false;G.next=6;G.coins+=60;AdminityShop.pay(G);M.seeds+=5;M.bank+=Math.round(80*G.d.bm)*(typeof prOn=='function'&&prOn()?2:1);if(G.key=='hw'){addCandy(10);bpTrack('waves',1);bpAdd(8)}if(G.key=='hk'&&G.wave<10)hkWave();if(G.key=='pr')prAdd(8,1);
+ if(G.run&&G.q==0&&!G.en.length&&!G.adminSpawns?.length){if(G.key=='harvest'){thClear();hud();return}G.run=false;G.next=6;G.coins+=60;AdminityShop.pay(G);M.seeds+=5;
+  const waveCoins=Math.round(80*G.d.bm)*(typeof prOn=='function'&&prOn()?2:1);
+  M.bank+=waveCoins;
+  if(ROUND_WAVES[G.key]&&G.coop?.g)G.coop.guestBase=(G.coop.guestBase||0)+waveCoins;if(G.key=='hw'){addCandy(10);bpTrack('waves',1);bpAdd(8)}if(G.key=='hk'&&G.wave<10)hkWave();if(G.key=='pr')prAdd(8,1);
   if(G.tester&&G.wave>=G.tester.waves)return endGame(2,'Тест пройден.');
-  if(!G.tester&&G.wave>=battleWaveLimit()&&G.key!='inf'){M.done[G.key]=1;if(G.key=='hw'){addCandy(150);M.hq.wins++;bpAdd(100)}M.bank+=Math.floor(500*G.d.bm+G.coins);endGame(2,G.key=='hw'?'Тыквенный Король повержен! +150 🍬. Загляни во вкладку «Хэллоуин».':'Победа! Бонус в банк. Загляни в лобби за новыми Верити.')}else{save();say('Волна пройдена: +60 монет, +5 семечек.');if(G.key=='inf'&&!G.tester)infClear()}}
+  if(!G.tester&&G.wave>=battleWaveLimit()&&G.key!='inf'){M.done[G.key]=1;if(G.key=='hw'){addCandy(150);M.hq.wins++;bpAdd(100)}M.bank+=Math.floor(victoryBonus(G)+G.coins);endGame(2,G.key=='hw'?'Тыквенный Король повержен! +150 🍬. Загляни во вкладку «Хэллоуин».':'Победа! Бонус в банк. Загляни в лобби за новыми Верити.')}else{save();say('Волна пройдена: +60 монет, +5 семечек.');if(G.key=='inf'&&!G.tester)infClear()}}
  hud()}
 function orbityAttack(unit,target,damage,[px,py],phaseTwo){
   hit(target,damage);
@@ -3192,9 +3201,20 @@ function coBar(){var b=$('cobar');if(!b)return;var on=G&&((G.coop&&G.coop.g)||G.
 async function coSay(i){if(Date.now()-(coSay.t||0)<2500)return;coSay.t=Date.now();try{if(G.guest)await db('rooms/'+CO.host+'/a',{m:'POST',b:{ty:'m',m:i,t:{'.sv':'timestamp'}}});else if(G.coop){G.coop.hm={m:i,t:Date.now()}}say('Ты: '+COPH[i])}catch(e){}}
 /* ---------- хост ---------- */
 async function coOpen(){if(!onOk()||!M.fb||!M.fb.nick||!M.coop||!G||!coOkMode(G.key))return;try{await onAuth();var r=await db('rooms/'+ON.uid,{m:'PUT',b:{n:M.fb.nick,c:onCode(ON.uid),k:G.key,m:G.map||'',o:true,t:{'.sv':'timestamp'}}});if(!r.ok){say('Не удалось открыть комнату для друзей.');return}
- G.coop={g:null,gn:'',hm:null};G.gc=G.d.co;G.eid=0;CO.endT=0;CO.room=ON.uid;coChip('🤝 Комната открыта · ждём друга');clearInterval(CO.iv);CO.iv=setInterval(coHostTick,500);say('Комната открыта: друзья могут подключиться через «Друзья 👥».')}catch(e){say('Нет связи с сервером: комната не открыта.')}}
+ G.coop={g:null,gn:'',hm:null,guestBase:0};G.gc=G.d.co;G.eid=0;CO.endT=0;CO.room=ON.uid;coChip('🤝 Комната открыта · ждём друга');clearInterval(CO.iv);CO.iv=setInterval(coHostTick,500);say('Комната открыта: друзья могут подключиться через «Друзья 👥».')}catch(e){say('Нет связи с сервером: комната не открыта.')}}
 async function coClose(){clearInterval(CO.iv);CO.iv=null;var r=CO.room;CO.room=null;coChip('');if(r)try{await db('rooms/'+r,{m:'DELETE'})}catch(e){}}
-function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():undefined,adminTest:!!G.adminTest,l:G.lives,lv:G.d.lv,f:Math.round(G.fear||0),c:Math.floor(G.coins),gc:Math.floor(G.gc||0),r:G.run?1:0,nx:Math.ceil(G.next||0),ov:G.over||0,p2:G.p2?1:0,cl:G.cool>0?1:0,hn:M.fb.nick,
+function campaignGuestPayout(battle){
+  if(!battle.over||!ROUND_WAVES[battle.key])return;
+  const win=battle.over===2;
+  return {
+    guest:battle.coop?.g||null,
+    joinedAt:battle.coop?.joinedAt??null,
+    bank:(battle.coop?.guestBase||0)+Math.floor((battle.gc||0)*(win?1:.5))+
+      (win?victoryBonus(battle)+mapVictoryBonus(battle):0)
+  };
+}
+function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():undefined,adminTest:!!G.adminTest,
+ campaignPayout:campaignGuestPayout(G),l:G.lives,lv:G.d.lv,f:Math.round(G.fear||0),c:Math.floor(G.coins),gc:Math.floor(G.gc||0),r:G.run?1:0,nx:Math.ceil(G.next||0),ov:G.over||0,p2:G.p2?1:0,cl:G.cool>0?1:0,hn:M.fb.nick,
  u:G.units.map(function(u){
    const row=[u.k,u.cx,u.cy,u.og?1:0,Math.round(u.x),Math.round(u.y),u.upgradeLevel||1];
    const charged=TicketLimitedBattle.charged(u,G.ticketBattleTime);
@@ -3225,19 +3245,24 @@ async function coHostTick(){
     if(posted.ok&&battle.past&&outcome&&!battle.past.finalSentAt)battle.past.finalSentAt=performance.now();
     if(battle.over){
       if(!CO.endT)CO.endT=Date.now();
-      if(Date.now()-CO.endT>12000){coClose();return}
+      if(Date.now()-CO.endT>12000)coClose();
+      return;
     }
     CO.jt++;
     if(CO.jt%4===0){
       const response=await db(route+'/j');
       if(!current())return;
       const guest=response.ok&&response.j?.u?response.j:null;
-      if(guest&&battle.coop.g!==guest.u){
-        battle.coop.g=guest.u;battle.coop.gn=guest.n;battle.gc=Math.max(battle.gc||0,battle.d.co);
+      if(guest&&(battle.coop.g!==guest.u||battle.coop.joinedAt!==guest.t)){
+        if(battle.coop.creditedGuest!==guest.u){
+          battle.coop.guestBase=0;
+          battle.coop.creditedGuest=guest.u;
+        }
+        battle.coop.g=guest.u;battle.coop.gn=guest.n;battle.coop.joinedAt=guest.t;
         frToast(onAv(guest.n||'?')+'<b>'+esc(guest.n)+'</b> подключился к игре! 🤝');
         say(guest.n+' играет вместе с тобой! Враги стали крепче.');
         tone(660,.2,'triangle',.1,990);coBar();
-      }else if(!guest&&battle.coop.g){
+      }else if(response.ok&&!guest&&battle.coop.g){
         say((battle.coop.gn||'Друг')+' вышел из игры.');battle.coop.g=null;coBar();
       }
       coChip(battle.coop.g?'🤝 С тобой: '+battle.coop.gn:'🤝 Комната открыта · ждём друга');
@@ -3261,11 +3286,68 @@ function coApply(a){if(!G||G.over)return;if(G.past&&a.ty==='m'&&a.m===6){PastMac
 (function(){var u0=upd;upd=function(dt){if(G&&G.guest){coGuestUpd(dt);return}if(!G||!G.coop||!G.coop.g)return u0(dt);var c0=G.coins;u0(dt);if(!G)return;var dc=G.coins-c0;if(dc>0)G.gc=(G.gc||0)+dc;G.en.forEach(function(e){if(!e.cx2){e.cx2=1;e.hp*=1.35;e.max*=1.35}})}})();
 (function(){var s0=scr;scr=function(n){if(cur=='game'&&n!='game'){if(CO.room)coClose();if(G&&G.guest)coLeave()}s0(n)}})();
 /* ---------- гость ---------- */
-async function coJoin(h,hn){if(!onOk()||!M.fb||!M.fb.nick)return;try{await onAuth();var o=await db('rooms/'+h);if(!o.ok||!o.j||!o.j.o){frMsg('Комната уже закрыта.');return}if(o.j.j&&o.j.j.u&&o.j.j.u!=ON.uid){frMsg('К '+hn+' уже кто-то подключился.');return}if(!coOkMode(o.j.k)){frMsg('Этот режим пока нельзя играть вместе.');return}
-  var r=await db('rooms/'+h+'/j',{m:'PUT',b:{u:ON.uid,n:M.fb.nick,t:{'.sv':'timestamp'}}});if(!r.ok){frMsg('Не получилось подключиться. Вы точно друзья?');return}
-  CO.host=h;CO.last=null;CO.lt=0;CO.miss=0;CO.joining=1;LOSKIP=1;try{MAPNEXT=o.j.m||'meadow';startNow(o.j.k)}finally{LOSKIP=0;CO.joining=0}G.guest=1;G.pets=[];G.coop=null;G.en=[];G.units=[];G.coins=G.d.co;G.hn=hn;petBar();hkBar();document.body.classList.add('coopg');coChip('🤝 Ты в игре у '+hn);say('Ты подключился к '+hn+'! Ставь своих Верити на свободные клетки. Твои монеты — свои.');coBar();clearInterval(CO.iv);CO.iv=setInterval(coGuestTick,400)}catch(e){frMsg('Нет связи с сервером.')}}
-async function coLeave(){clearInterval(CO.iv);CO.iv=null;var h=CO.host;CO.host=null;document.body.classList.remove('coopg');coChip('');if(h)try{await db('rooms/'+h+'/j',{m:'DELETE'})}catch(e){}}
-async function coGuestTick(){if(!G||!G.guest||!CO.host)return;if(CO.busy)return;CO.busy=1;try{var r=await db('rooms/'+CO.host+'/sn');if(r.ok&&r.j&&r.j.s){var s=JSON.parse(r.j.s);coApplySnap(s)}else if(r.ok&&!r.j){coHostGone()}else{CO.miss=(CO.miss||0)+1;if(CO.miss>25)coHostGone()}}catch(e){CO.miss=(CO.miss||0)+1;if(CO.miss>25)coHostGone()}CO.busy=0}
+async function coJoin(h,hn){
+  if(!onOk()||!M.fb?.nick||CO.entering)return;
+  CO.entering=true;
+  const route='rooms/'+h;
+  try{
+    await onAuth();
+    const room=await db(route);
+    if(!room.ok||!room.j?.o||room.j.sn?.s&&JSON.parse(room.j.sn.s).ov){
+      frMsg('Комната уже закрыта.');
+      return;
+    }
+    if(!coOkMode(room.j.k)){frMsg('Этот режим пока нельзя играть вместе.');return}
+
+    const member=await db(route+'/j',{etag:true});
+    if(!member.ok||member.j?.u&&member.j.u!==ON.uid){
+      frMsg('К '+hn+' уже кто-то подключился.');
+      return;
+    }
+    const result=await db(route+'/j',{m:'PUT',ifMatch:member.etag,b:{
+      u:ON.uid,n:M.fb.nick,t:{'.sv':'timestamp'}
+    }});
+    if(!result.ok){frMsg('Не получилось подключиться. Проверь, свободна ли комната.');return}
+
+    const joinedAt=Number.isFinite(result.j?.t)?result.j.t:(await db(route+'/j')).j?.t;
+    CO.host=h;CO.last=null;CO.lt=0;CO.miss=0;CO.joining=1;
+    LOSKIP=1;
+    try{MAPNEXT=room.j.m||'meadow';startNow(room.j.k)}finally{LOSKIP=0;CO.joining=0}
+    G.guest=1;G.joinedAt=joinedAt;G.pets=[];G.coop=null;G.en=[];G.units=[];G.coins=G.d.co;G.hn=hn;
+    petBar();hkBar();document.body.classList.add('coopg');coChip('🤝 Ты в игре у '+hn);
+    say('Ты подключился к '+hn+'! Ставь своих Верити на свободные клетки. Твои монеты — свои.');
+    coBar();clearInterval(CO.iv);CO.iv=setInterval(coGuestTick,400);
+  }catch(e){frMsg('Нет связи с сервером.')}
+  finally{CO.entering=false}
+}
+async function coLeave(){
+  clearInterval(CO.iv);CO.iv=null;
+  const host=CO.host, joinedAt=G?.joinedAt;
+  CO.host=null;
+  document.body.classList.remove('coopg');coChip('');
+  if(!host)return;
+  const route='rooms/'+host+'/j';
+  try{
+    const member=await db(route,{etag:true});
+    if(member.ok&&member.j?.u===ON.uid&&member.j.t===joinedAt){
+      await db(route,{m:'DELETE',ifMatch:member.etag});
+    }
+  }catch(e){}
+}
+async function coGuestTick(){
+  if(!G?.guest||!CO.host||CO.busy)return;
+  CO.busy=1;
+  const battle=G, host=CO.host;
+  const current=()=>G===battle&&CO.host===host;
+  try{
+    const response=await db('rooms/'+host+'/sn');
+    if(current()&&response.ok&&response.j?.s){
+      coApplySnap(JSON.parse(response.j.s));
+      return;
+    }
+  }catch(e){}finally{CO.busy=0}
+  if(current()&&++CO.miss>25)coHostGone();
+}
 function coHostGone(){if(!G||!G.guest||G.over)return;if(G.past){PastMachine.lostConnection();coLeave();return}G.over=1;clearInterval(CO.iv);$('end').className='';$('et').textContent=(G.hn||'Хост')+' закрыл игру. Твои монеты: '+Math.floor(G.coins/2)+' ушли в банк.';M.bank+=Math.floor(G.coins/2);save();coLeave()}
 function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/1000):.5;CO.lt=now;CO.miss=0;
  G.wave=s.w;G.lives=s.l;G.fear=s.f;G.coins=s.gc;G.run=!!s.r;G.next=s.nx;G.p2=!!s.p2;G.cool=s.cl?1:0;if(ROUND_WAVES[G.key])G.d={...G.d,boss:roundBossSpec(G.key,G.wave,roundWaveLimit(G.key))||DF[G.key].boss};
@@ -3290,7 +3372,37 @@ function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/100
  G.glitchTurkeys=(s.gt||[]).map(([id,d])=>({id,d:previousTurkeys.get(id)??d,target:d}));
  (s.s||[]).forEach(function(q){G.shots.push({a:q[0],b:q[1],c:q[2],e:q[3],t:.12,col:q[4]||undefined})});if(G.shots.length>60)G.shots.splice(0,G.shots.length-60);
  if(s.hm&&(!CO.hmT||s.hm.t>CO.hmT)){CO.hmT=s.hm.t;if(COPH[s.hm.m])frToast('<b>'+esc(s.hn)+':</b> '+esc(COPH[s.hm.m]))}
- hud();if(G.past){PastMachine.receive(s);return}if(s.ov&&!G.over){G.over=s.ov;var win=s.ov==2,bank=Math.floor(G.coins/2)+(win?300:0);M.bank+=bank;if(win){M.gem=(M.gem||0)+2;if(!s.adminTest)simonityQuestWin()}save();$('end').className='';$('et').textContent=(win?'🎉 Победа вместе с '+s.hn+'!':'База пала… Вы держались вместе до волны '+s.w+'.')+' +'+bank+' 🪙 в банк'+(win?', +2 💎':'')+'.';clearInterval(CO.iv);setTimeout(coLeave,1500)}}
+ hud();
+ if(G.past){PastMachine.receive(s);return}
+ if(s.ov&&!G.over)finishGuestRound(s);
+}
+function finishGuestRound(state){
+  const battle=G, win=state.ov===2;
+  const payout=ROUND_WAVES[battle.key]?state.campaignPayout:null;
+  const eligible=!payout||payout.guest===ON.uid&&Number.isFinite(battle.joinedAt)&&payout.joinedAt===battle.joinedAt;
+  const bank=payout?(eligible&&Number.isSafeInteger(payout.bank)?Math.max(0,payout.bank):0):
+    Math.floor(battle.coins/2)+(win?300:0);
+  const gems=win&&eligible?2:0;
+
+  const previousBank=M.bank, previousGems=M.gem, previousQuest=M.done.simonityQuest;
+  M.bank+=bank;
+  if(gems){
+    M.gem=(M.gem||0)+gems;
+    if(!state.adminTest)simonityQuestWin();
+  }
+  if(!save()){
+    M.bank=previousBank;M.gem=previousGems;
+    if(previousQuest===undefined)delete M.done.simonityQuest;
+    else M.done.simonityQuest=previousQuest;
+    return;
+  }
+  battle.over=state.ov;
+  $('end').className='';
+  $('et').textContent=(win?'🎉 Победа вместе с '+state.hn+'!':'База пала… Вы держались вместе до волны '+state.w+'.')+
+    (eligible?' +'+bank+' 🪙 в банк'+(gems?', +'+gems+' 💎':'')+'.':' Награда доступна участнику боя.');
+  clearInterval(CO.iv);
+  setTimeout(()=>{if(G===battle)coLeave()},1500);
+}
 function coGuestUpd(dt){
  if(!G.over)for(const turkey of G.glitchTurkeys||[]){
    turkey.d=Math.max(turkey.target,turkey.d-GLITCH_TURKEY_SPEED*2*dt);
@@ -3637,7 +3749,7 @@ function mapFx(){var id=G.map,t=performance.now()/1000;if(!id||!MP[id]||id=='mea
  if(m=='jungle'){G.vt-=dt;if(G.vt<=0){G.vt=4+Math.random()*3;var c=G.en.filter(function(e){return!e.boss&&!e.dead});if(c.length){var e=c[Math.floor(Math.random()*c.length)];e.vine=1.5;e.stun=Math.max(e.stun||0,1.5)}}G.en.forEach(function(e){if(e.vine>0)e.vine-=dt})}
  if(m=='beach'){G.tt-=dt;if(G.tide>0)G.tide-=dt;if(G.tt<=0&&G.en.length){G.tt=25;G.tide=1;G.en.forEach(function(e){if(!e.boss)e.d=Math.max(0,e.d-C*1.2);else e.d=Math.max(0,e.d-C*.4)});say('🌊 Прилив отбросил врагов назад!')}}
  if(m=='void'){G.en.forEach(function(e){if(e.jmp>0)e.jmp-=dt;else if(!e.boss&&Math.random()<dt*.06){e.d=Math.min(tot-C,e.d+C*1.5);e.jmp=.5}})}}})();
-(function(){var e0=endGame;endGame=function(w,t){if(G&&G.map&&w==2&&MP[G.map].rw){var bonus=Math.round(500*(MP[G.map].rw-1)*(G.d.bm||1));M.bank+=bonus;t+=' Бонус карты «'+MP[G.map].n+'»: +'+bonus+' 🪙.';M.mapw=M.mapw||{};M.mapw[G.map]=1}e0(w,t)}})();
+(function(){var e0=endGame;endGame=function(w,t){if(G&&G.map&&w==2&&MP[G.map].rw){var bonus=mapVictoryBonus(G);M.bank+=bonus;t+=' Бонус карты «'+MP[G.map].n+'»: +'+bonus+' 🪙.';M.mapw=M.mapw||{};M.mapw[G.map]=1}e0(w,t)}})();
 function mapThumb(id,w,h){return mapThumbCv(id,w,h).toDataURL()}
 function mapThumbCv(id,w,h){var cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;var c=cv2.getContext('2d'),m=MP[id],sx=w/640,sy=h/400,pts=m.pts?m.pts.map(function(p){return[(p[0]+.5)*C,(p[1]+.5)*C]}):PT0;
  for(var i=0;i<16;i++)for(var j=0;j<10;j++){c.fillStyle=m.g[(i+j)%2];c.fillRect(i*C*sx,j*C*sy,C*sx+1,C*sy+1)}if(m.water!=null){c.fillStyle='#3ab0d8';c.fillRect(0,m.water*C*sy,w,C*sy)}
