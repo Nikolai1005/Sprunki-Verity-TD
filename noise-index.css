@@ -1,0 +1,55 @@
+#noise-index-entry {
+  color:#f2dfff;
+  background:#30203f;
+  border-color:#9068ae;
+}
+
+.noise-index {
+  color:#fff3ff;
+  font-family:system-ui,sans-serif;
+}
+
+.noise-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.noise-filters button[aria-pressed="true"] {
+  background:#e2a8ff;
+  border-color:#edc7ff;
+  color:#251335;
+}
+
+.noise-note {color:#dec9e9;font-size:.86rem;margin:10px 0}
+.noise-cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));
+  gap:9px;
+  max-height:min(58vh,540px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:2px 5px 4px 2px;
+}
+.noise-card {
+  display:grid;
+  grid-template-columns:58px minmax(0,1fr);
+  align-items:start;
+  gap:9px;
+  padding:9px;
+  border:1px solid #715384;
+  border-radius:10px;
+  background:#231931;
+}
+.noise-card.noise-variant {
+  border-color:#c287e6;
+  background:#342047;
+}
+.noise-card img {width:58px;height:58px;background:#171023;border-radius:8px}
+.noise-card h3 {color:#fff3ff;font-size:.98rem;line-height:1.2;margin:3px 0 4px}
+.noise-kind {color:#e1b6f3;font-size:.73rem}
+.noise-card p {color:#ebd9ef;font-size:.81rem;line-height:1.34;margin:0 0 7px}
+.noise-card dl {display:flex;flex-wrap:wrap;gap:5px 9px;margin:0;color:#e5cfee}
+.noise-card dl div {display:flex;gap:4px;align-items:baseline}
+.noise-card dt {font-size:.69rem}
+.noise-card dd {margin:0;color:#fff3ff;font-size:.75rem;font-weight:700;white-space:nowrap}

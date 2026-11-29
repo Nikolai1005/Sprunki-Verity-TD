@@ -709,6 +709,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.81">
 <link rel="stylesheet" href="timeline.css?v=1.80">
+<link rel="stylesheet" href="noise-index.css">
 </head><body><div class="w">
 <header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.82</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
@@ -720,7 +721,9 @@ body.ap-arena #modal {z-index:500}
   <button type="button" id="adminity-shop-entry" hidden>Лавка Adminity</button>
   <button type="button" id="past-entry" hidden><canvas id="past-cover" width="960" height="220" aria-hidden="true"></canvas><span><b>Ивент прошлого</b><small id="past-entry-note">40 миссий по истории Sprunki Verity TD</small></span><span class="past-entry-arrow" aria-hidden="true">›</span></button>
   <p id="vault-schedule" class="mu" hidden></p>
-  <button type="button" id="br-menu"><img id="br-card-art" alt=""><span><strong>БОСС РАШ</strong><small>Тюрьма боссов · арена</small></span></button><h2>Выбери сложность</h2><div class="dg" id="diffs"></div>
+  <button type="button" id="br-menu"><img id="br-card-art" alt=""><span><strong>БОСС РАШ</strong><small>Тюрьма боссов · арена</small></span></button>
+  <div class="row"><h2>Выбери сложность</h2><button type="button" id="noise-index-entry">Индекс Шумов</button></div>
+  <div class="dg" id="diffs"></div>
 </section>
 <section id="game" class="hide">
 <div id="tester-battle" hidden><span><b>Тестовый бой</b><small id="tester-battle-title"></small></span><button type="button" id="tester-leave-battle">В Тестерку</button></div>
@@ -1082,7 +1085,7 @@ $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
 function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
 function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.po||e.dead)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
-function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(G.key==='insane'?G.wave>=4:w>=5)l.push('healer');if(G.key==='insane'?G.wave>=6:w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
+function pick(){if(ROUND_WAVES[G.key])return CampaignNoise.pick(G.key,G.wave);var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(w>=5)l.push('healer');if(w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
 function lordN(u){return u.k!='lord'&&G.units.some(function(l){return l.k=='lord'&&Math.hypot(l.x-u.x,l.y-u.y)<170})}
 function inv(e){return e.ty=='ghost'&&e.t%3>1.5}
 var ROUND_WAVES={easy:10,medium:15,hard:20,insane:30};
@@ -1104,12 +1107,17 @@ function roundBossSpec(key,wave,limit){
   return null;
 }
 function startWave(){if(G.past)return PastMachine.startWave();if(G.key=='harvest')return thWave();G.wave++;G.run=true;var spec=roundBossSpec(G.key,G.wave,battleWaveLimit());if(ROUND_WAVES[G.key])G.d={...G.d,boss:spec||DF[G.key].boss};G.boss=ROUND_WAVES[G.key]?!!spec:G.wave===battleWaveLimit();G.q=Math.round((G.boss?12:ROUND_WAVES[G.key]?Math.min(48,6+3*G.wave):6+3*G.wave)*G.d.cn);G.sp=0;say(G.boss?(spec?.mini?'Мини-босс: ':'Босс: ')+G.d.boss.n+'!':'Волна '+G.wave);if(G.key=='hw'){var ph=hwPh();G.ban={t:2.5,s:G.boss?'ТЫКВЕННЫЙ КОРОЛЬ':PHN[ph].toUpperCase()};if(!G.boss)say('Волна '+G.wave+': '+{dusk:'Сумерки. Враги слабее, Страх копится быстрее.',mid:'Полночь. Враги сильнее, а вторая фаза бьёт на 50% сильнее.',hour:'Час Тыквы. Конфет втрое больше, но приходят призраки.'}[ph])}}
-function createWaveEnemy(type,boss=false,wave=G.wave){
-  const stats=ET[type], bossStats=G.d.boss;
-  const hp=boss?bossStats.hp:(30+wave*18)*stats.hp*G.d.hp;
-  const baseSpeed=38+wave*2;
-  const speed=boss?bossStats.v:(ROUND_WAVES[G.key]?Math.min(85,baseSpeed):baseSpeed)*stats.v*G.d.sp;
+function createWaveEnemy(type,boss=false,wave=G.wave,noiseVariant){
+  const family=ET[type], bossStats=G.d.boss;
+  const variant=CampaignNoise.variantFor(noiseVariant,type);
+  const {hp,speed}=boss ? {hp:bossStats.hp,speed:bossStats.v} : ROUND_WAVES[G.key]
+    ? CampaignNoise.stats(G.key,type,wave,variant)
+    : {hp:(30+wave*18)*family.hp*G.d.hp,speed:(38+wave*2)*family.v*G.d.sp};
   const enemy={d:0,hp,max:hp,v:speed,sl:0,burn:0,vul:0,t:0,ty:type,boss,bt:0};
+  if(variant){
+    enemy.noiseVariant=noiseVariant;
+    if(variant.heal)enemy.noiseHeal=variant.heal;
+  }
   if(G.key==='hw')hwSpawn(enemy);
   return enemy;
 }
@@ -1162,7 +1170,9 @@ function upd(dt){
      G.sp=G.boss?1.4:.8;
      G.q--;
      const boss=G.boss&&G.q===0;
-     G.en.push(createWaveEnemy(boss?'walker':pick(),boss));
+     const type=boss?'walker':pick();
+     const variant=boss?undefined:CampaignNoise.nextVariant(G,type);
+     G.en.push(createWaveEnemy(type,boss,G.wave,variant));
    }
  }
  tickAdminSpawns(dt);
@@ -1251,7 +1261,7 @@ function upd(dt){
     }
   }
   var sk=e.ty==='adminBoss'?0:G.d.boss.sk;if(e.boss){if(e.thBoss)thBossThink(e);if(sk==4)king(e,dt);if((sk==1||sk==3)&&!(e.nul>0))e.hp=Math.min(e.max,e.hp+25*dt);e.bt+=dt;if(sk==3&&e.bt>5){e.bt=0;G.en.push(mk('runner',e.d),mk('runner',e.d))}}
-  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
+  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+(e.noiseHeal??5)*dt)});
   if(e.stun>0){e.stun-=dt;return}
   var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;e.d+=e.v*Math.min(s,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt))*rg*dt*thMoveFactor();if(e.d>=tot){e.dead=1;G.lives-=e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
  G.en=G.en.filter(function(e){return!e.dead});G.shots=G.shots.filter(function(s){return(s.t-=dt)>0});
@@ -1367,8 +1377,8 @@ function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.key=='harvest')thDr
   if(u.k==='cadentity')drawCadentityCharge(u,p2);
  });
  G.shots.forEach(function(s){x.strokeStyle=s.col;x.lineWidth=3;x.beginPath();x.moveTo(s.a,s.b-4);x.lineTo(s.c,s.e);x.stroke()});
- G.en.forEach(function(e){var p=pos(e.d);if(G.past&&PastMachine.drawEnemy(x,e,p))return;if(e.ty==='adminBoss'){drawAdminBoss(e,p);return}var T=ET[e.ty],r=e.boss?(G.d.boss.final?38:G.d.boss.mini?28:26):T.r;if(G.key=='hw'&&hwDrawE(e,p))return;if(G.key=='harvest'){thDrawEnemy(e,p);return}x.globalAlpha=inv(e)?.3:1;if(e.boss&&G.d.boss.final){var glow=x.createRadialGradient(p[0],p[1],r*.5,p[0],p[1],r+18);glow.addColorStop(0,G.d.boss.col);glow.addColorStop(1,'transparent');x.fillStyle=glow;x.beginPath();x.arc(p[0],p[1],r+18,0,7);x.fill()}x.fillStyle=e.po?'#6a1fc2':e.boss?G.d.boss.col:(e.burn>0?'#7a2a1a':T.c);x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();
-  x.fillStyle='#fff';x.fillRect(p[0]-r*.5,p[1]-r*.25,r*.25,r*.25);x.fillRect(p[0]+r*.25,p[1]-r*.25,r*.25,r*.25);
+ G.en.forEach(function(e){var p=pos(e.d);if(G.past&&PastMachine.drawEnemy(x,e,p))return;if(e.ty==='adminBoss'){drawAdminBoss(e,p);return}var T=ET[e.ty],r=e.boss?(G.d.boss.final?38:G.d.boss.mini?28:26):T.r;if(G.key=='hw'&&hwDrawE(e,p))return;if(G.key=='harvest'){thDrawEnemy(e,p);return}x.globalAlpha=inv(e)?.3:1;if(e.boss&&G.d.boss.final){var glow=x.createRadialGradient(p[0],p[1],r*.5,p[0],p[1],r+18);glow.addColorStop(0,G.d.boss.col);glow.addColorStop(1,'transparent');x.fillStyle=glow;x.beginPath();x.arc(p[0],p[1],r+18,0,7);x.fill()}if(!CampaignNoise.drawVariant(x,e,p,r)){x.fillStyle=e.po?'#6a1fc2':e.boss?G.d.boss.col:(e.burn>0?'#7a2a1a':T.c);x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();
+  x.fillStyle='#fff';x.fillRect(p[0]-r*.5,p[1]-r*.25,r*.25,r*.25);x.fillRect(p[0]+r*.25,p[1]-r*.25,r*.25,r*.25);}
   if(e.boss){x.fillStyle='#ffd21f';x.fillRect(p[0]-14,p[1]-r-10,28,8);if(G.d.boss.final){x.save();x.strokeStyle='#ffd978';x.lineWidth=3;x.beginPath();x.arc(p[0],p[1],r-4,0,7);x.stroke();x.fillStyle='#fff4d2';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(Math.ceil(e.hp)+' HP',p[0],p[1]+r+13);x.restore()}}
   x.fillStyle='#000';x.fillRect(p[0]-r,p[1]-r-8,r*2,4);x.fillStyle=e.po?'#c08cff':e.boss?'#ff5a5a':'#4cd04c';x.fillRect(p[0]-r,p[1]-r-8,r*2*Math.max(0,e.hp/e.max),4);x.globalAlpha=1});
  if(G.past)PastMachine.drawEffects(x);drawOrbityMarks();TicketLimitedBattle.drawEffects(x,G);drawHackeTurkity();RiftReward.drawEffects(x);phDraw();bpUnitsDraw();meleeDraw();if(G.key=='hw')hwFog();if(G.key=='inf')infFx();if(G.key=='hk')hkFx();if(G.key=='pr')prFx();apFireDraw();drawUI();if(G.key=='harvest'){thDrawDrops();thDrawBattleNotice()}if(G.p2&&G.cool<=0){x.fillStyle='rgba(180,0,0,.14)';x.fillRect(0,0,640,400)}}
@@ -3230,6 +3240,10 @@ function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():und
    const marked=TicketLimitedBattle.marked(e,G.ticketBattleTime);
    if(e.orbitMark||e.orbitRevision||marked)row.push(e.orbitMark?1:0,e.orbitRevision||0);
    if(marked)row.push(1);
+   if(e.noiseVariant){
+     while(row.length<11)row.push(0);
+     row.push(e.noiseVariant);
+   }
    return row;
  }),
  gt:(G.glitchTurkeys||[]).map(turkey=>[turkey.id,Math.round(turkey.d)]),
@@ -3367,6 +3381,7 @@ function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/100
    e.hp=a[3];e.max=a[4];e.boss=a[5]==1;e.sh=a[6]?1:0;e.hackVisual=Boolean(a[7]);
    e.orbitVisual=Boolean(a[8]);e.orbitRevision=revision;
    e.ticketPoleVisual=a[10]===1;
+   e.noiseVariant=G.key===a[11]&&CampaignNoise.variantFor(a[11],e.ty)?a[11]:undefined;
    G.hasTicketEffects||=e.ticketPoleVisual;
    return e;
  });
@@ -8729,6 +8744,7 @@ function lrSceneCage(c,t){
         <label>Карта <select id="tester-map" required></select></label>
         <label>Количество волн <input type="number" id="tester-waves" min="1" max="30" value="10" required></label>
       </div>
+      <button type="button" id="tester-noise-index">Индекс Шумов</button>
       <h3>Команда Верити <small id="tester-count"></small></h3>
       <div class="tester-actions">
         <select id="tester-unit" aria-label="Выбрать Верити"></select>
@@ -8779,4 +8795,5 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.81"></script>
+<script src="noise-index.js"></script>
 </body></html>
