@@ -934,10 +934,10 @@ lovity:{n:'Lovity',cost:120,dmg:5,rate:.8,rng:95,col:'#ff7ac8',d:'Замедля
 cruelity:{n:'Cruelity',cost:200,dmg:30,rate:1,rng:85,col:'#e6261f',d:'Каждый 4-й удар крит'},
 pumpkinity:{n:'Pumpkinity',cost:250,dmg:10,rate:.9,rng:100,col:'#ff8a1f',d:'Поджог и взрывы'},
 sadity:{n:'Sadity',cost:130,dmg:6,rate:.9,rng:95,col:'#8a3fd0',d:'+25% урона по цели. Фаза 2: +50%'},
-moggity:{n:'Moggity',cost:140,dmg:8,rate:1.1,rng:90,col:'#f2b705',d:'Оглушает. Фаза 2: массовое оглушение'},
-falsity:{n:'Falsity',cost:180,dmg:10,rate:.8,rng:100,col:'#2f6fe0',d:'Отбрасывает назад. Фаза 2: копии взрываются'},
+moggity:{n:'Moggity',cost:140,dmg:8,rate:1.1,rng:95,col:'#f2b705',d:'Оглушает. Фаза 2: массовое оглушение. Боссы обычных сложностей оглушаются на 0,25 с не чаще раза в 2 с.'},
+falsity:{n:'Falsity',cost:180,dmg:10,rate:.8,rng:100,col:'#2f6fe0',d:'Отбрасывает назад. Фаза 2: копии взрываются. Боссы обычных сложностей отступают на 8 пикселей не чаще раза в 2 с.'},
 galaxity:{n:'Galaxity',cost:300,dmg:22,rate:1.6,rng:110,col:'#3b2a8a',d:'Метеориты. Фаза 2: чёрная дыра'},
-demonity:{n:'Demonity',cost:320,dmg:16,rate:1,rng:105,col:'#222',d:'Убивает любого за 6 ударов (% HP), видит призраков. Фаза 2: вселяется во врага (x2 урон и HP)'},
+demonity:{n:'Demonity',cost:320,dmg:16,rate:1,rng:105,col:'#222',d:'Обычным врагам наносит около ⅙ макс. HP и видит призраков. Боссы обычных сложностей получают до 4% макс. HP за удар, с пределом 160 / 192 / 232 по уровню. Фаза 2: вселяется в обычного врага (×2 здоровье).'},
 batv:{n:'Bat Verity',cost:90,dmg:6,rate:.3,rng:90,col:'#5b3a8a',d:'Хэллоуин. Очень быстрые выстрелы-мыши. Фаза 2: бьёт сразу 3 цели'},
 ghostv:{n:'Ghost Verity',cost:150,dmg:9,rate:.8,rng:100,col:'#d8e0ff',d:'Хэллоуин. Видит призраков. Фаза 2: пугает врагов рядом с целью, они бегут назад'},
 vamp:{n:'Vampire Verity',cost:240,dmg:20,rate:1,rng:95,col:'#9b1b30',d:'Хэллоуин. Каждый 8-й удар лечит базу. Фаза 2: раз в 6 с выпивает 5% HP босса'},
@@ -950,7 +950,7 @@ const ORBIT_REWIND={every:4,phaseEvery:3,radius:52,limit:3,seconds:1,max:32,phas
 const CADENCE_COMBO={every:4,phaseEvery:3,bonus:.65};
 const VAULT_SALE_END=Date.parse('2026-12-12T00:00:00+03:00');
 const VAULT_TD_UNITS={
-  orbity:{n:'Orbity',rar:'Epic',limited:true,unlockTickets:14,cost:260,dmg:22,rate:1.05,rng:112,col:'#61dfff',
+  orbity:{n:'Orbity',rar:'Epic',limited:true,unlockTickets:14,cost:235,dmg:22,rate:1.05,rng:112,col:'#61dfff',
     ability:'Орбитальная петля',
     d:`Каждый ${ORBIT_REWIND.every}-й выстрел помечает до ${ORBIT_REWIND.limit} обычных врагов рядом с целью. `+
       `Через ${ORBIT_REWIND.seconds} с они возвращаются к месту метки, максимум на ${(ORBIT_REWIND.max/C).toLocaleString('ru-RU')} клетки. `+
@@ -1123,6 +1123,20 @@ function tickAdminSpawns(dt){
   G.adminSpawnDelay=.4;
 }
 function endGame(w,t){if(w===2&&simonityQuestWin())t+=' Квест «Сигнал в метели» выполнен.';G.over=w;$('et').textContent=w==2?'ПОБЕДА':'ПОРАЖЕНИЕ';$('end').className='';say(t);save()}
+function isCampaignBoss(enemy){
+  return enemy.boss&&enemy.ty!=='adminBoss'&&Boolean(ROUND_WAVES[G.key]);
+}
+
+function moggityStun(enemy,seconds){
+  if(enemy.dead)return;
+  if(isCampaignBoss(enemy)){
+    if(enemy.moggityResist>0)return;
+    enemy.moggityResist=2;
+    seconds=.25;
+  }
+  enemy.stun=Math.max(enemy.stun||0,seconds);
+}
+
 function upd(dt){
  if(G.past?.paused)return;
  if(G.key=='harvest'&&!thOn()){thExpire();return}
@@ -1167,10 +1181,31 @@ function upd(dt){
   else if(u.k=='lovity'){tg.sl=1.5;tg.slp=P2?.8:.5;if(P2&&!tg.boss)tg.d=Math.max(0,tg.d-70);else if(u.n%12==0&&G.lives<G.d.lv)G.lives++;hit(tg,d)}
   else if(u.k=='pumpkinity'){if(P2)aoe(p[0],p[1],70,d*1.4);else{tg.burn=3;hit(tg,d)}}
   else if(u.k=='sadity'){tg.vul=3;tg.vm=P2?1.5:1.25;hit(tg,d)}
-  else if(u.k=='moggity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&Math.hypot(q[0]-p[0],q[1]-p[1])<70)o.stun=1.2})}else tg.stun=.6;hit(tg,d)}
-  else if(u.k=='falsity'){if(P2)aoe(p[0],p[1],50,d);tg.d=Math.max(0,tg.d-(P2?60:25));hit(tg,d)}
+  else if(u.k=='moggity'){
+    if(P2)G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&Math.hypot(q[0]-p[0],q[1]-p[1])<70)moggityStun(o,1.2)});
+    else moggityStun(tg,.6);
+    hit(tg,d);
+  }
+  else if(u.k=='falsity'){
+    if(P2)aoe(p[0],p[1],50,d);
+    if(!isCampaignBoss(tg))tg.d=Math.max(0,tg.d-(P2?60:25));
+    else if(!tg.dead&&!(tg.falsityResist>0)){
+      tg.d=Math.max(0,tg.d-8);
+      tg.falsityResist=2;
+    }
+    hit(tg,d);
+  }
   else if(u.k=='galaxity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<90)o.d+=(tg.d-o.d)*.5})}aoe(p[0],p[1],P2?85:55,d)}
-  else if(u.k=='demonity'){hit(tg,tg.ty==='time_archon'?Math.min(tg.max/6+.5,d*2):tg.max/6+.5)}
+  else if(u.k=='demonity'){
+    const fraction=tg.max/6+.5;
+    if(isCampaignBoss(tg)){
+      // The fusion hit wrapper applies its multiplier after this calculation.
+      const limit=Math.min(tg.max*.04,160*(window.RoundUpgrades?.damage(u)||1));
+      hit(tg,limit/(u.hb||1));
+    }else{
+      hit(tg,tg.ty==='time_archon'?Math.min(fraction,d*2):fraction);
+    }
+  }
   else if(u.k=='monster'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(62,Math.hypot(p[0]-u.x,p[1]-u.y))};if(u.n%5==0)tg.stun=P2?1.5:1;if(P2&&!tg.boss&&tg.hp<tg.max*.25)tg.hp=0;hit(tg,d)}
   else if(u.k=='skel'){hit(tg,d);var bk=null;G.en.forEach(function(o){if(o===tg||o.dead||o.po||inv(o)||o.d>=tg.d)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&(!bk||o.d>bk.d))bk=o});if(bk){var q2=pos(bk.d);G.shots.push({a:p[0],b:p[1],c:q2[0],e:q2[1],t:.12,col:'#fff6dc'});hit(bk,d*.7)}if(P2&&!(u.wl>0)){u.wl=8;G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1.5});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#f2ead2'});say('Skeletonity: костяная стена!')}}
   else if(u.k=='reaper'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(66,Math.hypot(p[0]-u.x,p[1]-u.y))};var dead0=G.en.filter(function(o){return o.dead}).length;G.en.forEach(function(o){if(o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=55){hit(o,d);if(!o.boss&&!o.dead&&o.hp<o.max*.15)hit(o,o.hp+1)}});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:.25,c:'#c9b8ff'});if(P2){u.souls=(u.souls||0)+G.en.filter(function(o){return o.dead}).length-dead0;if(u.souls>=15){u.souls=0;G.boom=.8;G.en.forEach(function(o){if(!o.po)hit(o,o.boss?o.max*.03:o.max*.08+60)});(G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,c:'#ff3a5a'});say('Reaperity: «Жатва!»');fxScream()}}}
@@ -1187,8 +1222,26 @@ function upd(dt){
   else hit(tg,d);
   apElementAttack(u,p,d);
  });
- G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead)return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
+ G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);
+ const useHackerEffects=Boolean(ROUND_WAVES[G.key]||G.key==='inf');
+ const firewalls=useHackerEffects?G.units.filter(unit=>unit.k==='fwall'):null;
+ G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead)return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
   if(e.dead)return;
+  if(e.moggityResist>0)e.moggityResist-=dt;
+  if(e.falsityResist>0)e.falsityResist-=dt;
+  if(useHackerEffects){
+    tickHackerEnemy(e,dt);
+    if(e.dead)return;
+    if(!e.boss&&firewalls.length){
+      const [x,y]=pos(e.d);
+      if(firewalls.some(unit=>Math.hypot(x-unit.x,y-unit.y)<=TY.fwall.rng)){
+        if(!(e.sl>0)||e.slp<.3){
+          e.sl=.2;
+          e.slp=.3;
+        }
+      }
+    }
+  }
   var sk=e.ty==='adminBoss'?0:G.d.boss.sk;if(e.boss){if(e.thBoss)thBossThink(e);if(sk==4)king(e,dt);if((sk==1||sk==3)&&!(e.nul>0))e.hp=Math.min(e.max,e.hp+25*dt);e.bt+=dt;if(sk==3&&e.bt>5){e.bt=0;G.en.push(mk('runner',e.d),mk('runner',e.d))}}
   if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
   if(e.stun>0){e.stun-=dt;return}
@@ -1330,7 +1383,7 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'1/6 HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
+function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'% макс. HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
@@ -1341,7 +1394,7 @@ function unitLimitReached(k){
 function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy))return say('Сюда ставить нельзя.');if(unitLimitReached(k))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.')}
 function mv(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.')}
 function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,rr=Math.round((u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
- b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'1/6 HP цели':t.dmg)+' · Скорость: '+t.rate+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
+ b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'% макс. HP цели':t.dmg)+' · Скорость: '+t.rate+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
  $('ub1').onclick=function(){G.coins+=Math.floor(t.cost*.7);G.units=G.units.filter(function(o){return o!==u});G.selU=null;showU();hud();say('Продан: '+t.n)};
  $('ub2').onclick=function(){G.mvu=u;say('Нажми на новую клетку.')};
  $('ub3').onclick=function(){u.sr=!u.sr;showU()}}
@@ -2859,9 +2912,9 @@ function hkPre(){return Date.now()<HKS&&!M.hkPrev}
 function hkLeft(){var n=Date.now(),q=hkPre()?HKS-n:HKE-n;if(q<0)q=0;var d=Math.floor(q/864e5),h=Math.floor(q%864e5/36e5),m=Math.floor(q%36e5/6e4),s=Math.floor(q%6e4/1e3);return(d?d+' д ':'')+h+' ч '+m+' мин'+(d?'':' '+s+' с')}
 var HKU=['glitch','fwall','virusv','hacker'];
 TY.glitch={n:'Glitchity',cost:300,dmg:22,rate:.6,rng:105,col:'#c86aff',d:'Хакер-ивент, Epic. Глючит цель: отбрасывает назад, иногда замораживает на миг. Фаза 2: отброс сильнее и заморозка чаще'};
-TY.fwall={n:'Firewallity',cost:280,dmg:14,rate:.5,rng:95,col:'#e8501a',d:'Хакер-ивент, Epic. Огненная стена: все враги в зоне медленнее на 30%. Фаза 2: каждый 4-й удар оглушает врагов рядом с целью'};
+TY.fwall={n:'Firewallity',cost:280,dmg:14,rate:.5,rng:95,col:'#e8501a',d:'Хакер-ивент, Epic. Огненная стена: обычные враги в зоне медленнее на 30%. Фаза 2: каждый 4-й удар оглушает врагов рядом с целью'};
 TY.virusv={n:'Virusity',cost:380,dmg:26,rate:.8,rng:110,col:'#5ac81a',d:'Хакер-ивент, Legendary. Заражает цель ядом. Когда заражённый погибает, вирус перескакивает на соседа. Фаза 2: яд сильнее и прыгает на двоих'};
-TY.hacker={n:'Hackerity',cost:650,dmg:72,rate:.6,rng:135,col:'#39ff6a',d:'Хакер-ивент, Mythic. Взламывает цель: она 2 с идёт назад и получает +30% урона от всех. Каждый 5-й выстрел — «Системный сбой»: взламывает всех врагов вокруг цели. Фаза 2: взлом цепочкой перескакивает ещё на 4 врагов, а сбой каждый 3-й выстрел. Только один на карте. Только с рынка или за цепочку заданий'};
+TY.hacker={n:'Hackerity',cost:650,dmg:62,rate:.6,rng:135,col:'#39ff6a',d:'Хакер-ивент, Mythic. Взлом даёт +30% входящего урона. Обычный враг отступает, в обычном ТД — до 0,7 с раз в 2 с. Каждый 5-й выстрел вызывает «Системный сбой». Фаза 2: взлом цепью на 4 соседей, сбой каждый 3-й выстрел. Всего до 5 дополнительных целей за выстрел. Только один на карте. Только с рынка или за цепочку заданий'};
 RA.glitch='Epic';RA.fwall='Epic';RA.virusv='Legendary';RA.hacker='Mythic';MKNS.hacker='награда ивента';
 (function(){HKU.forEach(function(k){[1,2].forEach(function(n){var o=document.createElement('canvas');o.width=o.height=128;hkUnitPaint(o.getContext('2d'),k,128,n==2);IMG[k+n]=o.toDataURL();var im=new Image();im.src=IMG[k+n];IM[k+n]=im})})})();
 var HKCR=(function(){var o=document.createElement('canvas');o.width=o.height=160;hkCratePaint(o.getContext('2d'),160);return o.toDataURL()})();
@@ -2888,17 +2941,68 @@ function hkSetup(){G.mx=[];for(var i=0;i<32;i++)G.mx.push({x:i*20+5,y:Math.rando
  (G.mx||[]).forEach(function(m){m.y+=m.v*dt;if(m.y>420){m.y=-10;m.c=String.fromCharCode(48+Math.floor(Math.random()*42))}});
  G.en.forEach(function(e){if(!e.hki){e.hki=1;if(e.ty=='fw')e.sh=e.max*.6}
   if(e.ty=='virus')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<60&&!(o.nul>0))o.hp=Math.min(o.max,o.hp+6*dt)});
-  if(e.poi&&e.poi.t>0){e.poi.t-=dt;hit(e,e.poi.dps*dt)}
-  if(e.rev>0){e.rev-=dt;e.d=Math.max(0,e.d-e.v*(e.boss?.6:1.8)*dt)}});
+  tickHackerEnemy(e,dt);
+ });
  G.units.forEach(function(u){if(u.k!='fwall')return;var t=TY.fwall;G.en.forEach(function(e){if(e.boss)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&!(e.sl>0)){e.sl=.2;e.slp=.3}})})}})();
 (function(){var h0=hit;hit=function(e,d){d=TicketLimitedBattle.modifyDamage(G,e,d);if(e.sh>0){var a=Math.min(e.sh,d);e.sh-=a;d-=a;if(e.sh<=0){hkT('fw');if(G)(G.waves=G.waves||[]).push({x:pos(e.d)[0],y:pos(e.d)[1],t:0,c:'#ff6a2a'})}if(d<=0)return}var w=e.dead;h0(e,d);
  if(!w&&e.dead&&G){if(e.ty=='bug'&&G.key=='hk'){G.en.push(mk('mini',e.d),mk('mini',e.d));hkT('bug')}if(e.ty=='virus')hkT('vir');
   if(e.poi&&e.poi.t>0){var sp=e.poi.n||1,p=pos(e.d);G.en.filter(function(o){return!o.dead&&o!==e&&!(o.poi&&o.poi.t>0)}).map(function(o){var q=pos(o.d);return[o,Math.hypot(q[0]-p[0],q[1]-p[1])]}).filter(function(a){return a[1]<90}).sort(function(a,b){return a[1]-b[1]}).slice(0,sp).forEach(function(a){a[0].poi={t:3,dps:e.poi.dps*.8,n:sp};G.shots.push({a:p[0],b:p[1],c:pos(a[0].d)[0],e:pos(a[0].d)[1],t:.15,col:'#7dff2a'})})}}}})();
+function tickHackerEnemy(enemy,dt){
+  if(enemy.dead)return;
+  if(enemy.poi?.t>0){
+    const time=Math.min(dt,enemy.poi.t);
+    enemy.poi.t-=time;
+    hit(enemy,enemy.poi.dps*time);
+  }
+  if(enemy.hackerResist>0)enemy.hackerResist-=dt;
+  if(!enemy.dead&&enemy.rev>0){
+    const time=Math.min(dt,enemy.rev);
+    enemy.rev-=time;
+    enemy.d=Math.max(0,enemy.d-enemy.v*(enemy.boss?.6:1.8)*time);
+  }
+}
+
 function hkAtk(u,tg,d,p,P2){
  if(u.k=='glitch'){hit(tg,d);if(!tg.boss)tg.d=Math.max(0,tg.d-(P2?55:28));if(Math.random()<(P2?.35:.18))tg.stun=P2?1.1:.7;G.shots.push({a:u.x+3,b:u.y,c:p[0]+3,e:p[1],t:.1,col:'#2af0ff'})}
  else if(u.k=='fwall'){hit(tg,d);if(P2&&u.n%4==0){G.en.forEach(function(o){var q=pos(o.d);if(!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1})}}
  else if(u.k=='virusv'){hit(tg,d);if(!tg.dead)tg.poi={t:4,dps:d*(P2?.75:.5),n:P2?2:1}}
- else if(u.k=='hacker'){var hk1=function(o,k,tm){o.vul=Math.max(o.vul||0,tm+.5);o.vm=Math.max(o.vm||1,1.3);hit(o,d*k);if(!o.dead)o.rev=Math.max(o.rev||0,o.boss?1:tm)};hk1(tg,1,2);if(P2){G.en.filter(function(o){return o!==tg&&!o.dead&&!o.po}).map(function(o){var q=pos(o.d);return[o,Math.hypot(q[0]-p[0],q[1]-p[1])]}).filter(function(a){return a[1]<110}).sort(function(a,b){return a[1]-b[1]}).slice(0,4).forEach(function(a){hk1(a[0],.8,1.5);var q=pos(a[0].d);G.shots.push({a:p[0],b:p[1],c:q[0],e:q[1],t:.14,col:'#39ff6a'})})}if(u.n%(P2?3:5)==0){G.en.forEach(function(o){if(o.dead||o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=90)hk1(o,.9,1.2)});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#39ff6a'});G.glf=.25}}}
+ else if(u.k=='hacker'){
+   const hack=(enemy,factor,seconds)=>{
+     enemy.vul=Math.max(enemy.vul||0,seconds+.5);
+     enemy.vm=Math.max(enemy.vm||1,1.3);
+     hit(enemy,d*factor);
+     if(enemy.dead)return;
+     if(G.key==='hk')enemy.rev=Math.max(enemy.rev||0,enemy.boss?1:seconds);
+     else if(!enemy.boss&&!(enemy.hackerResist>0)){
+       enemy.rev=Math.min(.7,seconds);
+       enemy.hackerResist=2;
+     }
+   };
+   hack(tg,1,2);
+   const pulse=u.n%(P2?3:5)===0;
+   if(!P2&&!pulse)return;
+   const neighbors=G.en.filter(enemy=>enemy!==tg&&!enemy.dead&&!enemy.po)
+     .map(enemy=>{
+       const [x,y]=pos(enemy.d);
+       return {enemy,x,y,distance:Math.hypot(x-p[0],y-p[1])};
+     })
+     .filter(neighbor=>neighbor.distance<(P2?110:90))
+     .sort((a,b)=>a.distance-b.distance);
+   let count=0;
+   for(const neighbor of neighbors){
+     if(count>=5)break;
+     const chain=P2&&count<4;
+     if(!chain&&(!pulse||neighbor.distance>=90))break;
+     hack(neighbor.enemy,chain?.8:.9,chain?1.5:1.2);
+     if(chain)G.shots.push({a:p[0],b:p[1],c:neighbor.x,e:neighbor.y,t:.14,col:'#39ff6a'});
+     count++;
+   }
+   if(pulse){
+     (G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#39ff6a'});
+     G.glf=.25;
+   }
+ }
+}
 function hkDecor(){var t=performance.now()/1000;x.save();x.strokeStyle='rgba(57,255,106,.18)';x.lineWidth=2;(G.cir||[]).forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]);x.lineTo(c[2],c[3]);x.lineTo(c[4],c[5]);x.stroke();x.fillStyle='rgba(57,255,106,.35)';x.fillRect(c[4]-3,c[5]-3,6,6)});
  x.strokeStyle='rgba(57,255,106,.75)';x.lineWidth=3;x.setLineDash([4,22]);x.lineDashOffset=-t*60;x.beginPath();PT.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();x.restore()}
 function hkFx(){var t=performance.now()/1000;x.save();x.font='14px monospace';(G.mx||[]).forEach(function(m){x.fillStyle='rgba(57,255,106,.22)';x.fillText(m.c,m.x,m.y);x.fillStyle='rgba(57,255,106,.08)';x.fillText(m.c,m.x,m.y-16)});
@@ -3345,14 +3449,25 @@ function prFx(){x.save();G.en.forEach(function(e){if(e.ty!='thief'&&e.ty!='thief
  var v=x.createRadialGradient(320,200,170,320,200,420);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(60,10,80,.35)');x.fillStyle=v;x.fillRect(0,0,640,400);x.restore()}
 (function(){var e0=endGame;endGame=function(w,t){var pr=G&&G.key=='pr';e0(w,t);if(pr){prFix();$('et').textContent=w==2?'🍭 Конфеты спасены!':'Воры сбежали…';say('Спасено за рейд: смотри счётчик 🍭. Возвращайся в «🎉 Вечеринку».')}trCheck()}})();
 /* ---------- Goodbye, Halloweenity! ---------- */
-TY.byehw={n:'Goodbye, Halloweenity!',cost:420,dmg:42,rate:.5,rng:125,col:'#ff8a1f',d:'Legendary, прощальный юнит Хэллоуина. Бросает 3 вида конфет по очереди: 🍬 ядовитая (отравление на 3 с), 🍭 леденец (×2 урон), 🍫 тянучка (враг медленнее на 40% на 2 с). Каждый враг, побеждённый им, даёт +2 🪙. Фаза 2: конфеты взрываются и задевают врагов рядом, а раз в волну на 8 с хэллоуинские Верити рядом получают +25% урона. Только с прощальной вечеринки'};
+TY.byehw={n:'Goodbye, Halloweenity!',cost:420,dmg:42,rate:.5,rng:125,col:'#ff8a1f',d:'Legendary, прощальный юнит Хэллоуина. Бросает 3 вида конфет по очереди: 🍬 ядовитая (отравление на 3 с), 🍭 леденец (×2 урон), 🍫 тянучка (враг медленнее на 40% на 2 с). Каждый враг, побеждённый им, даёт +2 🪙. Фаза 2: конфеты взрываются и задевают до трёх соседей, яд у них слабее, а раз в волну на 8 с хэллоуинские Верити рядом получают +25% урона. Только с прощальной вечеринки'};
 RA.byehw='Legendary';MKNS.byehw='награда вечеринки';if(typeof EXU!='undefined')EXU.push('byehw');
 (function(){[1,2].forEach(function(n){var o=document.createElement('canvas');o.width=o.height=128;byePaint(o.getContext('2d'),128,n==2);IMG['byehw'+n]=o.toDataURL();var im=new Image();im.src=IMG['byehw'+n];IM['byehw'+n]=im})})();
 /* ---------- баф Goodbye, Halloweenity!: 3 вида конфет ---------- */
 var BYEC=[{e:'🍬',c:'#7dff4a'},{e:'🍭',c:'#ff4d8d'},{e:'🍫',c:'#8a4a1f'}];
-function byeOne(e,d,t,full){if(e.dead)return;if(t==0){hit(e,d*(full?1:.5));if(!e.dead){e.byP=3;e.byD=Math.max(e.byD||0,d*.6)}}else if(t==1){hit(e,d*(full?2:1))}else{hit(e,d*(full?1:.5));if(!e.dead){e.sl=2;e.slp=Math.max(e.slp||0,.4)}}}
+function byeOne(e,d,t,full){if(e.dead)return;if(t==0){hit(e,d*(full?1:.5));if(!e.dead){e.byP=3;e.byD=Math.max(e.byD||0,d*(full?.6:.3))}}else if(t==1){hit(e,d*(full?2:1))}else{hit(e,d*(full?1:.5));if(!e.dead){e.sl=2;e.slp=Math.max(e.slp||0,.4)}}}
 function byeAtk(u,tg,d,p,P2){var t=u.n%3,c=BYEC[t];byeOne(tg,d,t,1);G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:c.c});(G.pops=G.pops||[]).push({x:p[0],y:p[1]-8,t:.6,s:c.e});
- if(P2){G.en.forEach(function(e){if(e===tg||e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=50)byeOne(e,d,t,0)});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:.5,c:c.c})}}
+ if(P2){
+   const neighbors=G.en.filter(enemy=>enemy!==tg&&!enemy.dead&&!enemy.po)
+     .map(enemy=>{
+       const [x,y]=pos(enemy.d);
+       return {enemy,distance:Math.hypot(x-p[0],y-p[1])};
+     })
+     .filter(neighbor=>neighbor.distance<=50)
+     .sort((a,b)=>a.distance-b.distance).slice(0,3);
+   for(const {enemy} of neighbors)byeOne(enemy,d,t,0);
+   (G.waves=G.waves||[]).push({x:p[0],y:p[1],t:.5,c:c.c});
+ }
+}
 (function(){var u0=upd;upd=function(dt){u0(dt);if(!G||G.guest)return;G.en.forEach(function(e){if(e.byP>0&&!e.dead){e.byP-=dt;hit(e,e.byD*dt);if(e.byP<=0)e.byD=0}})}})();
 (function(){var d0=draw;draw=function(){d0();if(!G)return;x.save();G.en.forEach(function(e){if(e.byP>0&&!e.dead){var q=pos(e.d);x.fillStyle='rgba(125,255,74,'+(.35+.2*Math.sin(performance.now()/90))+')';x.beginPath();x.arc(q[0],q[1],(ET[e.ty]&&ET[e.ty].r||12)+3,0,7);x.fill()}});(G.pops||[]).forEach(function(o){if(!o.s||o.s.length>2)return;x.globalAlpha=Math.max(0,1-o.t/1.4);x.font='18px serif';x.textAlign='center';x.fillText(o.s,o.x,o.y-o.t*20)});x.globalAlpha=1;x.restore()}})();
 (function(){var u0=upd;upd=function(dt){u0(dt);if(!G||G.key=='pr')return;(G.pops||[]).forEach(function(o){if(o.s&&o.s.length<=2)o.t+=dt});G.pops=(G.pops||[]).filter(function(o){return !(o.s&&o.s.length<=2)||o.t<1.4})}})();
@@ -3550,7 +3665,9 @@ function fusFind(a,b){var k=fusKey(a,b);return FUS.filter(function(r){return fus
 (function(){var UNQ=['lord','jack','reaper','hacker','manip'];
  FUS.forEach(function(r){var k='fx_'+r.id,A=TY[r.a],B=TY[r.b];if(!A||!B)return;
   TY[k]={n:r.n,cost:Math.round((A.cost+B.cost)*.7/10)*10,dmg:Math.round(Math.max(A.dmg,B.dmg)*1.3),rate:Math.min(A.rate,B.rate),rng:Math.max(A.rng,B.rng),col:r.c,
-   d:'Гибрид из лаборатории слияния ('+A.n+' + '+B.n+'). Атакует по очереди способностями обоих родителей, и каждая атака на 30% сильнее.'+(UNQ.indexOf(r.a)>=0||UNQ.indexOf(r.b)>=0?' Только один на карте.':'')};
+   d:'Гибрид из лаборатории слияния ('+A.n+' + '+B.n+'). Атакует по очереди способностями обоих родителей, урон усилен на 30%.'+
+      (r.id==='abyss'?' Процентный удар по боссу обычной сложности ограничен так же, как у Demonity.':'')+
+      (UNQ.indexOf(r.a)>=0||UNQ.indexOf(r.b)>=0?' Только один на карте.':'')};
   RA[k]=r.r;if(typeof MKNS!='undefined')MKNS[k]='гибрид из лаборатории';if(typeof EXU!='undefined')EXU.push(k);r.u=UNQ.indexOf(r.a)>=0||UNQ.indexOf(r.b)>=0});
 })();
 function fusArt(r,n){var a=IM[r.a+n]||IM[r.a+'1'],b=IM[r.b+n]||IM[r.b+'1'],s=128,cv2=document.createElement('canvas');cv2.width=cv2.height=s;var c=cv2.getContext('2d');
@@ -4918,8 +5035,8 @@ var TH_UNITS = {
     d:'День благодарения. Стреляет семечками. Каждый третий выстрел блокирует лечение цели на 1,5 с. Во второй фазе каждый второй выстрел блокирует лечение на 2,5 с.'},
   turkeyity:{n:'Turkeyity',rar:'Rare',cost:150,dmg:15,rate:.68,rng:105,col:'#df8740',light:'#ffe1a1',
     d:'Бросает перья. Каждый 3-й выстрел цепляет второго врага на 55% урона, во второй фазе — каждый 2-й.'},
-  cranberrity:{n:'Cranberrity',rar:'Epic',cost:205,dmg:17,rate:.9,rng:108,col:'#be3351',light:'#ff9a90',
-    d:'Клюквенный соус замедляет цель на 20% на 1 с. Во второй фазе замедление растёт до 30%.'},
+  cranberrity:{n:'Cranberrity',rar:'Epic',cost:185,dmg:17,rate:.9,rng:108,col:'#be3351',light:'#ff9a90',
+    d:'Клюквенный соус замедляет цель на 25% на 1 с. Во второй фазе замедление растёт до 30%.'},
   pieity:{n:'Pieity',rar:'Legendary',cost:310,dmg:24,rate:1.1,rng:100,col:'#db8738',light:'#ffe3a0',
     d:'Кусочек пирога задевает до 3 соседних врагов с 35% урона. Во второй фазе — с 55% урона.'},
   cornucopity:{n:'Cornucopity',rar:'Legendary',cost:430,dmg:23,rate:.95,rng:109,col:'#bb6b28',light:'#ffd986',
@@ -5642,7 +5759,7 @@ function thAttack(u,target,damage,point,phase){
     if(!target.dead&&u.n%(phase?2:3)===0)target.nul=Math.max(target.nul||0,phase?2.5:1.5);
     return;
   }
-  if(u.k==='cranberrity'){thSlow(target,phase?.3:.2);return}
+  if(u.k==='cranberrity'){thSlow(target,phase?.3:.25);return}
   if(u.k==='turkinity'||u.k==='hacketurkity'){
     var feathers=u.k==='turkinity';
     if(u.n%(feathers?(phase?2:3):(phase?3:4))!==0)return;
