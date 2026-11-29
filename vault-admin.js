@@ -90,7 +90,8 @@
   }
 
   function dispatch(session,frame){
-    if(!frame||frame!==activeFrame()||session!==sessionFor(frame)||!M.past?.vaultRun)return;
+    const run=VaultAbuse.getRun();
+    if(!frame||frame!==activeFrame()||session!==sessionFor(frame)||!run)return;
     const now=Date.now(), state=frameState(frame);
     for(const row of [...session.commands.values()].sort(compare)){
       if(state.done.has(row.id)||now-(state.sent.get(row.id)||0)<heartbeatInterval)continue;
@@ -103,7 +104,7 @@
         command={id:row.id,kind:row.kind,reward:row.reward,amount:row.amount,rarity:row.rarity};
       }
       if(!command)continue;
-      frame.contentWindow.postMessage({channel,run:M.past.vaultRun,type:'admin-command',command},location.origin);
+      frame.contentWindow.postMessage({channel,run,type:'admin-command',command},location.origin);
       state.sent.set(row.id,now);
     }
   }
@@ -156,8 +157,8 @@
 
   addEventListener('message',event=>{
     const frame=activeFrame(), data=event.data;
-    if(!frame||!M.past?.vaultRun||event.source!==frame.contentWindow||event.origin!==location.origin||
-      data?.channel!==channel||data.run!==M.past.vaultRun)return;
+    if(!frame||!VaultAbuse.getRun()||event.source!==frame.contentWindow||event.origin!==location.origin||
+      data?.channel!==channel||data.run!==VaultAbuse.getRun())return;
     if(data.type==='ready'){
       frameState(frame).sent.clear();
       poll(true);

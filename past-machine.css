@@ -1,19 +1,11 @@
-#past-entry {position:relative;display:flex;align-items:center;justify-content:space-between;text-align:left;
-  isolation:isolate;overflow:hidden;width:100%;min-height:126px;padding:18px 20px;margin:10px 0 12px;
-  border:1px solid #829fd5;border-radius:14px;background:#253355;color:#f6f9ff;box-shadow:0 7px 16px #10193652}
-#past-entry[hidden],#past [hidden],#past-battle[hidden],#past-battle [hidden]{display:none!important}
-#past-entry canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;z-index:-2}
-#past-entry::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101a37 1%,#151d3bd9 34%,transparent 82%);z-index:-1}
-#past-entry b{display:block;font-size:clamp(22px,4.5vw,40px);line-height:1.08;letter-spacing:-.035em}
-#past-entry small{display:block;margin-top:6px;color:#c5dcfa;font-size:13px}
-.past-entry-arrow{font-size:33px;color:#c2efff}
+#past [hidden],#past-battle[hidden],#past-battle [hidden]{display:none!important}
 #past{position:fixed;inset:0;z-index:200;width:auto;max-width:none;margin:0!important;padding:0!important;border:0!important;
   border-radius:0!important;overflow:hidden;background:#111a34;color:#edf6ff;overscroll-behavior:contain}
-#past-canvas,#past-cover{border:0;border-radius:0;background:none;box-shadow:none}
+#past-canvas{border:0;border-radius:0;background:none;box-shadow:none}
 #past-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #past button,#past-battle button{border:1px solid #799bd3;border-radius:10px;background:#25365a;color:#f4faff;
   padding:8px 12px;min-height:42px;box-shadow:0 3px 10px #080e2965}
-#past button:focus-visible,#past-battle button:focus-visible,#past-entry:focus-visible{outline:3px solid #a6f0ff;outline-offset:2px}
+#past button:focus-visible,#past-battle button:focus-visible{outline:3px solid #a6f0ff;outline-offset:2px}
 #past button:disabled,#past-battle button:disabled{opacity:.6}
 .past-top{position:absolute;left:clamp(10px,4vw,44px);right:clamp(10px,4vw,44px);
   top:max(12px,env(safe-area-inset-top));display:flex;align-items:start;justify-content:space-between;gap:8px}
@@ -48,7 +40,6 @@
 .past-rewards>div{min-width:0;display:flex;align-items:center;gap:7px;border-radius:9px;padding:6px;
   background:#212e4e;font-size:13px;overflow-wrap:anywhere}
 .past-rewards img{width:45px;height:45px;object-fit:contain;margin:0}
-.past-archive-actions{display:flex;flex-wrap:wrap;gap:8px}
 #past-flash{position:absolute;inset:0;pointer-events:none;background:#f7fcff;z-index:5}
 #past-flash[data-color="blue"]{background:#c5edff}
 #past-battle{margin:7px 0;display:grid;gap:6px;border:1px solid #637da9;border-radius:11px;
@@ -69,7 +60,6 @@ body.past-defense #sp,body.past-defense #th-seed-chip,body.past-defense .w>heade
 body.past-defense .w{padding-top:10px}
 body.past-defense .cw{border-color:#7386ad}
 @media (max-width:480px){
-  #past-entry>span:first-of-type{max-width:78%}
   #past-caption button{font-size:12px;min-height:39px;padding:6px 9px}
   #past-battle button{padding:7px 9px;font-size:13px}
   #past-boss-health{grid-template-columns:1fr auto}

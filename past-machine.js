@@ -38,8 +38,8 @@
       ['', '', 'beam', 4.6],
       ['Захватчики','Не-е-е-е-ет!','seal',3.0],
       ['Странник','Вы достойные хранители этого мира. Я могу остаться с вами и помогать вам.','goodbye'],
-      ['Странник','Я удержал луч. Теперь он может открыть проход к первым версиям Веритии. Встретимся по ту сторону портала.','echoes'],
-      ['Странник','Найдите Фигурку времени и Futurity, пройдя всю историю Веритии. До встречи, хранители!','goodbye']
+      ['Странник','Я удержал луч. Разлом закрыт, и Верития снова в безопасности.','goodbye'],
+      ['Странник','До встречи, хранители!','goodbye']
     ]
   };
   let view=null, cut=null, joy=null, raf=0, formerStamp=0, flash=null, presenceTag=null, partyAtEnd=[];
@@ -53,10 +53,6 @@
   function pending() {
     const count=progress().pending;
     return Number.isInteger(count)&&count>0?count:0;
-  }
-
-  function refreshEntry() {
-    window.VerityTimeline?.refreshEntry();
   }
 
   function sound(hz,duration,end) {
@@ -384,7 +380,6 @@
       return;
     }
     archive(true);
-    refreshEntry();
   }
 
   function archive(justWon=false) {
@@ -392,13 +387,10 @@
     setView('archive','Машина прошлого','Портал времени');
     const root=$('past-archive');
     root.innerHTML='<div class="past-archive-panel"><h2>'+(justWon?'Вы спасли Веритию':'История завершена')+'</h2>'+
-      '<p id="past-timeline-message"></p>'+
+      '<p>Админити и Странник закрыли разлом. Верития спасена.</p>'+
       '<div class="past-rewards">'+(M.own[battle.unitKey]?'<div>'+pic(battle.unitKey,1,45)+'<b>Chronosity · Relic</b></div>':'')+
-      (M.own[rewardKey]?'<div>'+pic(rewardKey,3,45)+'<b>1x1xty · Relic</b></div>':'')+'</div>'+
-      '<div class="past-archive-actions"><button type="button" class="past-primary" id="past-timeline" hidden>В Ивент прошлого</button></div></div>';
+      (M.own[rewardKey]?'<div>'+pic(rewardKey,3,45)+'<b>1x1xty · Relic</b></div>':'')+'</div></div>';
     root.hidden=false;
-    $('past-timeline').onclick=()=>window.VerityTimeline?.open();
-    window.VerityTimeline?.refreshEntry();
   }
 
   function exitView() {
@@ -550,10 +542,6 @@
       }else{
         art.figure(c,336+(t/1.35)*408,358-(t/1.35)*266,35,t);
       }
-    }else if(stage==='echoes'){
-      art.portal(c,160,198,64,t,1);
-      art.portal(c,812,211,64,-t,1);
-      art.figure(c,493,292,29,t);
     }else if(stage==='goodbye'){
       art.figure(c,506,367,31,t);
     }
@@ -726,7 +714,6 @@
       $('past-battle').hidden=true;
     }
     const result=startScreen.apply(this,arguments);
-    if(screen==='menu')refreshEntry();
     renderBattleHud();
     return result;
   };
@@ -809,6 +796,4 @@
   addEventListener('blur',()=>{keys.clear();stopJoystick()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();stopJoystick()}});
 
-  art.cover($('past-cover').getContext('2d'));
-  refreshEntry();
 })();

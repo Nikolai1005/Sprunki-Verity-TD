@@ -10,8 +10,9 @@
   const stage=()=>cur==='vault-abuse'&&VaultAbuse.getFrame();
 
   function send(type,details={}){
-    if(frame&&frame===stage()&&M.past?.vaultRun)
-      frame.contentWindow.postMessage({channel,run:M.past.vaultRun,type,...details},location.origin);
+    const run=VaultAbuse.getRun();
+    if(frame&&frame===stage()&&run)
+      frame.contentWindow.postMessage({channel,run,type,...details},location.origin);
   }
   function getName(row){return typeof row.n==='string'?row.n.slice(0,16):'Хранитель'}
   function fresh(row,now,session){
@@ -82,7 +83,7 @@
   addEventListener('message',e=>{
     const current=stage(),data=e.data,session=event();
     if(!current||!session||e.source!==current.contentWindow||e.origin!==location.origin||
-       data?.channel!==channel||data.run!==M.past?.vaultRun||!onOk()||ON.ban)return;
+       data?.channel!==channel||data.run!==VaultAbuse.getRun()||!onOk()||ON.ban)return;
     setup(current);
     if(data.type==='pvp-state'){
       if(!Number.isFinite(data.x)||!Number.isFinite(data.z)||Math.abs(data.x)>46||Math.abs(data.z)>41)return;

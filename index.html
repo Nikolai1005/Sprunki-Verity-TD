@@ -176,10 +176,6 @@ select{font:800 14px Nunito,sans-serif;padding:9px 12px;border:3px solid var(--l
 .av.fr-d{box-shadow:0 0 0 3px #7fe8ff,0 0 0 5px #fff,0 0 14px #7fe8ff}
 .av.fr-vault{box-shadow:0 0 0 3px #f3bc5c,0 0 0 5px #61d5e8,0 0 14px #ffca6c}
 .nc-vault{color:#a6ffdf!important;text-shadow:0 0 7px #62bfb2;font-weight:800}
-#adminity-shop-entry{display:block;width:100%;min-height:52px;margin:10px 0;color:#ffeab6;
-  background:linear-gradient(110deg,#302045,#493243);border:1px solid #dca960;font-weight:850}
-#adminity-shop-entry[hidden]{display:none}
-.vault-unit-card .vault-unit-art>.av{margin:8px}
 #shp .shtop{display:flex;gap:10px;justify-content:center;margin:6px 0}.shtop span{background:var(--surf2);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:15px}
 .shtabs{display:flex;gap:6px;margin:8px 0}.shtabs button{flex:1}.shtabs button.on{background:var(--acc,#ffd21f);color:#1a1200;border-color:#1a1200}
 .shex{padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--surf2);text-align:center}
@@ -622,13 +618,6 @@ body.raidm #shop,body.raidm #ph,body.raidm #sk,body.raidm #ust,body.raidm #petba
 .futurity-controls button {border-color:#89dfff}
 span.limited-verity-icon {display:inline-flex;vertical-align:middle;margin-right:4px}
 .ap-market-card.ap-limited {border-color:#efad66;background:linear-gradient(150deg,#582e36,#312546)}
-.vault-unit-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.vault-unit-card{min-width:0;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px;border:1px solid #634e71;border-radius:14px;background:#241d33;color:#fff4fc}
-.vault-unit-art{display:flex;justify-content:center;gap:12px;padding:12px 4px;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,var(--unit-glow),#161826 75%)}
-.vault-unit-art figure{margin:0;text-align:center;min-width:0;flex:0 1 112px}.vault-unit-art img{display:block;width:min(100%,104px);height:auto;margin:0 auto 6px}
-.vault-unit-art figcaption,.vault-unit-stats{font-size:12px;color:#e2c9ee}
-.vault-unit-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.vault-unit-heading h3,.vault-unit-card p{margin:0}.vault-unit-card p{margin-top:4px}
-.vault-unit-card button{width:100%;min-height:42px}
 #shp .shtabs{flex-wrap:wrap}
 .ap-market-card .ap-stock-left {color:#ffdc9a;font-weight:700}
 .ap-market-card button {margin:4px 0 0;padding:6px 8px;background:#733c4a;border:1px solid #eeb37e;color:#ffebc5;font-size:12px}
@@ -707,18 +696,15 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="verity-raid.css?v=1.74">
 <link rel="stylesheet" href="tester.css?v=1.75">
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
-<link rel="stylesheet" href="past-machine.css?v=1.81">
-<link rel="stylesheet" href="timeline.css?v=1.80">
+<link rel="stylesheet" href="past-machine.css?v=1.82.1">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.82</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.82.1</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
   <div class="account-tools">
     <button type="button" id="account-btn">👤 Аккаунт</button>
     <a id="apk-download" class="account-download" href="https://raw.githubusercontent.com/Nikolai1005/Sprunki-Verity-TD/android-downloads/Sprunki-Verity-TD.apk" target="_blank" rel="noopener">↓ Скачать APK</a>
   </div>
   <button type="button" id="ap-menu" class="hide ap-launch"></button><button type="button" id="vr-menu" class="hide"></button>
-  <button type="button" id="adminity-shop-entry" hidden>Лавка Adminity</button>
-  <button type="button" id="past-entry" hidden><canvas id="past-cover" width="960" height="220" aria-hidden="true"></canvas><span><b>Ивент прошлого</b><small id="past-entry-note">40 миссий по истории Sprunki Verity TD</small></span><span class="past-entry-arrow" aria-hidden="true">›</span></button>
   <p id="vault-schedule" class="mu" hidden></p>
   <button type="button" id="br-menu"><img id="br-card-art" alt=""><span><strong>БОСС РАШ</strong><small>Тюрьма боссов · арена</small></span></button><h2>Выбери сложность</h2><div class="dg" id="diffs"></div>
 </section>
@@ -856,38 +842,6 @@ body.ap-arena #modal {z-index:500}
   <div id="ap-scene-sub" aria-live="polite"></div>
   <button type="button" id="ap-scene-skip">Пропустить ⏭</button>
 </section>
-<section id="timeline" class="hide" aria-labelledby="timeline-title">
-  <div class="timeline-layout">
-    <div class="timeline-nav"><button id="timeline-exit" type="button">В меню</button>
-      <div class="timeline-wallet"><span id="timeline-crown" hidden>♛ Корона прошлого</span>
-        <span id="timeline-total" title="Временные монеты">0 🕰</span></div></div>
-    <div class="timeline-heading"><h2 id="timeline-title">Ивент прошлого</h2>
-      <div class="timeline-tags"><span id="timeline-number" class="timeline-chip"></span><span id="timeline-epoch" class="timeline-chip"></span></div></div>
-    <canvas id="timeline-canvas" width="960" height="540" aria-label="Игровое поле миссии"></canvas>
-    <div id="timeline-story" class="timeline-panel">
-      <span id="timeline-speaker"></span><p id="timeline-line" aria-live="polite"></p>
-      <div class="timeline-row">
-        <button id="timeline-pause" type="button">Пауза</button><button id="timeline-skip" type="button">К миссиям</button>
-        <button id="timeline-next" class="timeline-primary" type="button">Дальше</button>
-      </div>
-    </div>
-    <div id="timeline-play" class="timeline-panel" hidden>
-      <p id="timeline-objective"></p><p id="timeline-lore"></p>
-      <div id="timeline-round" class="timeline-row" hidden><span id="timeline-wave"></span><span id="timeline-health"></span><span id="timeline-battle-coins"></span></div>
-      <div id="timeline-boss" hidden><span id="timeline-boss-label"></span><progress max="100" value="100" aria-label="Здоровье босса"></progress></div>
-      <p id="timeline-status" aria-live="polite"></p><p id="timeline-detail"></p>
-      <div id="timeline-towers" class="timeline-row" aria-label="Выбор Верити"></div>
-      <div id="timeline-actions" class="timeline-row" aria-label="Действия миссии"></div>
-      <details id="timeline-placement" hidden><summary>Поставить башню по номеру</summary><div id="timeline-slots" class="timeline-row"></div></details>
-      <div class="timeline-row"><button id="timeline-assist" type="button" hidden>Подкрепление · 100 🕰</button><button id="timeline-freeze" type="button" hidden>Остановить время</button></div>
-    </div>
-    <div id="timeline-result" class="timeline-panel" hidden>
-      <h3 id="timeline-result-title"></h3><p id="timeline-result-text"></p>
-      <div id="timeline-rewards" hidden></div>
-      <button id="timeline-result-next" type="button" class="timeline-primary"></button>
-    </div>
-  </div>
-</section>
 <section id="vault-abuse" class="hide" aria-labelledby="vault-abuse-title">
   <div class="vault-abuse-header"><div><small>Хранилище времени · Этап 1 из 2</small><strong id="vault-abuse-title">Арена хранилища</strong></div>
     <button type="button" id="vault-abuse-exit">В меню</button></div>
@@ -917,7 +871,7 @@ body.ap-arena #modal {z-index:500}
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.80.3"></script>
 <script src="adminity-units.js?v=1.82"></script>
-<script src="vault-ticket-shop.js?v=1.82"></script>
+<script src="vault-ticket-shop.js?v=1.82.1"></script>
 <script>
 var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),C=40,G=null,cur='menu',prev='menu';
 var PT=[[-1,2],[4,2],[4,6],[9,6],[9,1],[13,1],[13,7],[16,7]].map(function(p){return[(p[0]+.5)*C,(p[1]+.5)*C]});
@@ -948,7 +902,6 @@ reaper:{n:'Reaperity',cost:700,dmg:55,rate:.9,rng:66,col:'#2a1838',d:'Ближн
 var RA={bossity:'Mythic',simonity:'Epic',verity:'Common',lovity:'Rare',sadity:'Rare',moggity:'Rare',cruelity:'Epic',falsity:'Epic',galaxity:'Legendary',demonity:'Legendary',pumpkinity:'Event',lord:'Mythic',monster:'Legendary',batv:'Common',ghostv:'Rare',vamp:'Epic',jack:'Mythic',phonk:'Secret',skel:'Legendary',reaper:'Mythic'};var RC={Common:'#9aa7b4',Rare:'#33c3ff',Epic:'#b45cff',Legendary:'#ffae1a',Mythic:'#ff2a3d',Event:'#ff8a1f',Secret:'#b48cff'};
 const ORBIT_REWIND={every:4,phaseEvery:3,radius:52,limit:3,seconds:1,max:32,phaseMax:48,lock:4};
 const CADENCE_COMBO={every:4,phaseEvery:3,bonus:.65};
-const VAULT_SALE_END=Date.parse('2026-12-12T00:00:00+03:00');
 const VAULT_TD_UNITS={
   orbity:{n:'Orbity',rar:'Epic',limited:true,unlockTickets:14,cost:260,dmg:22,rate:1.05,rng:112,col:'#61dfff',
     ability:'Орбитальная петля',
@@ -1065,7 +1018,7 @@ function pic(k,n,s){
 }
 function ico(c,k,s){var ang=k=='cruelity'||k=='demonity',lid=k=='manipulity';return'<svg viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="'+c+'" stroke="#111" stroke-width="2.5"/><circle cx="14" cy="17" r="2.4" fill="#111"/><circle cx="26" cy="17" r="2.4" fill="#111"/>'+(ang?'<path d="M9 10l9 4M31 10l-9 4M12 29q8-6 16 0" fill="none" stroke="#111" stroke-width="2.5"/>':'<path d="M11 24q9 9 18 0" fill="none" stroke="#111" stroke-width="2.5"/>')+(lid?'<path d="M10 14h8M22 14h8" stroke="#111" stroke-width="2.5"/>':'')+'</svg>'}
 function say(t){$('msg').textContent=t}function lm(t){$('lm').textContent=t}
-function scr(n){if((n=='th-event'||n=='th-feast')&&!thOn())n='lobby';if(cur=='story'&&n!='story')sHalt();prev=(cur=='lobby'||cur=='tasks'||cur=='promo'||cur=='trade'||cur=='story'||cur=='hw'||cur=='market'||cur=='friends'||cur=='inf'||cur=='pets'||cur=='ldb'||cur=='lo'||cur=='mail'||cur=='hk'||cur=='tro'||cur=='pty'||cur=='shp'||cur=='rdl'||cur=='fusl'||cur=='chron'||cur=='arn'||cur=='vault-abuse'||cur=='past'||cur=='timeline'||cur=='tester'||cur=='th-event'||cur=='th-feast')?prev:cur;cur=n;['menu','game','lobby','tasks','promo','trade','story','hw','market','friends','inf','pets','ldb','lo','mail','hk','tro','pty','shp','rdl','fusl','chron','arn','vault-abuse','past','timeline','tester','th-event','th-feast'].forEach(function(k){$(k).className=(k==n?'':'hide')+(k=='game'?'':' p')+(k=='hw'?' hwp':'')});if(n=='lobby')lobby();if(n=='th-event')thRender();if(n=='th-feast')thFeastRender();if(n=='hw')hwRender();if(n=='tasks')tasks();if(n=='promo')pmm('');if(n=='trade')trd();if(n=='market')mkR();if(n=='friends')frOpen();if(n=='inf')infScreen();if(n=='pets')ptRender();if(n=='ldb')lbOpen();if(n=='mail')mlOpen();if(n=='hk'){hkRender();if(!HKRAF)hkRain()}if(n=='tro')trRender();if(n=='pty'){prRender();prFetch().then(prRender).catch(function(){})}}
+function scr(n){if((n=='th-event'||n=='th-feast')&&!thOn())n='lobby';if(cur=='story'&&n!='story')sHalt();prev=(cur=='lobby'||cur=='tasks'||cur=='promo'||cur=='trade'||cur=='story'||cur=='hw'||cur=='market'||cur=='friends'||cur=='inf'||cur=='pets'||cur=='ldb'||cur=='lo'||cur=='mail'||cur=='hk'||cur=='tro'||cur=='pty'||cur=='shp'||cur=='rdl'||cur=='fusl'||cur=='chron'||cur=='arn'||cur=='vault-abuse'||cur=='past'||cur=='tester'||cur=='th-event'||cur=='th-feast')?prev:cur;cur=n;['menu','game','lobby','tasks','promo','trade','story','hw','market','friends','inf','pets','ldb','lo','mail','hk','tro','pty','shp','rdl','fusl','chron','arn','vault-abuse','past','tester','th-event','th-feast'].forEach(function(k){$(k).className=(k==n?'':'hide')+(k=='game'?'':' p')+(k=='hw'?' hwp':'')});if(n=='lobby')lobby();if(n=='th-event')thRender();if(n=='th-feast')thFeastRender();if(n=='hw')hwRender();if(n=='tasks')tasks();if(n=='promo')pmm('');if(n=='trade')trd();if(n=='market')mkR();if(n=='friends')frOpen();if(n=='inf')infScreen();if(n=='pets')ptRender();if(n=='ldb')lbOpen();if(n=='mail')mlOpen();if(n=='hk'){hkRender();if(!HKRAF)hkRain()}if(n=='tro')trRender();if(n=='pty'){prRender();prFetch().then(prRender).catch(function(){})}}
 function menu(){var h='';for(var k in DF){var d=DF[k];h+='<button class="df'+(d.y?' y':'')+'" data-k="'+k+'" style="--c:'+d.c+'"><span class="sq">'+ico(d.ic2,d.ic,64)+'</span><b>'+d.n+'</b><small>'+d.d+'</small><small>Босс '+roundWaveLimit(k)+' волны: '+d.boss.n+'</small><em>Рекомендуются: '+d.rec.map(function(u){return M.own[u]?TY[u].n:'<i>'+TY[u].n+' 🔒</i>'}).join(', ')+'</em></button>'}
  h='<button class="df story" data-k="story" style="background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url('+ST_COVER+')"><span class="nw">НОВОЕ!</span><b>История</b><small>Глава 1: сцены и вопросы Моба. Глава 2: 3D-погоня, в которой ты огромный монстр.</small><em>Награда: Monster Verity (Legendary)</em></button>'+hwCard()+(typeof prCard=='function'?prCard():'')+(typeof hkCard=='function'?hkCard():'')+(typeof infCard=='function'?infCard():'')+h;
  $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}})}
@@ -1596,10 +1549,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.82',VOL=.8,MQ=[],CI=0;
+var VER='1.82.1',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.82.1',t:'Повторное Хранилище времени',a:['29 ноября с 20:00 до 20:20 МСК — повторная Арена хранилища. После арены продолжается «Машина прошлого».','Лавка Adminity и «Ивент прошлого» закрыты. Полученные награды остаются в коллекции.']},
 {v:'1.82',t:'Лавка Adminity',a:['После Хранилища времени открывается лавка за тикеты 3D-арены. В ней три новых Верити и косметика.','В 3D-арене можно махать дубинкой на ходу и оглушать других игроков.']},
 {v:'1.81',t:'Разлом над лугом',a:['«Машина прошлого» длится 15 минут. После десяти минут обороны начинается пятиминутный бой с 1×1×1×1 за юнита 1x1xty.','В Хранилище обновились катсцены, появилось плавное управление и кнопка дубинки.','«Ивент прошлого» откроется после абьюза в 20:35 МСК.']},
 {v:'1.80.3',t:'Тикеты Арены хранилища',a:['Prismity, Polarity и Metronity продаются за тикеты из 3D-арены Хранилища времени. Зарабатывай их на артефактах, в Mega Vault и бою с Discolord.']},
@@ -3387,56 +3341,18 @@ function exFix(){var d=new Date().toDateString();if(!M.exd||M.exd.d!=d)M.exd={d:
 function exDo(n){exFix();n=Math.min(n,EXR.lim-M.exd.n);if(n<=0)return shMsg('На сегодня лимит обмена исчерпан. Приходи завтра!');if(M.bank<EXR.c*n)return shMsg('Не хватает монет: нужно '+(EXR.c*n)+' 🪙.');M.bank-=EXR.c*n;M.gem=(M.gem||0)+EXR.g*n;M.exd.n+=n;save();tone(880,.12,'triangle',.1,1320);shMsg('Обмен: −'+(EXR.c*n)+' 🪙 → +'+(EXR.g*n)+' 💎');shRender()}
 /* --- экран магазина --- */
 const PREVIOUS_TICKET_OFFERS=Object.freeze({...window.TicketLimitedUnits,...VAULT_TD_UNITS});
-var SH={tab:'vault',msg:''};
-function shVaultOffers(wallet){
-  if(!VaultAbuse.pastEventOpens())return '<p class="mkhint">Лавка Adminity откроется после абьюза, в 20:35 МСК.</p>';
-  const live=Date.now()<VAULT_SALE_END;
-  function cards(items,cosmetics){
-    return Object.entries(items).map(([key,item])=>{
-      const owned=AdminityShop.owned(M,key),bought=wallet.receipts[key]>0;
-      const missing=wallet.balance===null?null:item.unlockTickets-wallet.balance;
-      const action=owned?'В коллекции':bought?'Получено':live?'Купить за '+item.unlockTickets.toLocaleString('ru-RU')+' 🎟':'Продажа завершилась';
-      const disabled=owned||bought||!live||missing===null||missing>0;
-      const art=cosmetics?cosPrev(item.type,cosGet(item.type,item.id)):
-        '<figure>'+pic(key,1,104)+'<figcaption>Фаза 1</figcaption></figure><figure>'+pic(key,2,104)+'<figcaption>Фаза 2</figcaption></figure>';
-      return '<article class="vault-unit-card" style="--unit-glow:'+item.col+'55"><div class="vault-unit-art">'+art+'</div>'+
-        '<div class="vault-unit-heading"><h3>'+item.n+'</h3>'+(cosmetics?'':'<small style="color:'+RC[item.rar]+'">'+item.rar+'</small>')+'</div>'+
-        '<div>'+(cosmetics?'':'<small class="vault-unit-stats">Размещение в бою · '+item.cost+' 🪙</small>')+
-        '<p><strong>'+item.ability+'</strong></p><p>'+item.d+'</p></div>'+
-        '<div><button type="button" class="go" data-vault-unit="'+key+'"'+(disabled?' disabled':'')+'>'+action+'</button>'+
-        (live&&!owned&&!bought&&missing>0?'<p class="vault-unit-stats">Не хватает '+missing.toLocaleString('ru-RU')+' 🎟</p>':'')+'</div></article>';
-    }).join('');
-  }
-  return '<p class="mkhint">Тикеты 3D-Арены хранилища · '+(live?'по 11 декабря включительно (МСК)':'продажа завершилась')+'</p>'+
-    (wallet.balance===null?'<p class="mkhint" role="status">Не удалось прочитать баланс Арены хранилища.</p>':'')+
-    '<h3>Верити</h3><div class="vault-unit-offers">'+cards(AdminityShop.units,false)+'</div>'+
-    '<h3>Косметика</h3><div class="vault-unit-offers">'+cards(AdminityShop.fashion,true)+'</div>';
-}
-
-async function shBuyVaultUnit(key){
-  const item=AdminityShop.offers[key];
-  if(!Object.hasOwn(AdminityShop.offers,key))return;
-  const result=await VaultTicketShop.purchase(key);
-  if(cur!=='shp'||SH.tab!=='vault')return;
-  shRender();
-  if(result==='bought')shMsg(item.type?item.n+' куплено. Надень в разделе «Косметика».':item.n+' в коллекции! Выбери его в наборе перед боем.');
-  if(result==='error')shMsg('Не удалось сохранить покупку. Попробуй ещё раз.');
-}
+var SH={tab:'ex',msg:''};
 function shMsg(s){SH.msg=s;var e=$('shmsg');if(e){e.textContent=s;e.className='shmsg show';clearTimeout(SH.mt);SH.mt=setTimeout(function(){e.className='shmsg'},2600)}}
 function shRender(){
  cosFix();exFix();
- const vault=SH.tab==='vault'?VaultTicketShop.wallet(M):null;
- const balance=vault?'<span id="vault-shop-tickets">Хранилище <b>'+(vault.balance?.toLocaleString('ru-RU')??'—')+'</b> 🎟</span>':
-   '<span>🪙 <b>'+M.bank+'</b></span><span>💎 <b>'+(M.gem||0)+'</b></span>';
- var h='<div class="shtop">'+balance+'</div><div class="shtabs"><button type="button" data-sht="vault"'+(SH.tab==='vault'?' class="on"':'')+'>Лавка Adminity</button><button data-sht="ex"'+(SH.tab=='ex'?' class="on"':'')+'>💱 Обменник</button><button data-sht="cos"'+(SH.tab=='cos'?' class="on"':'')+'>✨ Косметика</button></div>';
- if(vault){h+=shVaultOffers(vault)}
- else if(SH.tab=='ex'){var left=EXR.lim-M.exd.n;h+='<div class="shex"><div class="shrate"><span class="shc">'+EXR.c+' 🪙</span><span class="sharr">➜</span><span class="shg">'+EXR.g+' 💎</span></div><p>Обменивай лишние монеты на гемы. Гемы нужны для Хакерити на рынке, элитного пропуска, ящиков и покупок у игроков.</p><div class="shlim"><i style="width:'+(M.exd.n/EXR.lim*100)+'%"></i><span>Сегодня: '+(M.exd.n*EXR.g)+' / '+(EXR.lim*EXR.g)+' 💎</span></div>'+
+ const balance='<span>🪙 <b>'+M.bank+'</b></span><span>💎 <b>'+(M.gem||0)+'</b></span>';
+ var h='<div class="shtop">'+balance+'</div><div class="shtabs"><button type="button" data-sht="ex"'+(SH.tab==='ex'?' class="on"':'')+'>💱 Обменник</button><button type="button" data-sht="cos"'+(SH.tab==='cos'?' class="on"':'')+'>✨ Косметика</button></div>';
+ if(SH.tab=='ex'){var left=EXR.lim-M.exd.n;h+='<div class="shex"><div class="shrate"><span class="shc">'+EXR.c+' 🪙</span><span class="sharr">➜</span><span class="shg">'+EXR.g+' 💎</span></div><p>Обменивай лишние монеты на гемы. Гемы нужны для Хакерити на рынке, элитного пропуска, ящиков и покупок у игроков.</p><div class="shlim"><i style="width:'+(M.exd.n/EXR.lim*100)+'%"></i><span>Сегодня: '+(M.exd.n*EXR.g)+' / '+(EXR.lim*EXR.g)+' 💎</span></div>'+
   '<div class="shbtns"><button class="mkbtn go2" data-ex="1"'+(left<1||M.bank<EXR.c?' disabled':'')+'>Обменять '+EXR.c+' 🪙</button><button class="mkbtn go2" data-ex="'+left+'"'+(left<1||M.bank<EXR.c*left?' disabled':'')+'>Обменять всё ('+(EXR.c*Math.max(left,1))+' 🪙)</button></div><p class="mkhint">Лимит — '+(EXR.lim*EXR.g)+' 💎 в день, чтобы экономика не ломалась. Обновляется в полночь.</p></div>'}
  else{['nc','fr','tr','tw'].forEach(function(t){h+='<div class="shsec"><h3>'+COSN[t]+'</h3><p class="mkhint">'+COSH[t]+'</p><div class="shgrid">';COS[t].filter(o=>o[2]!==null||M.cos.own[t+o[0]]).forEach(function(o){var own=M.cos.own[t+o[0]],on=M.cos[t]==o[0];
   h+='<div class="shit'+(on?' on':'')+'"><div class="shpv">'+cosPrev(t,o)+'</div><b>'+esc(o[1])+'</b>'+(on?'<button class="mkbtn" data-cun="'+t+'">Снять</button>':own?'<button class="mkbtn go2" data-cuse="'+t+'.'+o[0]+'">Надеть</button>':'<button class="mkbtn go2" data-cbuy="'+t+'.'+o[0]+'"'+(M.bank<o[2]?' disabled':'')+'>'+o[2]+' 🪙</button>')+'</div>'});h+='</div></div>'})}
  h+='<div id="shmsg" class="shmsg" role="status"></div>';var B=$('shbody');if(!B)return;B.innerHTML=h;
  [].forEach.call(B.querySelectorAll('[data-sht]'),function(b){b.onclick=function(){SH.tab=b.dataset.sht;shRender()}});
- B.querySelectorAll('[data-vault-unit]').forEach(button=>button.onclick=()=>shBuyVaultUnit(button.dataset.vaultUnit));
  [].forEach.call(B.querySelectorAll('[data-ex]'),function(b){b.onclick=function(){exDo(+b.dataset.ex)}});
  [].forEach.call(B.querySelectorAll('[data-cbuy]'),function(b){b.onclick=function(){var a=b.dataset.cbuy.split('.'),o=cosGet(a[0],a[1]);if(!o||o[2]===null||M.cos.own[a[0]+a[1]])return;if(M.bank<o[2])return shMsg('Не хватает монет.');M.bank-=o[2];M.cos.own[a[0]+a[1]]=1;M.cos[a[0]]=a[1];save();cosApply();tone(990,.15,'triangle',.1,1480);shMsg('Куплено и надето: '+o[1]+'!');shRender()}});
  [].forEach.call(B.querySelectorAll('[data-cuse]'),function(b){b.onclick=function(){var a=b.dataset.cuse.split('.');M.cos[a[0]]=a[1];save();cosApply();shRender()}});
@@ -4809,7 +4725,6 @@ var AP_TENSION={data:'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjY
 var LMSCR=['menu','lobby','market','friends','pets','mail','ldb','tro','tasks','promo','trade','lo','inf'];
 function lmWantedTrack(){
   if(!SND||!M.set?.mus||document.hidden||VOL<=0)return null;
-  if(cur==='timeline')return window.VerityTimeline?.music()??null;
   if(cur==='past'||cur==='game'&&G?.past)return window.PastMachine?.music()??null;
   if(cur==='th-event'&&thOn())return THANKSGIVING_MUSIC;
   if(cur==='arn'&&AR.raid)return VerityRaid.music();
@@ -8510,12 +8425,11 @@ function lrSceneCage(c,t){
 <script src="rift-finale.js?v=1.81.1"></script>
 <script src="past-machine-battle.js?v=1.82"></script>
 <script src="timeline-art.js?v=1.80"></script>
-<script src="timeline-missions.js?v=1.80"></script>
-<script src="past-machine.js?v=1.81"></script>
+<script src="past-machine.js?v=1.82.1"></script>
 <script src="futurity.js?v=1.80"></script>
 <script src="rift-reward.js?v=1.81"></script>
-<script src="vault-abuse.js?v=1.82"></script>
-<script src="vault-pvp.js?v=1.82"></script>
-<script src="vault-admin.js?v=1.82"></script>
-<script src="timeline.js?v=1.81"></script>
+<script src="vault-abuse.js?v=1.82.1"></script>
+<script src="vault-pvp.js?v=1.82.1"></script>
+<script src="vault-admin.js?v=1.82.1"></script>
+<script src="timeline.js?v=1.82.1"></script>
 </body></html>
