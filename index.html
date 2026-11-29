@@ -755,7 +755,7 @@ body.ap-arena #modal {z-index:500}
 <div id="ust" class="hide"></div><div id="shop"></div>
 <div class="row"><button id="ph">Фаза 2: выкл</button><button id="sk">Пропустить ожидание</button><button id="sp">Скорость ×1</button><span class="chip" id="cd"></span></div>
 <div id="msg" role="status"></div></section>
-<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
+<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="base-case-odds" aria-label="Шансы и гарантии двух ящиков">Шансы ящиков</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
 <section id="story" class="hide p"><h2 id="sth">История</h2><div class="sw"><canvas id="scv" width="640" height="360"></canvas><div id="ssub"></div></div>
 <div id="sdlgw"><div id="sdlg"></div><div id="sch"></div></div>
 <div id="sctl" class="hide"><button id="sbl">◀</button><button id="sbj">Прыжок</button><button id="sbd">Рывок</button><button id="sbr">▶</button></div>
@@ -1080,8 +1080,8 @@ $('sk').onclick=function(){if(!G.run)G.next=0};
 $('sp').onclick=function(){G.spd=G.spd==1?2:1;hud()};
 $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.p2=true}else say('Страх ещё не накопился.');hud()};
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
-function hit(e,d){if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
-function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.po)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
+function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
+function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.po||e.dead)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
 function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(w>=5)l.push('healer');if(w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
 function lordN(u){return u.k!='lord'&&G.units.some(function(l){return l.k=='lord'&&Math.hypot(l.x-u.x,l.y-u.y)<170})}
 function inv(e){return e.ty=='ghost'&&e.t%3>1.5}
@@ -1150,9 +1150,9 @@ function upd(dt){
  if(G.past)PastMachine.tickTowers(dt);
  window.BossityBattle?.tick(dt);
  G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.k==='cashity')return;if(u.curse>0){u.curse-=dt;return}if(u.k=='lord'&&P2){u.it=(u.it||0)+dt;if(u.it>6){u.it=0;var os=G.units.filter(function(o){return o!==u&&Math.hypot(o.x-u.x,o.y-u.y)<160});if(os.length){var o=os[Math.floor(Math.random()*os.length)];if(Math.random()<.8)o.inf=8;else o.deb=5}}}u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
- if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.po||e.boss||inv(e))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
+ if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.dead||e.po||e.boss||inv(e))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
-  G.en.forEach(function(e){if(e.po||(e.dead&&(u.k==='hacketurkity'||u.k==='futurity'||u.k==='1x1xty'||AdminityShop.units[u.k]||VAULT_TD_UNITS[u.k]||TicketLimitedUnits[u.k]))||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
+  G.en.forEach(function(e){if(e.dead||e.po||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
   G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){if(u.n%4==0)d*=2.5;if(P2)aoe(p[0],p[1],50,d);else hit(tg,d)}
   else if(u.k=='simonity')simonityAttack(u,tg,d,p,P2);
@@ -1172,10 +1172,10 @@ function upd(dt){
   else if(u.k=='galaxity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<90)o.d+=(tg.d-o.d)*.5})}aoe(p[0],p[1],P2?85:55,d)}
   else if(u.k=='demonity'){hit(tg,tg.ty==='time_archon'?Math.min(tg.max/6+.5,d*2):tg.max/6+.5)}
   else if(u.k=='monster'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(62,Math.hypot(p[0]-u.x,p[1]-u.y))};if(u.n%5==0)tg.stun=P2?1.5:1;if(P2&&!tg.boss&&tg.hp<tg.max*.25)tg.hp=0;hit(tg,d)}
-  else if(u.k=='skel'){hit(tg,d);var bk=null;G.en.forEach(function(o){if(o===tg||o.po||inv(o)||o.d>=tg.d)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&(!bk||o.d>bk.d))bk=o});if(bk){var q2=pos(bk.d);G.shots.push({a:p[0],b:p[1],c:q2[0],e:q2[1],t:.12,col:'#fff6dc'});hit(bk,d*.7)}if(P2&&!(u.wl>0)){u.wl=8;G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1.5});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#f2ead2'});say('Skeletonity: костяная стена!')}}
+  else if(u.k=='skel'){hit(tg,d);var bk=null;G.en.forEach(function(o){if(o===tg||o.dead||o.po||inv(o)||o.d>=tg.d)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&(!bk||o.d>bk.d))bk=o});if(bk){var q2=pos(bk.d);G.shots.push({a:p[0],b:p[1],c:q2[0],e:q2[1],t:.12,col:'#fff6dc'});hit(bk,d*.7)}if(P2&&!(u.wl>0)){u.wl=8;G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1.5});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#f2ead2'});say('Skeletonity: костяная стена!')}}
   else if(u.k=='reaper'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(66,Math.hypot(p[0]-u.x,p[1]-u.y))};var dead0=G.en.filter(function(o){return o.dead}).length;G.en.forEach(function(o){if(o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=55){hit(o,d);if(!o.boss&&!o.dead&&o.hp<o.max*.15)hit(o,o.hp+1)}});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:.25,c:'#c9b8ff'});if(P2){u.souls=(u.souls||0)+G.en.filter(function(o){return o.dead}).length-dead0;if(u.souls>=15){u.souls=0;G.boom=.8;G.en.forEach(function(o){if(!o.po)hit(o,o.boss?o.max*.03:o.max*.08+60)});(G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,c:'#ff3a5a'});say('Reaperity: «Жатва!»');fxScream()}}}
   else if(u.k=='phonk'){hit(tg,d);if(P2)tg.nul=4;if(u.n%(P2?4:6)==0){G.en.forEach(function(o){if(o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=110){hit(o,(35+G.wave*7)*(P2?1.3:1));o.sl=2;o.slp=.4;if(P2)o.nul=4}});(G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,p:P2});fxPhonk(P2);say(spick(['Phonkity: «бит пошёл»','Phonkity: «дроп!»','Phonkity: «низы на максимум»','Phonkity: «качаем»']))}}
-  else if(u.k=='batv'){if(P2){G.en.filter(function(o){if(o.po||inv(o))return false;var q=pos(o.d);return Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng}).sort(function(a,b){return b.d-a.d}).slice(0,3).forEach(function(o){var q=pos(o.d);G.shots.push({a:u.x,b:u.y,c:q[0],e:q[1],t:.1,col:t.col});hit(o,t.dmg*1.6)})}else hit(tg,d)}
+  else if(u.k=='batv'){if(P2){G.en.filter(function(o){if(o.dead||o.po||inv(o))return false;var q=pos(o.d);return Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng}).sort(function(a,b){return b.d-a.d}).slice(0,3).forEach(function(o){var q=pos(o.d);G.shots.push({a:u.x,b:u.y,c:q[0],e:q[1],t:.1,col:t.col});hit(o,t.dmg*1.6)})}else hit(tg,d)}
   else if(u.k=='ghostv'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<60)o.d=Math.max(0,o.d-30)})}hit(tg,d)}
   else if(u.k=='vamp'){if(u.n%8==0&&G.lives<G.d.lv)G.lives++;if(P2&&tg.boss&&!(u.dr>0)){u.dr=6;hit(tg,tg.max*.05)}hit(tg,d)}
   else if(u.k=='jack'){tg.burn=3;hit(tg,d);G.en.forEach(function(o){if(o===tg||o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<40){hit(o,d*.5);o.burn=2}});if(P2&&u.apw!==G.wave){u.apw=G.wave;G.boom=1;G.en.forEach(function(o){if(!o.po)hit(o,o.boss?o.max*.04:150)});say('Тыквенный апокалипсис!')}}
@@ -1187,10 +1187,10 @@ function upd(dt){
   else hit(tg,d);
   apElementAttack(u,p,d);
  });
- G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead&&(G.past||G.key==='harvest'||e.ty==='adminBoss'))return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
-  if(e.dead&&(G.key==='harvest'||e.ty==='adminBoss'))return;
+ G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead)return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
+  if(e.dead)return;
   var sk=e.ty==='adminBoss'?0:G.d.boss.sk;if(e.boss){if(e.thBoss)thBossThink(e);if(sk==4)king(e,dt);if((sk==1||sk==3)&&!(e.nul>0))e.hp=Math.min(e.max,e.hp+25*dt);e.bt+=dt;if(sk==3&&e.bt>5){e.bt=0;G.en.push(mk('runner',e.d),mk('runner',e.d))}}
-  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
+  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
   if(e.stun>0){e.stun-=dt;return}
   var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;e.d+=e.v*Math.min(s,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt))*rg*dt*thMoveFactor();if(e.d>=tot){e.dead=1;G.lives-=e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
  G.en=G.en.filter(function(e){return!e.dead});G.shots=G.shots.filter(function(s){return(s.t-=dt)>0});
@@ -1334,7 +1334,11 @@ function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.se
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
-function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy))return say('Сюда ставить нельзя.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.')}
+function unitLimitReached(k){
+  return Boolean(TY[k]?.unique||FUSM?.[k]?.u||['lord','jack','reaper','hacker','manip','chronosity'].includes(k))
+    && G.units.some(unit=>unit.k===k);
+}
+function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy))return say('Сюда ставить нельзя.');if(unitLimitReached(k))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.')}
 function mv(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.')}
 function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,rr=Math.round((u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
  b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'1/6 HP цели':t.dmg)+' · Скорость: '+t.rate+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
@@ -1582,14 +1586,40 @@ $('hid').onclick=function(){lm('Ты нашёл секрет! Промокод: 
 function opn(c){var r=Math.random(),pool,k;
  if(c==1){if(M.bank<400)return lm('Не хватает монет.');M.bank-=400;pool=r<.55?['moggity','sadity','lovity']:r<.88?['cruelity','falsity']:['galaxity','demonity']}
  else{if(M.seeds<60)return lm('Нужно 60 семечек.');M.seeds-=60;pool=r<.5?['cruelity','falsity','sadity']:['moggity','lovity','galaxity','demonity']}
- if(c==1){M.opens++;if(!M.own.lord&&M.done.hard&&M.opens>=8&&(Math.random()<.015||M.opens>=60))pool=['lord'];else if(!M.own.phonk&&(Math.random()<.01||M.opens>=40))pool=['phonk']}
- if(c==1&&!M.own.gumity&&typeof EXU!='undefined'&&Math.random()<.05)pool=['gumity'];k=pool[Math.floor(Math.random()*pool.length)];
+ if(c==1){
+   M.opens++;
+   const lordAvailable=!M.own.lord&&M.done.hard;
+   if(lordAvailable&&M.opens>=60)pool=['lord'];
+   else if(!M.own.phonk&&M.opens>=40)pool=['phonk'];
+   else {
+     if(lordAvailable&&M.opens>=8&&Math.random()<.015)pool=['lord'];
+     else if(!M.own.phonk&&Math.random()<.01)pool=['phonk'];
+     if(!M.own.gumity&&Math.random()<.05)pool=['gumity'];
+   }
+ }
+ k=pool[Math.floor(Math.random()*pool.length)];
  if(M.own[k]){M.bank+=120;lm('Дубликат: '+TY[k].n+'. Вернули 120 монет.')}else{M.own[k]=1;lm((k=='phonk'?'СЕКРЕТНЫЙ ':'')+'Новый Верити: '+TY[k].n+' ('+RA[k]+')!');if(k=='phonk')fxPhonk(1)}
  save();lobby()}
 $('lb').onclick=function(){if(cur!='lobby'){lm('Монеты копятся в банк за волны и победу.');scr('lobby')}};
 $('back').onclick=function(){if(prev=='game'&&G){scr('game');shop()}else{menu();scr('menu')}};
 [].forEach.call(document.querySelectorAll('.bk'),function(b){b.onclick=$('back').onclick});
 $('c1').onclick=function(){opn(1)};$('c2').onclick=function(){opn(2)};
+$('base-case-odds').onclick=function(){
+  const phonk=M.own.phonk?'Phonkity уже в коллекции.':M.opens>=39?'Phonkity: гарантия доступна.':
+    'Phonkity: гарантия через '+(40-M.opens)+' открытий.';
+  const lord=M.own.lord?'Lord Verity уже в коллекции.':!M.done.hard?'Lord Verity: сначала пройди Сложную.':
+    M.opens>=59?'Lord Verity: гарантия доступна.':'Lord Verity: гарантия через '+(60-M.opens)+' открытий.';
+  const guaranteeOrder=!M.own.phonk&&!M.own.lord&&M.done.hard&&M.opens>=59?
+    '<p>Если доступны обе гарантии, сначала выпадет Lord Verity, затем Phonkity.</p>':'';
+  mOpen('Шансы ящиков','<p><b>Ящик Верити</b> · 400 🪙</p>'+
+    '<p>Базовый выбор по редкости: Rare 55%, Epic 33%, Legendary 12%. Внутри группы шансы равны. '+
+    'Среди ещё не полученных есть дополнительные шансы: Gumity 5%, Phonkity 1%, Lord Verity 1,5% после Сложной и с 8-го открытия. '+
+    'Эти проверки могут заменить результат базового выбора. Гарантии имеют приоритет.</p>'+
+    '<p>'+phonk+' '+lord+'</p>'+guaranteeOrder+
+    '<p><b>Тыквенный ящик</b> · 60 🎃</p>'+
+    '<p>Cruelity, Falsity и Sadity — по ⅙. Moggity, Lovity, Galaxity и Demonity — по ⅛.</p>'+
+    '<p>Повторный Верити из любого из этих ящиков возвращает 120 🪙.</p>');
+};
 $('account-btn').onclick=accountMenu;
 $('ex').onclick=accountExport;
 $('im').onclick=accountLogin;
@@ -3120,7 +3150,7 @@ async function coHostTick(){
   }catch(e){}finally{CO.busy=0}
 }
 function coApply(a){if(!G||G.over)return;if(G.past&&a.ty==='m'&&a.m===6){PastMachine.freeze(G);return}var nm=G.coop.gn||'Друг';
- if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y)){var t=TY[a.k];if((a.k=='lord'||a.k=='jack'||a.k=='reaper'||a.k=='hacker'||a.k=='manip'||a.k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==a.k}))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
+ if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y)){var t=TY[a.k];if(unitLimitReached(a.k))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
  else if(a.ty=='s'){var u=G.units.filter(function(o){return o.og&&o.cx==a.x&&o.cy==a.y})[0];if(u){G.units.splice(G.units.indexOf(u),1);G.gc+=Math.floor(TY[u.k].cost*.7);if(G.selU===u){G.selU=null;showU()}}}
  else if(a.ty=='m'&&COPH[a.m]){frToast(onAv(nm)+'<b>'+esc(nm)+':</b> '+esc(COPH[a.m]));say(nm+': '+COPH[a.m])}}
 (function(){var sn=startNow;startNow=function(k){coClose();sn(k);if(M.coop&&coOkMode(k)&&!CO.joining)coOpen();coBar()}})();
@@ -3164,7 +3194,7 @@ function coGuestUpd(dt){
  G.en.forEach(function(e){e.t=(e.t||0)+dt;if(!G.over&&!G.past?.frozen&&!G.futurity?.frozen)e.d+=Math.min(e.vv||0,140)*dt});G.shots.forEach(function(q){q.t-=dt});G.shots=G.shots.filter(function(q){return q.t>0});if(G.waves)G.waves.forEach(function(w){w.t+=dt})}
 (function(){var oc=cv.onclick;cv.onclick=function(e){if(!G||!G.guest)return oc.call(this,e);if(G.over)return;var c=cell(cvPos(e)),u=G.units.filter(function(o){return o.cx==c[0]&&o.cy==c[1]})[0];
  if(u){if(!u.mine){say('Это Верити '+G.hn+'.');return}mOpen('Продать '+TY[u.k].n+'?','<p>Получишь +'+Math.floor(TY[u.k].cost*.7)+' 🪙.</p>',[['Продать',function(){mClose();db('rooms/'+CO.host+'/a',{m:'POST',b:{ty:'s',x:u.cx,y:u.cy,t:{'.sv':'timestamp'}}});say('Продаю…')}],['Отмена',mClose]]);return}
- var k=G.sel,t=TY[k];if(!t)return;if(!okCell(c[0],c[1]))return say('Сюда ставить нельзя.');if(G.coins<t.cost)return say('Не хватает монет.');db('rooms/'+CO.host+'/a',{m:'POST',b:{ty:'p',k:k,x:c[0],y:c[1],t:{'.sv':'timestamp'}}}).then(function(r){say(r.ok?t.n+': ставлю…':'Не получилось отправить.')})}})();
+ var k=G.sel,t=TY[k];if(!t)return;if(!okCell(c[0],c[1]))return say('Сюда ставить нельзя.');if(unitLimitReached(k))return say(t.n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');db('rooms/'+CO.host+'/a',{m:'POST',b:{ty:'p',k:k,x:c[0],y:c[1],t:{'.sv':'timestamp'}}}).then(function(r){say(r.ok?t.n+': ставлю…':'Не получилось отправить.')})}})();
 (function(){var d0=draw;draw=function(){d0();if(!G)return;var any=G.guest||(G.coop&&G.coop.g);if(!any)return;x.save();G.units.forEach(function(u){var friend=G.guest?!u.mine:u.og;if(!friend&&!(G.guest&&u.mine))return;x.strokeStyle=friend?'#33c3ff':'#7fd35f';x.lineWidth=2;x.setLineDash([4,3]);x.strokeRect(u.cx*C+3,u.cy*C+3,C-6,C-6);x.setLineDash([]);if(friend){x.fillStyle='#33c3ff';x.beginPath();x.arc(u.cx*C+C-6,u.cy*C+6,5,0,7);x.fill()}});x.restore()}})();
 (function(){var h0=hud;hud=function(){h0();if(G&&G.coop&&G.coop.g){var c=$('coc');if(c)c.textContent='🤝 '+G.coop.gn+': '+Math.floor(G.gc||0)+' 🪙'}}})();
 /* ---------- друзья: кнопка «Подключиться» ---------- */
@@ -3522,7 +3552,7 @@ function fusFind(a,b){var k=fusKey(a,b);return FUS.filter(function(r){return fus
   TY[k]={n:r.n,cost:Math.round((A.cost+B.cost)*.7/10)*10,dmg:Math.round(Math.max(A.dmg,B.dmg)*1.3),rate:Math.min(A.rate,B.rate),rng:Math.max(A.rng,B.rng),col:r.c,
    d:'Гибрид из лаборатории слияния ('+A.n+' + '+B.n+'). Атакует по очереди способностями обоих родителей, и каждая атака на 30% сильнее.'+(UNQ.indexOf(r.a)>=0||UNQ.indexOf(r.b)>=0?' Только один на карте.':'')};
   RA[k]=r.r;if(typeof MKNS!='undefined')MKNS[k]='гибрид из лаборатории';if(typeof EXU!='undefined')EXU.push(k);r.u=UNQ.indexOf(r.a)>=0||UNQ.indexOf(r.b)>=0});
- var tp=tryPlace;tryPlace=function(k,cx,cy){var r=FUSM[k];if(r&&r.u&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');return tp(k,cx,cy)}})();
+})();
 function fusArt(r,n){var a=IM[r.a+n]||IM[r.a+'1'],b=IM[r.b+n]||IM[r.b+'1'],s=128,cv2=document.createElement('canvas');cv2.width=cv2.height=s;var c=cv2.getContext('2d');
  var g=c.createRadialGradient(s/2,s/2,10,s/2,s/2,s/2);g.addColorStop(0,r.c);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.globalAlpha=.55;c.fillRect(0,0,s,s);c.globalAlpha=1;
  function half(im,left){if(!im||!im.complete||!im.naturalWidth)return;c.save();c.beginPath();if(left){c.moveTo(0,0);c.lineTo(s*.62,0);c.lineTo(s*.38,s);c.lineTo(0,s)}else{c.moveTo(s*.62,0);c.lineTo(s,0);c.lineTo(s,s);c.lineTo(s*.38,s)}c.closePath();c.clip();c.drawImage(im,6,6,s-12,s-12);c.restore()}
