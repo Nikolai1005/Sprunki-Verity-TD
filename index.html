@@ -1238,13 +1238,15 @@ function upd(dt){
   if(useHackerEffects){
     tickHackerEnemy(e,dt);
     if(e.dead)return;
-    if(!e.boss&&firewalls.length){
+    if(!e.boss&&firewalls.length&&(!(e.sl>0)||e.slp<.3)){
       const [x,y]=pos(e.d);
-      if(firewalls.some(unit=>Math.hypot(x-unit.x,y-unit.y)<=TY.fwall.rng)){
-        if(!(e.sl>0)||e.slp<.3){
-          e.sl=.2;
-          e.slp=.3;
-        }
+      const rangeSquared=TY.fwall.rng**2;
+      for(const unit of firewalls){
+        const dx=x-unit.x, dy=y-unit.y;
+        if(dx*dx+dy*dy>rangeSquared)continue;
+        e.sl=.2;
+        e.slp=.3;
+        break;
       }
     }
   }
