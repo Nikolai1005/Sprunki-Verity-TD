@@ -22,8 +22,8 @@ const CampaignNoise = (() => {
       healer:{name:'Полевой Целитель', wave:6, hp:.92, speed:1, heal:6, color:'#316f64', accent:'#b2ffcf', mark:'plus'}
     },
     insane:{
-      walker:{name:'Шум Разлома', wave:5, hp:1.12, speed:.92, color:'#43267f', accent:'#e1a1ff', mark:'rift'},
-      splitter:{name:'Осколочный Делитель', wave:7, hp:.92, speed:1.08, color:'#73369c', accent:'#fb9deb', mark:'rift'}
+      walker:{name:'Шум Разлома', wave:9, hp:1.10, speed:.88, color:'#43267f', accent:'#e1a1ff', mark:'rift'},
+      splitter:{name:'Осколочный Делитель', wave:12, hp:.92, speed:1.08, color:'#73369c', accent:'#fb9deb', mark:'rift'}
     }
   };
 
