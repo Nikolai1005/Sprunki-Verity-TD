@@ -90,7 +90,7 @@ function caseShopHTML(){
 const inventoryRoles={
   support:{label:'Поддержка',keys:['lovity','sadity','lord','metronity','discolordity','cornucopity','polarity','fx_sweet','fx_mood']},
   crowd:{label:'Урон по группе',keys:['simonity','cruelity','pumpkinity','galaxity','jack','phonk','skel','reaper','byehw','fx_abyss','fx_dracul','fx_glitchk','bombity','pieity','harvestity','turkinity','prismity','voltity','hackol','pressity','hacker']},
-  control:{label:'Контроль',keys:['moggity','falsity','ghostv','orbity','glitch','fwall','gumity','obesity','freezity','magnetity','busity','chronosity','futurity','fx_liar','fx_phant','fx_loveexe']},
+  control:{label:'Контроль',keys:['moggity','falsity','ghostv','orbity','glitch','fwall','gumity','obesity','freezity','cranberrity','magnetity','busity','chronosity','futurity','fx_liar','fx_phant','fx_loveexe']},
   special:{label:'Особые способности',keys:['demonity','bossity','manip','virusv','pumpkity','vamp','hacketurkity','1x1xty']},
   economy:{label:'Экономика',keys:['cashity']},
   single:{label:'Одиночный урон',keys:['verity','cadentity','batv','monster','vexe','turkeyity','raidverity']}
@@ -112,10 +112,11 @@ function inventoryRole(key){
 
 function inventoryStats(key,unit){
   const [attack,dps,range]=specialDamage[key]||[];
+  const hasAttack=unit.rate>0&&unit.dmg>0;
   const fusion=FUSM[key];
   return [
     ['Урон',attack??(fusion?'Чередует атаки':renNumber.format(unit.dmg))],
-    ['Базовый DPS',dps??(fusion?'Зависит от атаки':renNumber.format(unit.dmg/unit.rate))],
+    ['Базовый DPS',dps??(fusion?'Зависит от атаки':hasAttack?renNumber.format(unit.dmg/unit.rate):'—')],
     ['Радиус',range??(fusion?'Зависит от атаки':renNumber.format(unit.rng)+' ед.')],
     ['Установка',renNumber.format(unit.cost)+' 🪙']
   ];
@@ -139,8 +140,9 @@ function renderInventory(){
   collection.innerHTML=items.map(([key,unit])=>{
     const rarity=RA[key]||'';
     const stats=inventoryStats(key,unit).map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+    const portraits=pic(key,1,42)+pic(key,2,42)+(key==='1x1xty'?pic(key,3,42):'');
     return '<article data-unit="'+key+'" class="ren-unit" style="--ren-rarity:'+ (RC[rarity]||'#a8a2b9')+'">'+
-      '<div class="ren-unit-top"><div class="ren-unit-art">'+pic(key,1,42)+pic(key,2,42)+(key==='1x1xty'?pic(key,3,42):'')+'</div>'+
+      '<div class="ren-unit-top"><div class="ren-unit-art">'+portraits.replaceAll('<img ','<img loading="lazy" decoding="async" ')+'</div>'+
       '<span class="ren-unit-owned">'+(M.own[key]?'В коллекции':'Не получен')+'</span></div>'+
       '<h3>'+esc(unit.n)+'</h3><p class="ren-unit-role"><span>'+rarity+(unit.limited?' · Limited':'')+'</span> · '+inventoryRole(key)+'</p>'+
       '<dl>'+stats+'</dl><details><summary>Способности</summary><p>'+esc(unit.d)+'</p></details>'+pkEx(key)+'</article>';

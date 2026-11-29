@@ -77,7 +77,8 @@
 .ren-odds strong {color:#ffdfab;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ren-case button {min-height:44px}
 .ren-case-inspect section+section {margin-top:14px}
-#shp .shmsg {position:static}
+#shp .shmsg {position:static;transform:none;margin-top:10px}
+#shp .shmsg:not(.show) {display:none}
 @media (max-width:640px) {
   #shp .shtabs {grid-template-columns:repeat(2,minmax(0,1fr))}
   .ren-shop-cases {grid-template-columns:1fr}
@@ -117,3 +118,62 @@
   .ren-inventory-tools {grid-template-columns:1fr 1fr}
   .ren-inventory-tools label:first-child {grid-column:1/-1}
 }
+.ren-task-wallet,.ren-task-rewards {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.ren-task-wallet span,.ren-task-rewards span {padding:4px 8px;border-radius:6px;background:#362640;color:#f0d5ff;font-size:.85rem}
+#ren-task-status:empty {display:none}
+#ren-task-status {padding:8px 10px;border-radius:7px;background:#472532;color:#ffe2e7}
+#ren-task-status[data-state='success'] {background:#273725;color:#e1ffbd}
+#tl {grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+.ren-task {
+  min-width:0;
+  display:grid;
+  align-content:start;
+  gap:8px;
+  padding:12px;
+  border:1px solid #765986;
+  border-radius:12px;
+  background:linear-gradient(150deg,#3d2a49,#261d31 64%);
+}
+.ren-task.ready {border-color:#c0a46d;box-shadow:inset 0 0 25px #ffda7623}
+.ren-task-top {display:flex;align-items:center;gap:7px}
+.ren-task-top small {color:#e7c8f4}
+.ren-task.ready .ren-task-top small {color:#ffe3ac}
+.ren-task h3 {color:#fff4ff;margin:3px 0 0;font-size:1rem}
+.ren-task p {margin:0;color:#e3ceeb;font-size:.84rem}
+.ren-task-progress {display:flex;justify-content:space-between;gap:6px;font-size:.8rem;color:#eedbf7}
+.ren-task progress,.ren-trophy-progress {
+  width:100%;
+  height:9px;
+  border:0;
+  border-radius:20px;
+  background:#1c1226;
+  color:#dd9cf2;
+  accent-color:#dd9cf2;
+}
+.ren-task progress::-webkit-progress-bar,.ren-trophy-progress::-webkit-progress-bar {background:#1c1226;border-radius:20px}
+.ren-task progress::-webkit-progress-value,.ren-trophy-progress::-webkit-progress-value {background:linear-gradient(90deg,#aa69d1,#f2b8f4);border-radius:20px}
+.ren-task button {min-height:42px}
+.ren-task-sold {color:#d9bddb}
+#diffs button.ren-difficulty {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  text-align:left;
+  min-width:0;
+  padding:13px;
+  border:1px solid var(--c);
+  border-radius:12px;
+  background:linear-gradient(146deg,color-mix(in srgb,var(--c) 24%,#322441),#241a2e 72%);
+  box-shadow:inset 0 1px #fff2;
+}
+.ren-difficulty-top {display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#fff3ff}
+.ren-difficulty-top > strong {font-size:1.1rem;flex:1}
+#diffs .ren-difficulty .sq {position:static;width:42px;height:42px;margin:0;opacity:1;flex:none}
+#diffs .ren-difficulty .sq svg {width:40px;height:40px}
+.ren-wave-count {padding:5px 7px;background:#1d1328;border-radius:6px;color:#f2d8ff;font-size:.78rem;white-space:nowrap}
+#diffs .ren-difficulty small,#diffs .ren-difficulty em {color:#eedaf4;line-height:1.35;margin:0}
+#diffs .ren-difficulty .ren-difficulty-description {color:#fff1ff}
+.ren-difficulty-reward {display:grid;gap:2px;padding:7px;border-radius:7px;background:#1c1425a6;color:#ffe0a5;font-size:.87rem}
+#diffs button.ren-difficulty:focus-visible,
+#shp button:focus-visible,
+.ren-unit summary:focus-visible {outline:2px solid #f5ceff;outline-offset:2px}
