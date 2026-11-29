@@ -710,6 +710,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="past-machine.css?v=1.81">
 <link rel="stylesheet" href="timeline.css?v=1.80">
 <link rel="stylesheet" href="noise-index.css">
+<link rel="stylesheet" href="renaissance.css">
 </head><body><div class="w">
 <header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.82</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
@@ -758,7 +759,16 @@ body.ap-arena #modal {z-index:500}
 <div id="ust" class="hide"></div><div id="shop"></div>
 <div class="row"><button id="ph">Фаза 2: выкл</button><button id="sk">Пропустить ожидание</button><button id="sp">Скорость ×1</button><span class="chip" id="cd"></span></div>
 <div id="msg" role="status"></div></section>
-<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="base-case-odds" aria-label="Шансы и гарантии двух ящиков">Шансы ящиков</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
+<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="base-case-odds" aria-label="Шансы и гарантии двух ящиков">Шансы ящиков</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="ren-inventory">
+  <div class="ren-header"><h3>Коллекция Верити</h3><span id="ren-inventory-count" role="status"></span></div>
+  <div class="ren-inventory-tools">
+    <label>Имя Верити<input id="ren-unit-search" type="search" placeholder="Например, Lovity" autocomplete="off"></label>
+    <label>Сортировка<select id="ren-unit-order"><option value="name">По имени</option><option value="rarity">По редкости</option><option value="role">По роли</option></select></label>
+    <label>Коллекция<select id="ren-unit-owned"><option value="all">Все Верити</option><option value="collected">Мои Верити</option></select></label>
+  </div>
+  <p class="ren-unit-note">Базовые характеристики указаны для первого уровня. Урон в бою меняется с фазой, способностями и усилениями.</p>
+  <div class="grid" id="col"></div>
+</div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
 <section id="story" class="hide p"><h2 id="sth">История</h2><div class="sw"><canvas id="scv" width="640" height="360"></canvas><div id="ssub"></div></div>
 <div id="sdlgw"><div id="sdlg"></div><div id="sch"></div></div>
 <div id="sctl" class="hide"><button id="sbl">◀</button><button id="sbj">Прыжок</button><button id="sbd">Рывок</button><button id="sbr">▶</button></div>
@@ -791,7 +801,14 @@ body.ap-arena #modal {z-index:500}
 <div id="ap-ar-actions" class="hide">
   <button type="button" id="ap-music-btn" aria-label="Музыка вечеринки" aria-pressed="true">♫ Музыка</button>
 </div>
-</section><section id="chron" class="hide p"><div id="lrbody"></div><div class="row"><button class="bk shbk">Назад</button></div></section><section id="fusl" class="hide p"><div id="flbody"></div><div class="row"><button class="bk shbk">Назад</button></div></section><section id="pty" class="hide p"><div class="prhero"><span class="prconf"></span><div class="prht">Прощай, Хэллоуин!</div><span class="prhs">🎉 Прощальная вечеринка · 7 ноября 20:00–20:30</span><span class="prtmw" id="prtm"></span></div><div class="prme"><span>Твои спасённые конфеты</span><span><b id="prc">0</b> 🍭</span></div><div id="pz" class="hide"><div class="pzh"><span id="pzn">👥 На площади: 1</span><span id="pzt"></span></div><canvas id="pzc"></canvas><div class="pzhint">Нажми на площадь, чтобы пойти туда</div></div><div id="pzgo"><b></b></div><div id="prbody"></div><div class="row"><button class="bk">Назад</button></div></section><div id="prbar" class="hide"></div><div id="prban" role="status"></div><div id="prain"></div><div id="cutov"></div><div id="anb" role="status"></div><section id="promo" class="hide p"><h2>Промокоды</h2><div class="row"><input id="pi" placeholder="Введи промокод" autocomplete="off"><button id="pb">Активировать</button><button class="bk">Назад</button></div><div id="pmm" role="status"></div></section>
+</section><section id="chron" class="hide p"><div id="lrbody"></div><div class="row"><button class="bk shbk">Назад</button></div></section><section id="fusl" class="hide p"><div id="flbody"></div><div class="row"><button class="bk shbk">Назад</button></div></section><section id="pty" class="hide p"><div class="prhero"><span class="prconf"></span><div class="prht">Прощай, Хэллоуин!</div><span class="prhs">🎉 Прощальная вечеринка · 7 ноября 20:00–20:30</span><span class="prtmw" id="prtm"></span></div><div class="prme"><span>Твои спасённые конфеты</span><span><b id="prc">0</b> 🍭</span></div><div id="pz" class="hide"><div class="pzh"><span id="pzn">👥 На площади: 1</span><span id="pzt"></span></div><canvas id="pzc"></canvas><div class="pzhint">Нажми на площадь, чтобы пойти туда</div></div><div id="pzgo"><b></b></div><div id="prbody"></div><div class="row"><button class="bk">Назад</button></div></section><div id="prbar" class="hide"></div><div id="prban" role="status"></div><div id="prain"></div><div id="cutov"></div><div id="anb" role="status"></div><section id="promo" class="hide p" aria-labelledby="promo-title">
+  <div class="ren-header"><h2 id="promo-title">Промокоды</h2><button type="button" class="bk" id="promo-back">Назад</button></div>
+  <form id="promo-form" class="ren-promo-form">
+    <label for="pi">Промокод</label>
+    <div class="ren-promo-input"><input id="pi" placeholder="Введи промокод" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="pmm"><button type="submit" id="pb" class="go">Активировать</button></div>
+  </form>
+  <div id="pmm" role="status" aria-live="polite"></div>
+</section>
 </div><div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="mbox" class="p"><h2 id="mt"></h2><div id="mc"></div><div id="mbtn" class="row"></div></div></div>
 <section id="th-event" class="hide p">
   <figure class="th-hero">
@@ -971,6 +988,11 @@ var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
 var accountReloading=false, savedGameText=null;
 try{savedGameText=localStorage.getItem('vtd');var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
+function hasNewRewardClaims(current,previous){
+  return ['promos','used','claimed'].some(field=>
+    Object.keys(current?.[field]||{}).some(key=>current[field][key]&&!previous?.[field]?.[key])
+  )||(current?.simonityClaimed&&!previous?.simonityClaimed);
+}
 function save(){
  if(window.VerityTester?.isSimulating())return true;
  if(accountReloading)return false;
@@ -980,6 +1002,8 @@ function save(){
    if(current&&current!==savedGameText){
      var snapshot=JSON.parse(current);
      if(snapshot?.accountRevision!==M.accountRevision)return false;
+     const previous=JSON.parse(savedGameText||'null');
+     if(hasNewRewardClaims(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
    }
    var text=JSON.stringify(M);
@@ -1404,7 +1428,11 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'% макс. HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
+function lobby(){
+  $('bk').textContent=Math.floor(M.bank);
+  $('bs').textContent=M.seeds;
+  renderInventory();
+}
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
@@ -1652,47 +1680,174 @@ $('tl').onclick=function(e){var b=e.target.closest('button');if(!b)return;
  }
  var id=b.dataset.c||b.dataset.s,t=TK.find(function(x){return x.id===id});if(!t)return;
  if(b.dataset.c&&M.done[id]&&!M.claimed[id]){M.seeds+=t.s;M.bank+=t.c;M.claimed[id]=1;M.inv[id]=1}else if(b.dataset.s&&M.inv[id]){M.bank+=t.v;delete M.inv[id]}save();tasks()};
-var PC={VERITYTD:[50,300],HALLOWENUPDATESOON:[100,200],'NEWUPDATE1.4':[80,500],TRADES:[60,250],HALLOWEEN2026:[50,0,150]};
-function pmm(t){$('pmm').textContent=t}
-$('pb').onclick=function(){var c=$('pi').value.toUpperCase().replace(/\s+/g,''),r=PC.hasOwnProperty(c)?PC[c]:0;if(!r)return pmm('Такого промокода нет.');if(M.promos[c])return pmm('Промокод уже использован.');M.promos[c]=1;M.seeds+=r[0];M.bank+=r[1];if(r[2])M.candy+=r[2];save();pmm('Готово! +'+r[0]+' 🎃'+(r[1]?' и +'+r[1]+' 🪙':'')+(r[2]?' и +'+r[2]+' 🍬':''));$('pi').value=''};
+const PROMO_CODES={
+  VERITYTD:{seeds:50,bank:300},
+  HALLOWENUPDATESOON:{seeds:100,bank:200},
+  'NEWUPDATE1.4':{seeds:80,bank:500},
+  TRADES:{seeds:60,bank:250},
+  HALLOWEEN2026:{seeds:50,candy:150},
+  RENAISSANCE:{bank:500,gem:10},
+  REBALANCE:{bank:300},
+  NEWERA:{gem:15},
+  THANKYOU:{bank:250,gem:5}
+};
+
+function pmm(message,type=''){
+  const status=$('pmm');
+  status.textContent=message;
+  status.dataset.state=type;
+}
+
+function rewardAmounts(reward){
+  return Object.entries({bank:'🪙',gem:'💎',seeds:'🎃',candy:'🍬'})
+    .filter(([field])=>reward[field])
+    .map(([field,icon])=>'+'+reward[field].toLocaleString('ru-RU')+' '+icon);
+}
+
+function writeReward(field,id,update){
+  const transaction=()=>{
+    try{
+      const text=localStorage.getItem('vtd');
+      const stored=JSON.parse(text||'null');
+      const previous=JSON.parse(savedGameText||'null');
+      if(stored?.accountRevision!==M.accountRevision){
+        return 'stale';
+      }
+      const exists=profile=>field==='simonityClaimed'?profile?.[field]:profile?.[field]?.[id];
+      if(exists(M)||exists(stored))return 'duplicate';
+      if(hasNewRewardClaims(stored,previous))return 'stale';
+      const before=structuredClone(M);
+      try{
+        if(field==='simonityClaimed')M.simonityClaimed=true;
+        else M[field][id]=1;
+        update();
+        if(save())return 'ok';
+      }catch(error){}
+      M=before;
+    }catch(error){}
+    return 'error';
+  };
+  return navigator.locks
+    ? navigator.locks.request('sprunki-verity-rewards',transaction).catch(()=> 'error')
+    : Promise.resolve(transaction());
+}
+
+function addReward(reward){
+  for(const field of ['bank','gem','seeds','candy']){
+    if(reward[field])M[field]=(M[field]||0)+reward[field];
+  }
+}
+
+function rewardFailure(result){
+  if(result==='stale')return 'Сохранение обновилось в другой вкладке. Обнови страницу и попробуй снова.';
+  return 'Не удалось сохранить награду. Попробуй ещё раз.';
+}
+
+async function redeemPromo(){
+  const input=$('pi');
+  const code=input.value.toUpperCase().replace(/\s+/g,'');
+  if(!code)return pmm('Введи промокод.','error');
+  const reward=Object.hasOwn(PROMO_CODES,code)?PROMO_CODES[code]:null;
+  if(!reward)return pmm('Промокод не найден. Проверь написание.','error');
+  if(reward.expiresAt&&Date.now()>=reward.expiresAt)return pmm('Срок действия промокода истёк.','error');
+  const button=$('pb');
+  if(button.disabled)return;
+  button.disabled=true;
+  input.readOnly=true;
+  pmm('Проверяю промокод…','pending');
+  const result=await writeReward('promos',code,()=>addReward(reward));
+  button.disabled=false;
+  input.readOnly=false;
+  if(result==='duplicate')return pmm('Этот промокод уже активирован.','error');
+  if(result!=='ok')return pmm(rewardFailure(result),'error');
+  input.value='';
+  pmm('Награда получена · '+rewardAmounts(reward).join(' · '),'success');
+  rewardAnimation($('pmm'));
+}
+$('pb').onclick=redeemPromo;
+$('pi').addEventListener('input',()=>pmm(''));
+$('promo-form').addEventListener('submit',event=>event.preventDefault());
 $('tk').onclick=function(){scr('tasks')};$('pmb').onclick=function(){scr('promo')};
 $('hid').onclick=function(){lm('Ты нашёл секрет! Промокод: VERITYTD')};
-function opn(c){var r=Math.random(),pool,k;
- if(c==1){if(M.bank<400)return lm('Не хватает монет.');M.bank-=400;pool=r<.55?['moggity','sadity','lovity']:r<.88?['cruelity','falsity']:['galaxity','demonity']}
- else{if(M.seeds<60)return lm('Нужно 60 семечек.');M.seeds-=60;pool=r<.5?['cruelity','falsity','sadity']:['moggity','lovity','galaxity','demonity']}
- if(c==1){
-   M.opens++;
-   const lordAvailable=!M.own.lord&&M.done.hard;
-   if(lordAvailable&&M.opens>=60)pool=['lord'];
-   else if(!M.own.phonk&&M.opens>=40)pool=['phonk'];
-   else {
-     if(lordAvailable&&M.opens>=8&&Math.random()<.015)pool=['lord'];
-     else if(!M.own.phonk&&Math.random()<.01)pool=['phonk'];
-     if(!M.own.gumity&&Math.random()<.05)pool=['gumity'];
-   }
- }
- k=pool[Math.floor(Math.random()*pool.length)];
- if(M.own[k]){M.bank+=120;lm('Дубликат: '+TY[k].n+'. Вернули 120 монет.')}else{M.own[k]=1;lm((k=='phonk'?'СЕКРЕТНЫЙ ':'')+'Новый Верити: '+TY[k].n+' ('+RA[k]+')!');if(k=='phonk')fxPhonk(1)}
- save();lobby()}
+const BASIC_CASES={
+  1:{name:'Ящик Верити',price:400,currency:'bank',pools:[
+    [.55,['moggity','sadity','lovity']],[.33,['cruelity','falsity']],[.12,['galaxity','demonity']]
+  ]},
+  2:{name:'Тыквенный ящик',price:60,currency:'seeds',pools:[
+    [.5,['cruelity','falsity','sadity']],[.5,['moggity','lovity','galaxity','demonity']]
+  ]}
+};
+
+function coinCaseSpecial(profile,opening){
+  const lord=!profile.own.lord&&profile.done.hard;
+  return {
+    guarantee:lord&&opening>=60?'lord':!profile.own.phonk&&opening>=40?'phonk':null,
+    lord:lord&&opening>=8?.015:0,
+    phonk:profile.own.phonk?0:.01,
+    gumity:profile.own.gumity?0:.05
+  };
+}
+
+function basicCaseOdds(id,profile=M){
+  const probabilities=new Map();
+  let base=1;
+  if(id===1){
+    const special=coinCaseSpecial(profile,(profile.opens||0)+1);
+    if(special.guarantee)return [[special.guarantee,100]];
+    base=(1-special.gumity)*(1-special.lord)*(1-special.phonk);
+    probabilities.set('gumity',special.gumity*100);
+    probabilities.set('lord',(1-special.gumity)*special.lord*100);
+    probabilities.set('phonk',(1-special.gumity)*(1-special.lord)*special.phonk*100);
+  }
+  for(const [weight,pool] of BASIC_CASES[id].pools){
+    for(const key of pool)probabilities.set(key,base*weight*100/pool.length);
+  }
+  return [...probabilities].filter(([,chance])=>chance>0).sort((a,b)=>b[1]-a[1]);
+}
+
+function opn(id){
+  const box=BASIC_CASES[id];
+  if(!box||M[box.currency]<box.price)return lm('Не хватает валюты для открытия.');
+  const roll=Math.random();
+  let threshold=0;
+  let pool=box.pools.find(([weight])=>roll<(threshold+=weight))?.[1]||box.pools.at(-1)[1];
+  if(id===1){
+    M.opens++;
+    const special=coinCaseSpecial(M,M.opens);
+    if(special.guarantee)pool=[special.guarantee];
+    else {
+      if(special.lord&&Math.random()<special.lord)pool=['lord'];
+      else if(special.phonk&&Math.random()<special.phonk)pool=['phonk'];
+      if(special.gumity&&Math.random()<special.gumity)pool=['gumity'];
+    }
+  }
+  const key=pool[Math.floor(Math.random()*pool.length)];
+  const duplicate=!!M.own[key];
+  const before={bank:M.bank,seeds:M.seeds,opens:M.opens-(id===1?1:0)};
+  M[box.currency]-=box.price;
+  if(duplicate)M.bank+=120;
+  else M.own[key]=1;
+  if(!save()){
+    Object.assign(M,before);
+    if(!duplicate)delete M.own[key];
+    if(cur==='shp')shMsg(rewardFailure('error'));
+    else lm(rewardFailure('error'));
+    return;
+  }
+  if(!duplicate&&key==='phonk')fxPhonk(1);
+  const message=(duplicate?'Дубликат · возврат 120 🪙': 'Новый Верити в коллекции')+' · '+TY[key].n;
+  if(cur==='shp'){shRender();shMsg(message)}
+  else {lobby();lm(message)}
+}
 $('lb').onclick=function(){if(cur!='lobby'){lm('Монеты копятся в банк за волны и победу.');scr('lobby')}};
 $('back').onclick=function(){if(prev=='game'&&G){scr('game');shop()}else{menu();scr('menu')}};
 [].forEach.call(document.querySelectorAll('.bk'),function(b){b.onclick=$('back').onclick});
-$('c1').onclick=function(){opn(1)};$('c2').onclick=function(){opn(2)};
+$('c1').onclick=()=>confirmBasicCase(1);
+$('c2').onclick=()=>confirmBasicCase(2);
 $('base-case-odds').onclick=function(){
-  const phonk=M.own.phonk?'Phonkity уже в коллекции.':M.opens>=39?'Phonkity: гарантия доступна.':
-    'Phonkity: гарантия через '+(40-M.opens)+' открытий.';
-  const lord=M.own.lord?'Lord Verity уже в коллекции.':!M.done.hard?'Lord Verity: сначала пройди Сложную.':
-    M.opens>=59?'Lord Verity: гарантия доступна.':'Lord Verity: гарантия через '+(60-M.opens)+' открытий.';
-  const guaranteeOrder=!M.own.phonk&&!M.own.lord&&M.done.hard&&M.opens>=59?
-    '<p>Если доступны обе гарантии, сначала выпадет Lord Verity, затем Phonkity.</p>':'';
-  mOpen('Шансы ящиков','<p><b>Ящик Верити</b> · 400 🪙</p>'+
-    '<p>Базовый выбор по редкости: Rare 55%, Epic 33%, Legendary 12%. Внутри группы шансы равны. '+
-    'Среди ещё не полученных есть дополнительные шансы: Gumity 5%, Phonkity 1%, Lord Verity 1,5% после Сложной и с 8-го открытия. '+
-    'Эти проверки могут заменить результат базового выбора. Гарантии имеют приоритет.</p>'+
-    '<p>'+phonk+' '+lord+'</p>'+guaranteeOrder+
-    '<p><b>Тыквенный ящик</b> · 60 🎃</p>'+
-    '<p>Cruelity, Falsity и Sadity — по ⅙. Moggity, Lovity, Galaxity и Demonity — по ⅛.</p>'+
-    '<p>Повторный Верити из любого из этих ящиков возвращает 120 🪙.</p>');
+  mOpen('Шансы следующего открытия','<div class="ren-case-inspect">'+[1,2].map(id=>
+    '<section><h3>'+BASIC_CASES[id].name+'</h3>'+basicCaseDetails(id)+'</section>'
+  ).join('')+'</div>');
 };
 $('account-btn').onclick=accountMenu;
 $('ex').onclick=accountExport;
@@ -2036,8 +2191,8 @@ function qRow(q,v,cl,attr){var dn=v>=q.g;return'<div class="hwq'+(cl?' done':'')
 function bpQuests(){dFix();var now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),hrs=Math.max(1,Math.ceil((mid-now)/36e5));$('bpdr').textContent='Новые ежедневные квесты через '+pl(hrs,'час','часа','часов')+'.';
  $('bpdq').innerHTML=BPD.map(function(q){return qRow(q,M.bpd.v[q.k]||0,M.bpd.cl[q.id],'data-dq')}).join('');
  $('hwql').innerHTML=HWQ.map(function(q){return qRow(q,q.k=='jack'?(M.own.jack?1:0):M.hq[q.k],M.hqc[q.id],'data-q')}).join('')}
-function crRender(){var tw=HWDROP.reduce(function(a,b){return a+b[1]},0);
- $('crodds').innerHTML=HWDROP.map(function(dr){var k=dr[0],pc=Math.round(dr[1]/tw*100);if(k=='candy')return'<span class="odd" style="--rc:#ff8a1f"><span class="oc">🍬</span>Конфеты '+pc+'%</span>';return'<span class="odd" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,22)+TY[k].n.split(' ')[0]+' '+pc+'%</span>'}).join('');
+function crRender(){const guaranteed=!M.own.jack&&((M.hcOpen||0)+1)%25===0;var tw=HWDROP.reduce(function(a,b){return a+b[1]},0);
+ $('crodds').innerHTML=HWDROP.map(function(dr){var k=dr[0],pc=guaranteed?(k==='jack'?100:0):Math.round(dr[1]/tw*100);if(k=='candy')return'<span class="odd" style="--rc:#ff8a1f"><span class="oc">🍬</span>Конфеты '+pc+'%</span>';return'<span class="odd" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,22)+TY[k].n.split(' ')[0]+' '+pc+'%</span>'}).join('');
  $('hwdl').innerHTML=HWDROP.map(function(dr){var k=dr[0];if(k=='candy')return'<div class="hwdi"><span class="cnd">🍬</span><b>Горсть конфет</b><small>+60 🍬 · '+dr[1]+'%</small></div>';return'<div class="hwdi fc'+(/Mythic|Secret/.test(RA[k])?' my':'')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,48)+'<b>'+TY[k].n+'</b><small>'+RA[k]+' · '+Math.round(dr[1]/tw*100)+'%'+(M.own[k]?' · есть ✓':'')+'</small></div>'}).join('');
  $('crtk').disabled=!evOn()||M.bp.tok<1;$('crtk').textContent='Открыть билетом 🎟 ('+M.bp.tok+')';$('cro1').disabled=!evOn()||M.candy<120;$('cro5').disabled=!evOn()||M.candy<540;
  $('crpity').textContent=M.own.jack?"Jack-o'-Lantern уже у тебя":"Гарантированный Jack-o'-Lantern через "+(25-M.hcOpen%25)+' откр.'}
@@ -2237,10 +2392,39 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(a=='eclear'){ERRS.length=0;admPanel()}
  if(a=='logout'){admSetSession(null);try{localStorage.removeItem('vtdadm')}catch(e){}mClose()}
  if(a=='reset'){if(!ADR){ADR=1;b.textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem('vtd')}catch(e){}location.reload()}});
-function admRedeem(code){var m=code.trim().match(/^VTDA-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m||!window.crypto||!crypto.subtle){pmm('Неверный код.');return}
- aPub().then(function(pk){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,ub64(m[2]),u8(m[1]))}).then(function(ok){if(!ok)throw'bad';var pl=JSON.parse(new TextDecoder().decode(ub64(m[1])));if(M.used[pl.i]){pmm('Этот подарок уже получен на этом устройстве.');return}
-  M.used[pl.i]=1;var got=[];(pl.u||[]).forEach(function(u){if(TY[u]){if(!M.own[u])got.push(TY[u].n);M.own[u]=1}});if(pl.p&&pl.p.length&&typeof PETS!='undefined'){petFix();pl.p.forEach(function(q){if(PETS[q]){if(!M.pet[q])got.push('🐾 '+PETS[q].n);M.pet[q]=1}})}if(pl.g)M.gem=(M.gem||0)+pl.g;M.bank+=pl.c||0;M.seeds+=pl.s||0;M.candy=(M.candy||0)+(pl.k||0);save();$('pi').value='';
-  pmm('Подарок получен! '+(got.length?got.join(', ')+'. ':'')+(pl.c?'+'+pl.c+' 🪙 ':'')+(pl.s?'+'+pl.s+' 🎃 ':'')+(pl.k?'+'+pl.k+' 🍬 ':'')+(pl.g?'+'+pl.g+' 💎':''))}).catch(function(){pmm('Неверный код.')})}
+async function admRedeem(code){
+  const match=code.trim().match(/^VTDA-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
+  if(!match||!window.crypto?.subtle)return pmm('Неверный код подарка.','error');
+  try{
+    const key=await aPub();
+    const valid=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,ub64(match[2]),u8(match[1]));
+    if(!valid)return pmm('Неверный код подарка.','error');
+    const payload=JSON.parse(new TextDecoder().decode(ub64(match[1])));
+    const got=[];
+    const result=await writeReward('used',payload.i,()=>{
+      for(const unit of payload.u||[]){
+        if(!Object.hasOwn(TY,unit))continue;
+        if(!M.own[unit])got.push(TY[unit].n);
+        M.own[unit]=1;
+      }
+      if(payload.p?.length){
+        petFix();
+        for(const pet of payload.p){
+          if(!Object.hasOwn(PETS,pet))continue;
+          if(!M.pet[pet])got.push(PETS[pet].n);
+          M.pet[pet]=1;
+        }
+      }
+      addReward({bank:payload.c,gem:payload.g,seeds:payload.s,candy:payload.k});
+    });
+    if(result==='duplicate')return pmm('Этот подарок уже получен на этом устройстве.','error');
+    if(result!=='ok')return pmm(rewardFailure(result),'error');
+    $('pi').value='';
+    const rewards=[...got,...rewardAmounts({bank:payload.c,gem:payload.g,seeds:payload.s,candy:payload.k})];
+    pmm('Подарок получен'+(rewards.length?' · '+rewards.join(' · '):''),'success');
+    rewardAnimation($('pmm'));
+  }catch(error){pmm('Неверный код подарка.','error')}
+}
 var PB0=$('pb').onclick;$('pb').onclick=function(){var v=$('pi').value.trim();if(/^VTDA-/i.test(v))return admRedeem(v);if(v.toUpperCase()=='ADMIN'){$('pi').value='';return admOpen()}return PB0.apply(this,arguments)};
 if(location.hash=='#admin')setTimeout(admOpen,600);admBoot();
 
@@ -2738,11 +2922,20 @@ async function onBuy(l){onFix();petFix();if(itOwn(l.u))return mkMsg('Это у �
   var w=await db('market/'+l.id+'/b',{m:'PUT',b:ON.uid});if(!w.ok){var c2=await db('market/'+l.id);if(c2.ok&&c2.j&&!c2.j.b){mkMsg('Сервер не пустил покупку ('+w.st+'): админу нужно обновить правила Firebase. Гемы не списаны.');return}mkMsg('Не успел: кто-то купил раньше.');return onOpen()}
   M.gem-=l.p;itAdd(l.u);M.mkLock[l.u]=Date.now();M.ond.b++;save();tone(660,.2,'triangle',.12,990);tone(990,.25,'triangle',.1,0,.12);mkMsg('Куплен: '+itName(l.u)+'!'+(isPet(l.u)?' Возьми его в бой в «Снаряжении».':' Он уже в магазине башен.'));onOpen()}catch(e){mkMsg('Нет связи с сервером.')}}
 /* ---------- ящик питомцев ---------- */
-function ptRoll(){M.po++;M.pp++;var k;if(M.pp>=PPITY){var hi=PDROP.filter(function(d){return/Legendary|Mythic/.test(PETS[d[0]].r)});var tw=hi.reduce(function(a,b){return a+b[1]},0),r=Math.random()*tw;for(var i=0;i<hi.length;i++){r-=hi[i][1];if(r<0){k=hi[i][0];break}}k=k||'hedge'}
+function petCaseHighPool(){return PDROP.filter(([key])=>/Legendary|Mythic/.test(PETS[key].r))}
+function petCaseOdds(){
+ const pool=(M.pp||0)+1>=PPITY?petCaseHighPool():PDROP;
+ const total=pool.reduce((sum,[,weight])=>sum+weight,0);
+ return pool.map(([key,weight])=>[key,100*weight/total]);
+}
+function ptRoll(){M.po++;M.pp++;var k;if(M.pp>=PPITY){var hi=petCaseHighPool();var tw=hi.reduce(function(a,b){return a+b[1]},0),r=Math.random()*tw;for(var i=0;i<hi.length;i++){r-=hi[i][1];if(r<0){k=hi[i][0];break}}k=k||'hedge'}
  else{var tw2=PDROP.reduce(function(a,b){return a+b[1]},0),r2=Math.random()*tw2;for(var j=0;j<PDROP.length;j++){r2-=PDROP[j][1];if(r2<0){k=PDROP[j][0];break}}k=k||'fluff'}
  if(/Legendary|Mythic/.test(PETS[k].r))M.pp=0;if(M.pet[k]){var g=PDUP[PETS[k].r];M.gem=(M.gem||0)+g;return{k:k,dup:g}}M.pet[k]=1;return{k:k,nw:1}}
-function ptOpen(n){petFix();var cost=n==5?PC5:PC1;if((M.gem||0)<cost){ptMsg('Не хватает '+(cost-(M.gem||0))+' 💎. Гемы дают за продажи на рынке, «Жерло вулкана» и подарки друзей.');return}
- M.gem-=cost;var res=[];for(var i=0;i<n;i++)res.push(ptRoll());save();ptAnim(res)}
+function ptOpen(n){if($('ptov').className==='on')return;petFix();var cost=n==5?PC5:PC1;if((M.gem||0)<cost){ptMsg('Не хватает '+(cost-(M.gem||0))+' 💎. Гемы дают за продажи на рынке, «Жерло вулкана» и подарки друзей.');return}
+ const before={gem:M.gem,po:M.po,pp:M.pp,pet:{...M.pet}};
+ M.gem-=cost;var res=[];for(var i=0;i<n;i++)res.push(ptRoll());
+ if(!save()){Object.assign(M,before);return ptMsg(rewardFailure('error'))}
+ ptAnim(res)}
 function ptAnim(res){var o=$('ptov');o.className='on';o.innerHTML='<div class="ptst"><img src="'+CRIMG[0]+'" class="ptbox shake" width="170" height="170" alt=""><p>Открываем…</p></div>';tone(220,.6,'triangle',.06,440);
  setTimeout(function(){tone(660,.15,'triangle',.12,990);tone(990,.3,'triangle',.1,1320,.1);var best=res.slice().sort(function(a,b){return Object.keys(RC).indexOf(PETS[b.k].r)-Object.keys(RC).indexOf(PETS[a.k].r)})[0],rr=PETS[best.k].r;
   o.innerHTML='<div class="ptst rev" style="--rc:'+RC[rr]+'"><div class="rays"></div>'+(res.length==1?ptRes(res[0],1):'<div class="ptgrid">'+res.map(function(x){return ptRes(x,0)}).join('')+'</div>')+'<button class="mkbtn go2 wide" id="ptok">Супер!</button></div>';
@@ -2750,8 +2943,7 @@ function ptAnim(res){var o=$('ptov');o.className='on';o.innerHTML='<div class="p
 function ptRes(x,big){var P=PETS[x.k];return'<div class="ptr'+(big?' big':'')+'" style="--rc:'+RC[P.r]+'">'+petImg(x.k,big?150:72,'pim pop')+'<b>'+esc(P.n)+'</b><span class="rar">'+P.r+'</span>'+(big?'<small>🐾 '+esc(P.t)+'</small>':'')+'<em class="'+(x.nw?'pnw':'pdp')+'">'+(x.nw?'✨ НОВЫЙ ПИТОМЕЦ!':'Повтор: +'+x.dup+' 💎')+'</em></div>'}
 function ptMsg(t){var e=$('ptm');e.textContent=t||'';e.className=t?'show':'';clearTimeout(ptMsg.t);if(t)ptMsg.t=setTimeout(function(){e.className=''},5000)}
 function ptRender(){petFix();$('ptg').textContent=M.gem||0;$('pto1').disabled=(M.gem||0)<PC1;$('pto5').disabled=(M.gem||0)<PC5;$('ptpity').textContent='Легендарный или мифический питомец гарантирован через '+(PPITY-M.pp)+' откр.';
- var tw=PDROP.reduce(function(a,b){return a+b[1]},0);
- $('ptdrop').innerHTML=PDROP.map(function(d){var P=PETS[d[0]];return'<div class="ptd" style="--rc:'+RC[P.r]+'">'+petImg(d[0],52)+'<b>'+esc(P.n)+'</b><span class="rar">'+P.r+'</span><small>'+(+(d[1]/tw*100).toFixed(2))+'%</small></div>'}).join('');
+ $('ptdrop').innerHTML=petCaseOdds().map(function(d){var P=PETS[d[0]];return'<div class="ptd" style="--rc:'+RC[P.r]+'">'+petImg(d[0],52)+'<b>'+esc(P.n)+'</b><span class="rar">'+P.r+'</span><small>'+renPercent(d[1])+'%</small></div>'}).join('');
  var ks=Object.keys(PETS),n=ks.filter(function(k){return M.pet[k]}).length;$('ptcn').textContent=n+'/'+ks.length;
  $('ptcol').innerHTML=ks.map(function(k){var P=PETS[k],h=M.pet[k];return'<div class="ptc'+(h?'':' no')+(P.x?' div':'')+'" style="--rc:'+RC[P.r]+'"><div class="ptci">'+petImg(k,64)+(h?'':'<i>🔒</i>')+'</div><div><b>'+esc(P.n)+'</b><span class="rar">'+P.r+'</span><small>🐾 '+esc(P.t)+'</small><small class="mu">Зона: '+Math.round(P.R/40*10)/10+' клетки'+(P.x?' · '+esc(P.source||'только за 1 место в лидерборде'):'')+'</small></div></div>'}).join('')}
 /* ---------- снаряжение ---------- */
@@ -2816,7 +3008,9 @@ setInterval(function(){if(cur=='ldb'&&$('lbt'))$('lbt').textContent=lbLeft()},10
 /* ---------- кнопки ---------- */
 [].forEach.call(document.querySelectorAll('.lbtabs button'),function(b){b.onclick=function(){LB.tab=b.dataset.t;lbRender()}});
 $('ptb').onclick=function(){scr('pets')};$('lbb').onclick=function(){scr('ldb')};$('iflb').onclick=function(){scr('ldb')};
-$('pto1').onclick=function(){ptOpen(1)};$('pto5').onclick=function(){ptOpen(5)};
+$('pto1').onclick=()=>confirmPurchase('Ящик питомцев',PC1+' 💎',()=>ptOpen(1));
+$('pto5').onclick=()=>confirmPurchase('Пять ящиков питомцев',PC5+' 💎',()=>ptOpen(5),
+  '<p>Шансы показаны для следующего ящика. Гарантия пересчитывается после каждого открытия.</p>');
 $('logo').onclick=function(){if(!M.lo.length)return loMsg('Выбери хотя бы одного Верити.');startNow(LOK)};$('loback').onclick=function(){menu();scr('menu')};
 petFix();setTimeout(function(){if(cur=='menu')menu()},0);
 [].forEach.call(document.querySelectorAll('#pets .bk,#ldb .bk'),function(b){b.onclick=$('back').onclick});$('ptimg').src=CRIMG[0];
@@ -3658,10 +3852,10 @@ function cosCol(t,id,tm){var o=cosGet(t,id);if(!o)return null;if(o[3]=='rainbow'
 /* --- обменник --- */
 var EXR={c:1000,g:10,lim:5};
 function exFix(){var d=new Date().toDateString();if(!M.exd||M.exd.d!=d)M.exd={d:d,n:0}}
-function exDo(n){exFix();n=Math.min(n,EXR.lim-M.exd.n);if(n<=0)return shMsg('На сегодня лимит обмена исчерпан. Приходи завтра!');if(M.bank<EXR.c*n)return shMsg('Не хватает монет: нужно '+(EXR.c*n)+' 🪙.');M.bank-=EXR.c*n;M.gem=(M.gem||0)+EXR.g*n;M.exd.n+=n;save();tone(880,.12,'triangle',.1,1320);shMsg('Обмен: −'+(EXR.c*n)+' 🪙 → +'+(EXR.g*n)+' 💎');shRender()}
+function exDo(n){exFix();if(!Number.isInteger(n)||n>EXR.lim-M.exd.n)return shMsg('Лимит изменился. Проверь сумму обмена.');if(n<=0)return shMsg('На сегодня лимит обмена исчерпан. Приходи завтра!');if(M.bank<EXR.c*n)return shMsg('Не хватает монет: нужно '+(EXR.c*n)+' 🪙.');const before={bank:M.bank,gem:M.gem,n:M.exd.n};M.bank-=EXR.c*n;M.gem=(M.gem||0)+EXR.g*n;M.exd.n+=n;if(!save()){M.bank=before.bank;M.gem=before.gem;M.exd.n=before.n;return shMsg(rewardFailure('error'))}tone(880,.12,'triangle',.1,1320);shRender();shMsg('Обмен · −'+(EXR.c*n)+' 🪙 · +'+(EXR.g*n)+' 💎')}
 /* --- экран магазина --- */
 const PREVIOUS_TICKET_OFFERS=Object.freeze({...window.TicketLimitedUnits,...VAULT_TD_UNITS});
-var SH={tab:'vault',msg:''};
+var SH={tab:'case',msg:''};
 function shVaultOffers(wallet){
   if(!VaultAbuse.pastEventOpens())return '<p class="mkhint">Лавка Adminity откроется после абьюза, в 20:35 МСК.</p>';
   const live=Date.now()<VAULT_SALE_END;
@@ -3702,17 +3896,49 @@ function shRender(){
  const vault=SH.tab==='vault'?VaultTicketShop.wallet(M):null;
  const balance=vault?'<span id="vault-shop-tickets">Хранилище <b>'+(vault.balance?.toLocaleString('ru-RU')??'—')+'</b> 🎟</span>':
    '<span>🪙 <b>'+M.bank+'</b></span><span>💎 <b>'+(M.gem||0)+'</b></span>';
- var h='<div class="shtop">'+balance+'</div><div class="shtabs"><button type="button" data-sht="vault"'+(SH.tab==='vault'?' class="on"':'')+'>Лавка Adminity</button><button data-sht="ex"'+(SH.tab=='ex'?' class="on"':'')+'>💱 Обменник</button><button data-sht="cos"'+(SH.tab=='cos'?' class="on"':'')+'>✨ Косметика</button></div>';
+ var h='<div class="shtop">'+balance+'</div><div class="shtabs" role="group" aria-label="Категории магазина">'+
+   Object.entries({case:'Кейсы',cos:'Косметика',vault:'Лавка Adminity',ex:'Обмен'}).map(([key,label])=>
+     '<button type="button" data-sht="'+key+'" class="'+(key===SH.tab?'on':'')+
+     '" aria-pressed="'+(key===SH.tab)+'">'+label+'</button>').join('')+'</div>';
  if(vault){h+=shVaultOffers(vault)}
+ else if(SH.tab==='case'){h+=caseShopHTML()}
  else if(SH.tab=='ex'){var left=EXR.lim-M.exd.n;h+='<div class="shex"><div class="shrate"><span class="shc">'+EXR.c+' 🪙</span><span class="sharr">➜</span><span class="shg">'+EXR.g+' 💎</span></div><p>Обменивай лишние монеты на гемы. Гемы нужны для Хакерити на рынке, элитного пропуска, ящиков и покупок у игроков.</p><div class="shlim"><i style="width:'+(M.exd.n/EXR.lim*100)+'%"></i><span>Сегодня: '+(M.exd.n*EXR.g)+' / '+(EXR.lim*EXR.g)+' 💎</span></div>'+
-  '<div class="shbtns"><button class="mkbtn go2" data-ex="1"'+(left<1||M.bank<EXR.c?' disabled':'')+'>Обменять '+EXR.c+' 🪙</button><button class="mkbtn go2" data-ex="'+left+'"'+(left<1||M.bank<EXR.c*left?' disabled':'')+'>Обменять всё ('+(EXR.c*Math.max(left,1))+' 🪙)</button></div><p class="mkhint">Лимит — '+(EXR.lim*EXR.g)+' 💎 в день, чтобы экономика не ломалась. Обновляется в полночь.</p></div>'}
+  '<div class="shbtns"><button class="mkbtn go2" data-ex="1"'+(left<1||M.bank<EXR.c?' disabled':'')+'>Обменять '+EXR.c+' 🪙</button><button class="mkbtn go2" data-ex="'+left+'"'+(left<1||M.bank<EXR.c*left?' disabled':'')+'>Обменять всё ('+(EXR.c*Math.max(left,1))+' 🪙)</button></div><p class="mkhint">Дневной лимит · '+(EXR.lim*EXR.g)+' 💎. Обновляется в полночь.</p></div>'}
  else{['nc','fr','tr','tw'].forEach(function(t){h+='<div class="shsec"><h3>'+COSN[t]+'</h3><p class="mkhint">'+COSH[t]+'</p><div class="shgrid">';COS[t].filter(o=>o[2]!==null||M.cos.own[t+o[0]]).forEach(function(o){var own=M.cos.own[t+o[0]],on=M.cos[t]==o[0];
   h+='<div class="shit'+(on?' on':'')+'"><div class="shpv">'+cosPrev(t,o)+'</div><b>'+esc(o[1])+'</b>'+(on?'<button class="mkbtn" data-cun="'+t+'">Снять</button>':own?'<button class="mkbtn go2" data-cuse="'+t+'.'+o[0]+'">Надеть</button>':'<button class="mkbtn go2" data-cbuy="'+t+'.'+o[0]+'"'+(M.bank<o[2]?' disabled':'')+'>'+o[2]+' 🪙</button>')+'</div>'});h+='</div></div>'})}
  h+='<div id="shmsg" class="shmsg" role="status"></div>';var B=$('shbody');if(!B)return;B.innerHTML=h;
  [].forEach.call(B.querySelectorAll('[data-sht]'),function(b){b.onclick=function(){SH.tab=b.dataset.sht;shRender()}});
- B.querySelectorAll('[data-vault-unit]').forEach(button=>button.onclick=()=>shBuyVaultUnit(button.dataset.vaultUnit));
- [].forEach.call(B.querySelectorAll('[data-ex]'),function(b){b.onclick=function(){exDo(+b.dataset.ex)}});
- [].forEach.call(B.querySelectorAll('[data-cbuy]'),function(b){b.onclick=function(){var a=b.dataset.cbuy.split('.'),o=cosGet(a[0],a[1]);if(!o||o[2]===null||M.cos.own[a[0]+a[1]])return;if(M.bank<o[2])return shMsg('Не хватает монет.');M.bank-=o[2];M.cos.own[a[0]+a[1]]=1;M.cos[a[0]]=a[1];save();cosApply();tone(990,.15,'triangle',.1,1480);shMsg('Куплено и надето: '+o[1]+'!');shRender()}});
+ B.querySelectorAll('[data-vault-unit]').forEach(button=>button.onclick=()=>{
+    const key=button.dataset.vaultUnit, item=AdminityShop.offers[key];
+    confirmPurchase(item.n,item.unlockTickets+' 🎟',()=>shBuyVaultUnit(key));
+  });
+ B.querySelectorAll('[data-basic-case]').forEach(button=>button.onclick=()=>confirmBasicCase(Number(button.dataset.basicCase)));
+  if($('mcgo'))$('mcgo').onclick=()=>confirmPurchase('Мифический кейс',MCPRICE+' 💎',mcOpen,caseOddsHTML(mythicCaseOdds()));
+  if($('ren-shop-pets'))$('ren-shop-pets').onclick=()=>scr('pets');
+ B.querySelectorAll('[data-ex]').forEach(button=>button.onclick=()=>{
+    const count=Number(button.dataset.ex);
+    confirmPurchase('Обмен на '+(EXR.g*count)+' 💎',EXR.c*count+' 🪙',()=>exDo(count));
+  });
+ B.querySelectorAll('[data-cbuy]').forEach(button=>button.onclick=()=>{
+   const [type,id]=button.dataset.cbuy.split('.');
+   const item=cosGet(type,id);
+   if(!item||item[2]===null)return;
+   confirmPurchase(item[1],item[2]+' 🪙',()=>{
+     if(M.cos.own[type+id]||M.bank<item[2])return shMsg('Товар уже куплен или не хватает монет.');
+     const before={bank:M.bank,equipped:M.cos[type]};
+     M.bank-=item[2];
+     M.cos.own[type+id]=1;
+     M.cos[type]=id;
+     if(!save()){
+       M.bank=before.bank;
+       M.cos[type]=before.equipped;
+       delete M.cos.own[type+id];
+       return shMsg(rewardFailure('error'));
+     }
+     cosApply();tone(990,.15,'triangle',.1,1480);
+     shRender();shMsg('Куплено и надето · '+item[1]);
+   });
+ });
  [].forEach.call(B.querySelectorAll('[data-cuse]'),function(b){b.onclick=function(){var a=b.dataset.cuse.split('.');M.cos[a[0]]=a[1];save();cosApply();shRender()}});
  [].forEach.call(B.querySelectorAll('[data-cun]'),function(b){b.onclick=function(){M.cos[b.dataset.cun]='';save();cosApply();shRender()}})}
 function cosPrev(t,o){var nm=esc((M.fb&&M.fb.nick)||'Игрок');if(t=='nc')return'<b class="nc-'+o[0]+'">'+nm+'</b>';if(t=='fr')return'<span class="av fr-'+o[0]+'" style="--ac:#ff7a1a;width:40px;height:40px;font-size:18px">'+esc(nm.charAt(0).toUpperCase())+'</span>';
@@ -4227,13 +4453,24 @@ function nvAtk(u,tg,d,p,P2){var k=u.k;
 /* --- кейс --- */
 var MCPRICE=120,MCDROP=[['pressity',12],['bombity',22],['magnetity',22],['freezity',44]];
 function mcRoll(){M.mcp=(M.mcp||0)+1;if(M.mcp>=10&&!M.own.pressity){M.mcp=0;return'pressity'}var r=Math.random()*100,a=0;for(var i=0;i<MCDROP.length;i++){a+=MCDROP[i][1];if(r<a){if(MCDROP[i][0]=='pressity')M.mcp=0;return MCDROP[i][0]}}return'freezity'}
-function mcHTML(){var left=M.own.pressity?0:10-(M.mcp||0);return'<div class="mcbox"><div class="mcxim"><img src="'+MCIMG+'" alt="Мифический кейс"></div><b class="mct">МИФИЧЕСКИЙ КЕЙС</b><p class="mkhint">Внутри — 4 новых уникальных Верити. Повторка превращается в 3000 🪙.</p><div class="mcl">'+MCDROP.map(function(q){var k=q[0];return'<div class="mci'+(M.own[k]?' got':'')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,48)+'<b>'+TY[k].n+'</b><small>'+RA[k]+' · '+q[1]+'%</small>'+(M.own[k]?'<i>✓</i>':'')+'</div>'}).join('')+'</div>'+(left>0?'<p class="mcpity">🔥 Прессити гарантирован не позже чем через <b>'+left+'</b> откр.</p>':'')+'<button class="mcgo" id="mcgo"'+((M.gem||0)<MCPRICE?' disabled':'')+'>Открыть за '+MCPRICE+' 💎</button></div>'}
-function mcOpen(){if((M.gem||0)<MCPRICE)return shMsg('Не хватает гемов: нужно '+MCPRICE+' 💎.');M.gem-=MCPRICE;var k=mcRoll(),dup=!!M.own[k];if(dup)M.bank+=3000;else M.own[k]=1;save();
+function mythicGuarantee(){return !M.own.pressity&&(M.mcp||0)+1>=10}
+function mythicCaseOdds(){return mythicGuarantee()?[['pressity',100]]:MCDROP}
+function mcOpen(){
+ if($('mcov'))return;
+ if((M.gem||0)<MCPRICE)return shMsg('Не хватает гемов: нужно '+MCPRICE+' 💎.');
+ const before={gem:M.gem,bank:M.bank,mcp:M.mcp};
+ M.gem-=MCPRICE;
+ const k=mcRoll(),dup=!!M.own[k];
+ if(dup)M.bank+=3000;
+ else M.own[k]=1;
+ if(!save()){
+   Object.assign(M,before);
+   if(!dup)delete M.own[k];
+   return shMsg(rewardFailure('error'));
+ }
  var ov=document.createElement('div');ov.id='mcov';ov.innerHTML='<div class="mcsh"><img src="'+MCIMG+'" alt=""></div>';document.body.appendChild(ov);tone(110,.6,'sawtooth',.05,220);
  setTimeout(function(){ov.classList.add('fl');tone(660,.2,'triangle',.12,1320)},1500);
  setTimeout(function(){var rc=RC[RA[k]];ov.classList.remove('fl');ov.innerHTML='<div class="mcrv" style="--rc:'+rc+'"><div class="mcry"></div>'+pic(k,1,150)+'<b>'+TY[k].n+'</b><span class="rar" style="background:'+rc+'">'+RA[k]+'</span><p>'+(dup?'Повторка! +3000 🪙':'Новый Верити в коллекции!')+'</p><button class="mkbtn go2" id="mcok">Круто!</button></div>';$('mcok').onclick=function(){ov.remove();shRender()};if(k=='pressity')tone(990,.4,'triangle',.12,1480)},1800)}
-(function(){var r0=shRender;shRender=function(){r0();var B=$('shbody');if(!B)return;var tb=B.querySelector('.shtabs');if(tb&&!tb.querySelector('[data-sht="case"]')){tb.insertAdjacentHTML('beforeend','<button data-sht="case"'+(SH.tab=='case'?' class="on"':'')+'>🎁 Кейс</button>');tb.lastChild.onclick=function(){SH.tab='case';shRender()}}
- if(SH.tab=='case'){Array.prototype.slice.call(B.children).forEach(function(e){if(!e.classList.contains('shtop')&&!e.classList.contains('shtabs')&&e.id!='shmsg')e.remove()});tb.insertAdjacentHTML('afterend',mcHTML());[].forEach.call(tb.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.sht=='case')});var g=$('mcgo');if(g)g.onclick=mcOpen}}})();
 /* ===== v1.56: Арена абьюза ===== */
 var AW=2000,AH=1400,APT={x:1000,y:1230,r:95},ADK={c:{e:'🍬',n:'конфета',p:1,col:'#ff4d8d'},g:{e:'💎',n:'гем',p:3,col:'#33c3ff'},b:{e:'🎁',n:'подарок',p:5,col:'#ffd21f'}};
 var AR_SWING_TIME=.32, AR_CLUB_REACH=70;
@@ -8796,4 +9033,5 @@ function lrSceneCage(c,t){
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.81"></script>
 <script src="noise-index.js"></script>
+<script src="renaissance.js"></script>
 </body></html>

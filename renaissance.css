@@ -1,0 +1,119 @@
+.ren-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:14px;
+}
+.ren-header h2 {margin:0}
+#promo:not(.hide) {
+  max-width:640px;
+  margin-inline:auto;
+  padding:clamp(16px,4vw,28px);
+  border-color:#8a5fa3;
+  background:radial-gradient(ellipse at 95% -60%,#704473 0%,transparent 70%),#24192d;
+  box-shadow:0 12px 26px #12081760;
+  animation:ren-panel .22s ease-out both;
+}
+.ren-promo-form {display:grid;gap:7px}
+.ren-promo-form label {font-weight:700;color:#f2d9ff}
+.ren-promo-input {display:flex;flex-wrap:wrap;gap:8px}
+.ren-promo-input input {
+  flex:1 1 210px;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  border-color:#89679e;
+  background:#180f21;
+}
+.ren-promo-input button {min-height:44px;flex:1 0 auto}
+#pmm:not(:empty) {margin-top:12px;padding:12px;border-radius:9px;background:#3a2845;color:#f7defb}
+#pmm[data-state='success'] {color:#e1ffbd;background:#273725;box-shadow:inset 0 0 0 1px #759546}
+#pmm[data-state='error'] {color:#ffdae0;background:#472532;box-shadow:inset 0 0 0 1px #885166}
+@keyframes ren-panel {
+  from {opacity:0;transform:translateY(6px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media (prefers-reduced-motion: reduce) {
+  #promo:not(.hide) {animation:none}
+}
+#shp .shtop {
+  gap:8px;
+  background:linear-gradient(110deg,#59385e,#2c1c39);
+  border-color:#8c66a1;
+  border-radius:12px;
+}
+#shp .shtabs {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+  margin:12px 0;
+}
+#shp .shtabs button {min-height:44px;margin:0;white-space:normal}
+#shp .shtabs button[aria-pressed="true"] {color:#21152c;background:#ebc2ff;border-color:#f5dbff}
+.ren-shop-cases {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:start;
+}
+.ren-case,#shp .shit,#shp .vault-unit-card {
+  border:1px solid #735487;
+  border-radius:12px;
+  background:linear-gradient(148deg,#382844,#24192f 60%);
+  animation:ren-panel .2s ease-out both;
+}
+.ren-case {display:grid;gap:10px;padding:12px}
+.ren-case-head {display:flex;align-items:center;gap:10px;min-width:0}
+.ren-case-head img {object-fit:contain;flex:none}
+.ren-case h3,.ren-confirm h3,.ren-case-inspect h3 {margin:0 0 4px;color:#fff2ff}
+.ren-price {color:#ffde9d;font-size:.95rem}
+.ren-case summary {color:#f0ccff;cursor:pointer;padding:2px 0}
+.ren-case p,.ren-case-inspect p,.ren-confirm p {color:#e2cde9;font-size:.88rem;margin:8px 0}
+.ren-case-note {border-left:2px solid #c69b74;padding-left:8px}
+.ren-odds {list-style:none;padding:0;margin:7px 0;display:grid;gap:3px}
+.ren-odds li {display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:4px;min-height:30px;font-size:.86rem}
+.ren-odds strong {color:#ffdfab;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ren-case button {min-height:44px}
+.ren-case-inspect section+section {margin-top:14px}
+#shp .shmsg {position:static}
+@media (max-width:640px) {
+  #shp .shtabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ren-shop-cases {grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ren-case,#shp .shit,#shp .vault-unit-card {animation:none}
+}
+.ren-inventory {margin-top:18px}
+.ren-inventory h3 {margin:0}
+#ren-inventory-count {color:#e1c5ee;font-size:.86rem}
+.ren-inventory-tools {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.ren-inventory-tools label {display:grid;align-content:start;gap:5px;color:#ecd5f7;font-size:.86rem}
+.ren-inventory-tools input,.ren-inventory-tools select {min-width:0;width:100%;min-height:42px}
+.ren-unit-note,.ren-empty {color:#dec9e9;font-size:.86rem}
+#col {grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;align-items:start}
+.ren-unit {
+  min-width:0;
+  padding:12px;
+  border:1px solid #755786;
+  border-top:3px solid var(--ren-rarity);
+  border-radius:10px;
+  background:linear-gradient(140deg,#382745,#251a30 65%);
+}
+.ren-unit-top {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.ren-unit-art {display:flex;flex-wrap:wrap;align-items:center}
+.ren-unit-owned {color:#efdaf8;font-size:.79rem}
+.ren-unit h3 {margin:8px 0 4px;overflow-wrap:anywhere}
+.ren-unit-role {color:#eddaff;font-size:.8rem;margin:0 0 10px}
+.ren-unit-role span {color:var(--ren-rarity);font-weight:700}
+.ren-unit dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 9px}
+.ren-unit dl div {padding:6px;background:#1b1227;border-radius:6px}
+.ren-unit dt {color:#d8c3e5;font-size:.76rem}
+.ren-unit dd {margin:3px 0 0;color:#fff6ff;font-weight:700;font-size:.82rem;overflow-wrap:anywhere}
+.ren-unit summary {cursor:pointer;color:#efd1ff}
+.ren-unit details p {color:#e8d5eb;font-size:.86rem;margin:7px 0 0}
+@media (max-width:580px) {
+  .ren-inventory-tools {grid-template-columns:1fr 1fr}
+  .ren-inventory-tools label:first-child {grid-column:1/-1}
+}
