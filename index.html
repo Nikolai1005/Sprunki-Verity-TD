@@ -697,9 +697,8 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="tester.css?v=1.75">
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
-<link rel="stylesheet" href="verity-collection.css?v=1.83.1">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.1</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.3</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
   <div class="account-tools">
     <button type="button" id="account-btn">👤 Аккаунт</button>
@@ -742,30 +741,7 @@ body.ap-arena #modal {z-index:500}
 <div id="ust" class="hide"></div><div id="shop"></div>
 <div class="row"><button id="ph">Фаза 2: выкл</button><button id="sk">Пропустить ожидание</button><button id="sp">Скорость ×1</button><span class="chip" id="cd"></span></div>
 <div id="msg" role="status"></div></section>
-<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><section class="verity-collection" aria-labelledby="collection-title">
-  <div class="collection-heading">
-    <h3 id="collection-title">Коллекция Верити</h3>
-    <span id="collection-total"></span>
-  </div>
-  <div id="collection-view" class="collection-views" role="group" aria-label="Показать Верити">
-    <button type="button" data-view="owned" aria-pressed="true">Мои Верити</button>
-    <button type="button" data-view="all" aria-pressed="false">Все Верити</button>
-  </div>
-  <div class="collection-filters">
-    <label>Поиск по имени<input id="collection-search" type="search" placeholder="Например, Lovity" autocomplete="off"></label>
-    <label>Редкость<select id="collection-rarity"><option value="">Все редкости</option></select></label>
-    <label>Сортировка<select id="collection-sort"><option value="name">По имени</option><option value="rarity">По редкости</option></select></label>
-  </div>
-  <p id="collection-status" role="status" aria-atomic="true"></p>
-  <div class="grid" id="col"></div>
-</section>
-<dialog id="collection-detail" aria-labelledby="collection-unit-title">
-  <div class="collection-heading">
-    <h3 id="collection-unit-title"></h3>
-    <form method="dialog"><button type="submit" autofocus>Закрыть</button></form>
-  </div>
-  <div id="collection-unit-info"></div>
-</dialog><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
+<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
 <section id="story" class="hide p"><h2 id="sth">История</h2><div class="sw"><canvas id="scv" width="640" height="360"></canvas><div id="ssub"></div></div>
 <div id="sdlgw"><div id="sdlg"></div><div id="sch"></div></div>
 <div id="sctl" class="hide"><button id="sbl">◀</button><button id="sbj">Прыжок</button><button id="sbd">Рывок</button><button id="sbr">▶</button></div>
@@ -1315,11 +1291,7 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){
-  $('bk').textContent=Math.floor(M.bank);
-  $('bs').textContent=M.seeds;
-  renderCollection();
-}
+function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'1/6 HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
@@ -1638,10 +1610,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.83.1',VOL=.8,MQ=[],CI=0;
+var VER='1.83.3',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.83.3',t:'Коллекция Верити',a:['Вернули классическую коллекцию с иконками фаз и характеристиками на карточках.']},
 {v:'1.83.1',t:'Коллекция Верити',a:['Вернули прежние карточки режимов и магазин.','Лавка Adminity и «Ивент прошлого» закрыты. При входе открывается меню игры.','В коллекции появились поиск, фильтр по редкости и отдельная карточка характеристик.']},
 {v:'1.82',t:'Лавка Adminity',a:['После Хранилища времени открывается лавка за тикеты 3D-арены. В ней три новых Верити и косметика.','В 3D-арене можно махать дубинкой на ходу и оглушать других игроков.']},
 {v:'1.81',t:'Разлом над лугом',a:['«Машина прошлого» длится 15 минут. После десяти минут обороны начинается пятиминутный бой с 1×1×1×1 за юнита 1x1xty.','В Хранилище обновились катсцены, появилось плавное управление и кнопка дубинки.','«Ивент прошлого» откроется после абьюза в 20:35 МСК.']},
@@ -2002,7 +1975,7 @@ function pkEx(k){if(k!='pumpkinity'||M.own[k])return'';if(evPre())return'<small 
 function pkOffer(){if(M.own.pumpkinity){mOpen('Pumpkinity','<p>Pumpkinity уже у тебя.</p>');return}if(evPre()){mOpen('Акция скоро','<p>Акция на Pumpkinity начнётся вместе с Хэллоуином, 31 октября в 00:00 по Москве.</p>');return}if(!evOn()){mOpen('Акция закончилась','<p>Pumpkinity больше нельзя купить.</p>');return}
  mOpen('🔥 Акция Хэллоуина','<div class="pkof">'+pic('pumpkinity',1,84)+pic('pumpkinity',2,84)+'</div><p><b>Pumpkinity</b> · Event</p><p>'+esc(TY.pumpkinity.d)+'</p><p>Цена: <b>400 🎃</b> · у тебя '+M.seeds+' 🎃</p><p class="mu">'+hwLeft()+'. Если не купить Pumpkinity до конца Хэллоуина, он пропадёт из игры.</p>',
  [['Купить за 400 🎃',function(){if(M.seeds<400){this.textContent='Не хватает '+(400-M.seeds)+' 🎃';this.disabled=true;return}M.seeds-=400;M.own.pumpkinity=1;save();tone(660,.2,'triangle',.12,990);tone(990,.25,'triangle',.1,0,.12);mOpen('Готово!','<div class="pkof">'+pic('pumpkinity',1,96)+'</div><p>Pumpkinity теперь твой навсегда.</p>');if(cur=='lobby')lobby();if(cur=='game')shop();if(cur=='hw')hwRender()}],['Закрыть',mClose]])}
-$('pkb').onclick=pkOffer;
+$('col').addEventListener('click',function(e){if(e.target.closest('[data-pk]'))pkOffer()});$('pkb').onclick=pkOffer;
 function meleeDraw(){var now=Date.now();G.units.forEach(function(u){var a=u.atk;if(!a)return;var k=(now-a.t0)/1000;
  if(u.k=='monster'){var T=.3;if(k>T)return;var ph=k/T,ext=Math.sin(ph*Math.PI),side=Math.cos(a.a)>=0?1:-1,sx=u.x+side*7,sy=u.cy*C+25-70+28,len=10+ext*Math.max(10,a.d-6),ex=sx+Math.cos(a.a)*len,ey=sy+Math.sin(a.a)*len;
   x.lineCap='round';x.strokeStyle='#3a2414';x.lineWidth=8;x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();x.strokeStyle='#d6a466';x.lineWidth=5;x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();
@@ -8640,5 +8613,4 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<script src="verity-collection.js?v=1.83.1"></script>
 </body></html>
