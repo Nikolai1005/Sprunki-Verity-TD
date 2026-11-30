@@ -698,7 +698,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.3</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.4</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
   <div class="account-tools">
     <button type="button" id="account-btn">👤 Аккаунт</button>
@@ -917,6 +917,14 @@ for(const [key, unit] of Object.entries(VAULT_TD_UNITS)){
   TY[key]=unit;
   RA[key]=unit.rar;
 }
+// Keep the unit definitions for existing collections, loadouts and co-op snapshots.
+const RETIRED_VAULT_UNITS=new Set([
+  ...Object.keys(VAULT_TD_UNITS),
+  ...Object.keys(window.TicketLimitedUnits),
+  ...Object.keys(window.AdminityShop.units),
+  'chronosity','1x1xty','futurity'
+]);
+function isRetiredVaultUnit(key){return RETIRED_VAULT_UNITS.has(key)}
 var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
 var accountReloading=false, savedGameText=null;
 try{savedGameText=localStorage.getItem('vtd');var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
@@ -1034,7 +1042,7 @@ function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD
 function hud(){$('c').textContent=Math.floor(G.coins);$('l').textContent=G.lives;$('w').textContent=G.wave;$('s').textContent=M.seeds;$('f').style.width=G.fear+'%';
  $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over;$('sp').textContent='Скорость ×'+G.spd;
  var hwm=G.key=='hw';$('cdy').className=hwm?'chip':'chip hide';$('phz').className=hwm?'chip ph':'chip hide';if(hwm){$('cdyv').textContent=M.candy;$('phz').textContent='🌙 '+PHN[hwPh()]}$('cd').textContent=G.over?'Конец':(G.run?'Волна идёт':'Следующая волна: '+Math.ceil(G.next)+' с')}
-function shop(){var h=$('shop');function available(k){return G?.tester?G.lo.includes(k):M.own[k]}h.innerHTML='';for(var k in TY){if(G&&G.lo&&G.lo.indexOf(k)<0)continue;if(k=='pumpkinity'&&!available(k)&&!evOn())continue;if((HWU.indexOf(k)>=0||(typeof HKU!='undefined'&&HKU.indexOf(k)>=0)||(typeof EXU!='undefined'&&EXU.indexOf(k)>=0))&&!available(k))continue;var t=TY[k],b=document.createElement('button');b.innerHTML=(G.key=='harvest'?thEventPic(k,1,34):pic(k,1,34))+'<span>'+t.n+'</span><small>'+(available(k)?t.cost+' 🪙':(k=='pumpkinity'?'🔥 акция':k=='bossity'?'Мастерство боссов':'🔒 ящик'))+'</small>';b.title=t.d;
+function shop(){var h=$('shop');function available(k){return G?.tester?G.lo.includes(k):M.own[k]}h.innerHTML='';for(var k in TY){if(G&&G.lo&&G.lo.indexOf(k)<0)continue;if(isRetiredVaultUnit(k)&&!available(k))continue;if(k=='pumpkinity'&&!available(k)&&!evOn())continue;if((HWU.indexOf(k)>=0||(typeof HKU!='undefined'&&HKU.indexOf(k)>=0)||(typeof EXU!='undefined'&&EXU.indexOf(k)>=0))&&!available(k))continue;var t=TY[k],b=document.createElement('button');b.innerHTML=(G.key=='harvest'?thEventPic(k,1,34):pic(k,1,34))+'<span>'+t.n+'</span><small>'+(available(k)?t.cost+' 🪙':(k=='pumpkinity'?'🔥 акция':k=='bossity'?'Мастерство боссов':'🔒 ящик'))+'</small>';b.title=t.d;
  if(!available(k)&&k!='pumpkinity')b.disabled=true;b.className=(G.sel===k?'on ':'')+'fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[RA[k]]);(function(k){b.onclick=function(){if(!available(k)){if(k=='pumpkinity')pkOffer();return}G.sel=k;shop();say(TY[k].n+': '+TY[k].d)}})(k);h.appendChild(b)}}
 
 $('sk').onclick=function(){if(!G.run)G.next=0};
@@ -1291,7 +1299,7 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'1/6 HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
+function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)if(M.own[k]||!isRetiredVaultUnit(k))h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'1/6 HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
@@ -1311,12 +1319,12 @@ function drawUI(){G.units.forEach(function(u){if(G.selU===u){x.strokeStyle='#fff
   if(u.sr){ring(u.x,u.y-4,(u.k==='1x1xty'?RiftReward.range(u,(G.p2&&G.cool<=0)||u.inf>0):TY[u.k].rng)*(lordN(u)?1.15:1)*xR(u),'#ffffff');if(u.k=='lord')ring(u.x,u.y-4,170,'#ff2a3d')}})}
 function chkc(u,id){var h=7,q=u+id;for(var i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))%1679616;var r=h.toString(36).toUpperCase();while(r.length<4)r='0'+r;return r}
 function tm(t){$('tmsg').textContent=t}
-function trd(){var h='';for(var k in TY)if(M.own[k]&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty')h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('')}
-$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(TH_UNITS[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='1x1xty')return tm('1x1xty открывается за победу в финале «Машины прошлого».');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
+function trd(){var h='';for(var k in TY)if(M.own[k]&&k!=='simonity'&&k!=='bossity'&&!isRetiredVaultUnit(k))h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('')}
+$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(TH_UNITS[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(isRetiredVaultUnit(k))return tm('Этого Верити из закрытого события нельзя передать.');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
  var id=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X'),c='VTD-'+k.toUpperCase()+'-'+id+'-'+chkc(k,id);delete M.own[k];M.used[id]=1;save();$('tcode').textContent=c;
  try{cpy(c);tm('Код скопирован. '+TY[k].n+' убран из твоей коллекции.')}catch(e){tm('Скопируй код. '+TY[k].n+' убран из твоей коллекции.')}
- var h='';for(var q in TY)if(M.own[q]&&q!=='simonity'&&q!=='bossity'&&q!=='chronosity'&&q!=='futurity'&&q!=='1x1xty')h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
-$('tacc').onclick=function(){var m=$('tin').value.trim().toUpperCase().match(/^VTD-([A-Z]+)-([A-Z0-9]{5,6})-([A-Z0-9]{4})$/);if(!m)return tm('Неверный код.');var k=m[1].toLowerCase();if(!TY.hasOwnProperty(k)||chkc(k,m[2])!==m[3])return tm('Неверный код.');if(TH_UNITS[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(M.used[m[2]])return tm('Этот код уже использован на этом устройстве.');
+ var h='';for(var q in TY)if(M.own[q]&&q!=='simonity'&&q!=='bossity'&&!isRetiredVaultUnit(q))h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
+$('tacc').onclick=function(){var m=$('tin').value.trim().toUpperCase().match(/^VTD-([A-Z]+)-([A-Z0-9]{5,6})-([A-Z0-9]{4})$/);if(!m)return tm('Неверный код.');var k=m[1].toLowerCase();if(!TY.hasOwnProperty(k)||chkc(k,m[2])!==m[3])return tm('Неверный код.');if(TH_UNITS[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(isRetiredVaultUnit(k))return tm('Этого Верити из закрытого события нельзя передать.');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(M.used[m[2]])return tm('Этот код уже использован на этом устройстве.');
  M.used[m[2]]=1;if(M.own[k]){M.bank+=120;tm('Такой Верити уже есть: +120 монет.')}else{M.own[k]=1;tm('Получен: '+TY[k].n+'!')}save();$('tin').value='';trd()};
 $('trb').onclick=function(){scr('trade')};
 var SPRI=new Image();SPRI.src=SPR;var FBI=new Image();FBI.src=FACEB;var BGI=new Image();BGI.src=ST_BG;
@@ -1610,10 +1618,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.83.3',VOL=.8,MQ=[],CI=0;
+var VER='1.83.4',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.83.4',t:'Верити Хранилища',a:['Отменённые награды Хранилища и «Ивента прошлого» скрыты из общего списка. Уже полученные Верити остаются в коллекциях.']},
 {v:'1.83.3',t:'Коллекция Верити',a:['Вернули классическую коллекцию с иконками фаз и характеристиками на карточках.']},
 {v:'1.83.1',t:'Коллекция Верити',a:['Вернули прежние карточки режимов и магазин.','Лавка Adminity и «Ивент прошлого» закрыты. При входе открывается меню игры.','В коллекции появились поиск, фильтр по редкости и отдельная карточка характеристик.']},
 {v:'1.82',t:'Лавка Adminity',a:['После Хранилища времени открывается лавка за тикеты 3D-арены. В ней три новых Верити и косметика.','В 3D-арене можно махать дубинкой на ходу и оглушать других игроков.']},
@@ -2011,10 +2020,10 @@ $('adm-battle').onclick=function(){
   admPanel('main');
   $('adspawn-kind')?.focus();
 };
-function admUnits(){var h='<div class="adu">';for(var k in TY)h+='<label class="adc" title="'+esc(TY[k].n)+'"><input type="checkbox" value="'+k+'">'+pic(k,1,28)+'<span>'+esc(TY[k].n.split(' ')[0])+'</span>'+(M.own[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
+function admUnits(){var h='<div class="adu">';for(var k in TY)if(!isRetiredVaultUnit(k))h+='<label class="adc" title="'+esc(TY[k].n)+'"><input type="checkbox" value="'+k+'">'+pic(k,1,28)+'<span>'+esc(TY[k].n.split(' ')[0])+'</span>'+(M.own[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
 function admPets(){if(typeof PETS=='undefined')return'';petFix();var h='<div class="adu adpt">';for(var k in PETS)h+='<label class="adc" title="'+esc(PETS[k].n)+'"><input type="checkbox" value="'+k+'">'+petImg(k,28)+'<span>'+esc(PETS[k].n.split(' ')[0])+'</span>'+(M.pet[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
 function admPSel(){return[].map.call($('mc').querySelectorAll('.adpt input:checked'),function(i){return i.value})}
-function admSel(){return[].map.call($('mc').querySelectorAll('.adu:not(.adpt) input:checked'),function(i){return i.value})}
+function admSel(){return[].map.call($('mc').querySelectorAll('.adu:not(.adpt) input:checked'),function(i){return i.value}).filter(k=>!isRetiredVaultUnit(k))}
 const ADMIN_SPAWN_MAX=20;
 const ADMIN_BOSS_DEFAULT_HP=10000;
 const ADMIN_BOSS_MAX_HP=1000000;
@@ -2124,7 +2133,7 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(a=='gift'){if(!sel.length&&!ps.length&&!c&&!s&&!k&&!gm){msg.textContent='Выбери Верити или питомцев, или впиши монеты/семечки/конфеты/гемы.';return}var pl={i:Math.random().toString(36).slice(2,10),u:sel,p:ps,g:gm,c:c,s:s,k:k,t:Date.now()},p=b64u(u8(JSON.stringify(pl)));
   crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},ADM,u8(p)).then(function(sig){var code='VTDA-'+p+'.'+b64u(sig),t=$('adcode');t.value=code;t.className='';t.select();cpy(code);msg.textContent='Код скопирован. Друг вставляет его во вкладке «Промокоды». Код срабатывает один раз на устройстве.'})}
  if(a=='allp'){petFix();Object.keys(PETS).forEach(function(q){M.pet[q]=1});save();msg.textContent='Выданы все питомцы ('+Object.keys(PETS).length+').';return}
- if(a=='self'||a=='all'){var l=a=='all'?Object.keys(TY):sel;l.forEach(function(u){M.own[u]=1});if(ps.length){petFix();ps.forEach(function(q){M.pet[q]=1})}M.gem=(M.gem||0)+gm;M.bank+=c;M.seeds+=s;M.candy+=k;save();msg.textContent='Выдано себе: '+(l.length?l.length+' Верити':'')+(ps.length?' '+ps.length+' питом.':'')+(gm?' +'+gm+' 💎':'')+(c?' +'+c+' 🪙':'')+(s?' +'+s+' 🎃':'')+(k?' +'+k+' 🍬':'')}
+ if(a=='self'||a=='all'){var l=a=='all'?Object.keys(TY).filter(k=>!isRetiredVaultUnit(k)):sel;l.forEach(function(u){M.own[u]=1});if(ps.length){petFix();ps.forEach(function(q){M.pet[q]=1})}M.gem=(M.gem||0)+gm;M.bank+=c;M.seeds+=s;M.candy+=k;save();msg.textContent='Выдано себе: '+(l.length?l.length+' Верити':'')+(ps.length?' '+ps.length+' питом.':'')+(gm?' +'+gm+' 💎':'')+(c?' +'+c+' 🪙':'')+(s?' +'+s+' 🎃':'')+(k?' +'+k+' 🍬':'')}
  if(a==='test'){admStartTestBattle();return}
  if(a==='spawn'||a==='spawn-boss'||a==='boss-hp'){admBattleSpawn(a);return}
  if(a=='mail'){admMail($('admc').value,$('admn').value,sel,ps,gm,c,s,k,msg)}
@@ -2160,7 +2169,7 @@ async function admRedeem(code){
     const got=[];
     const result=await writeReward('used',payload.i,()=>{
       for(const unit of payload.u||[]){
-        if(!Object.hasOwn(TY,unit))continue;
+        if(!Object.hasOwn(TY,unit)||isRetiredVaultUnit(unit))continue;
         if(!M.own[unit])got.push(TY[unit].n);
         M.own[unit]=1;
       }
@@ -2217,7 +2226,7 @@ function mkR(){mkFix();$('mkg').textContent=M.gem;$('mks').textContent=M.mkd.n;$
  [].forEach.call($('mkbody').querySelectorAll('[data-ex]'),function(b){b.onclick=function(){mkFix();if(M.gem<10)return;M.gem-=10;if(b.dataset.ex=='c'){M.bank+=150;mkMsg('+150 🪙')}else{M.seeds+=15;mkMsg('+15 🎃')}save();mkR()}})}
 function mkSell(k){mkFix();if(!M.own[k]||MKNS[k])return;if(Object.keys(M.own).length<=2)return mkMsg('Нужно оставить хотя бы двух Верити.');if(M.mkd.n>=MKLIM)return mkMsg('Сегодня больше продавать нельзя. Приходи завтра.');if(prev=='game'&&G&&!G.over)return mkMsg('Сначала закончи матч.');
  var o=mkOffer(k);mOpen('Продать '+TY[k].n+'?','<div class="pkof">'+pic(k,1,72)+'</div><p>'+o.bot+' даст <b>'+o.p+' 💎</b>.</p><p class="mu">Верити пропадёт из коллекции. Вернуть его можно только из ящика или из лавки.</p>',[['Продать за '+o.p+' 💎',function(){mkFix();if(!M.own[k]||M.mkd.n>=MKLIM){mClose();return}delete M.own[k];M.gem+=o.p;M.mkd.n++;save();mClose();tone(880,.12,'square',.08,1320);mkMsg('Продано: '+TY[k].n+' за '+o.p+' 💎');mkR()}],['Отмена',mClose]])}
-function mkBuy(k,p){mkFix();if(M.own[k])return;if(M.gem<p)return mkMsg('Не хватает '+(p-M.gem)+' 💎');M.gem-=p;M.own[k]=1;M.mkd.b[k]=1;save();tone(660,.2,'triangle',.12,990);mkMsg('Куплен: '+TY[k].n+'!');mkR()}
+function mkBuy(k,p){if(isRetiredVaultUnit(k))return mkMsg('Этот Верити больше не продаётся.');mkFix();if(M.own[k])return;if(M.gem<p)return mkMsg('Не хватает '+(p-M.gem)+' 💎');M.gem-=p;M.own[k]=1;M.mkd.b[k]=1;save();tone(660,.2,'triangle',.12,990);mkMsg('Куплен: '+TY[k].n+'!');mkR()}
 [].forEach.call(document.querySelectorAll('.mktabs button'),function(b){b.onclick=function(){MKTAB=b.dataset.m;mkMsg('');mkR()}});
 $('mkb').onclick=function(){mkMsg('');scr('market')};mkFix();
 </script>
@@ -2668,7 +2677,7 @@ async function onCol2(){var ids=Object.keys(M.esc),r=await db('market',{q:qs('or
  for(var id3 in all){var l3=all[id3];if(!M.esc[id3]&&l3&&l3.s==ON.uid&&!l3.b&&itOk(l3.u)){M.esc[id3]={u:l3.u,p:l3.p};mine.push({id:id3,u:l3.u,p:l3.p})}}
  for(var id2 in M.esc)if(ids.indexOf(id2)<0)mine.push({id:id2,u:M.esc[id2].u,p:M.esc[id2].p});ON.mine=mine;save();if(got.length){tone(880,.12,'square',.08,1320);var t='На всемирном рынке купили: '+got.join(', ')+'.';if(cur=='market')mkMsg(t);else if(cur!='game'){if($('modal').className=='hide')mOpen('💎 Продажа!','<p>'+esc(t)+'</p>');else MQ.push(function(){mOpen('💎 Продажа!','<p>'+esc(t)+'</p>')})}}}
 async function onLoad(){var q=ON.q.trim().toUpperCase(),r=q?await db('market',{q:qs('orderBy','c')+'&'+qs('equalTo',q)}):await db('market',{q:qs('orderBy','t')+'&'+qs('limitToLast',80)});
- if(!r.ok){ON.st='Не удалось загрузить рынок.';return}var a=[];for(var id in(r.j||{})){var l=r.j[id];if(l&&!l.b&&itOk(l.u))a.push(Object.assign({id:id},l))}a.sort(function(x,y){return y.t-x.t});ON.lots=a;ON.ll=Date.now();
+ if(!r.ok){ON.st='Не удалось загрузить рынок.';return}var a=[];for(var id in(r.j||{})){var l=r.j[id];if(l&&!l.b&&itOk(l.u)&&!isRetiredVaultUnit(l.u))a.push(Object.assign({id:id},l))}a.sort(function(x,y){return y.t-x.t});ON.lots=a;ON.ll=Date.now();
  var o=await db('online',{q:qs('orderBy','t')+'&'+qs('startAt',Date.now()-18e4)});if(o.ok){var b=[];for(var u in(o.j||{}))b.push(Object.assign({u:u},o.j[u]));b.sort(function(x,y){return y.t-x.t});ON.online=b}}
 async function onList(k,p){onFix();petFix();var r=onRange(k),why=onSellable(k),pt=isPet(k);if(why||!itOwn(k))return mkMsg('Это выставить нельзя.');if(!pt&&Object.keys(M.own).length<=2)return mkMsg('Нужно оставить хотя бы двух Верити.');
  if(!(p>=r[0]&&p<=r[1]))return mkMsg('Цена для '+itName(k)+': от '+r[0]+' до '+r[1]+' 💎.');if(ON.mine.length>=ONLIM.act)return mkMsg('Уже '+ONLIM.act+' лота. Подожди, пока купят, или сними один.');if(M.ond.l>=ONLIM.day)return mkMsg('Сегодня больше выставлять нельзя.');
@@ -2676,7 +2685,7 @@ async function onList(k,p){onFix();petFix();var r=onRange(k),why=onSellable(k),p
  try{var x=await db('market',{m:'POST',b:{s:ON.uid,n:M.fb.nick,c:onCode(ON.uid),u:k,p:p,t:{'.sv':'timestamp'}}});if(!x.ok||!x.j||!x.j.name)return mkMsg('Сервер не принял лот.');
   itDel(k);M.esc[x.j.name]={u:k,p:p};M.ond.l++;save();tone(660,.15,'triangle',.1,990);mkMsg(itName(k)+' выставлен за '+p+' 💎.');onOpen()}catch(e){mkMsg('Нет связи с сервером.')}}
 function onBuyAsk(l){mOpen('Купить '+itName(l.u)+'?','<div class="pkof">'+itPic(l.u,72)+'</div>'+(isPet(l.u)?'<p>🐾 '+esc(PETS[pk(l.u)].t)+'</p>':'')+'<p>Продавец: <b>'+esc(l.n)+'</b> ('+esc(l.c)+')</p><p>Цена: <b>'+l.p+' 💎</b> · у тебя '+(M.gem||0)+' 💎</p>',[['Купить за '+l.p+' 💎',function(){mClose();onBuy(l)}],['Отмена',mClose]])}
-async function onBuy(l){onFix();petFix();if(itOwn(l.u))return mkMsg('Это у тебя уже есть.');if((M.gem||0)<l.p)return mkMsg('Не хватает '+(l.p-(M.gem||0))+' 💎.');if(M.ond.b>=ONLIM.buy)return mkMsg('Сегодня больше покупать нельзя.');
+async function onBuy(l){if(isRetiredVaultUnit(l.u))return mkMsg('Этот Верити больше не продаётся.');onFix();petFix();if(itOwn(l.u))return mkMsg('Это у тебя уже есть.');if((M.gem||0)<l.p)return mkMsg('Не хватает '+(l.p-(M.gem||0))+' 💎.');if(M.ond.b>=ONLIM.buy)return mkMsg('Сегодня больше покупать нельзя.');
  try{var c=await db('market/'+l.id);if(!c.ok||!c.j||c.j.b||c.j.u!==l.u||c.j.p!==l.p){mkMsg('Этот лот уже купили или сняли.');return onOpen()}
   var w=await db('market/'+l.id+'/b',{m:'PUT',b:ON.uid});if(!w.ok){var c2=await db('market/'+l.id);if(c2.ok&&c2.j&&!c2.j.b){mkMsg('Сервер не пустил покупку ('+w.st+'): админу нужно обновить правила Firebase. Гемы не списаны.');return}mkMsg('Не успел: кто-то купил раньше.');return onOpen()}
   M.gem-=l.p;itAdd(l.u);M.mkLock[l.u]=Date.now();M.ond.b++;save();tone(660,.2,'triangle',.12,990);tone(990,.25,'triangle',.1,0,.12);mkMsg('Куплен: '+itName(l.u)+'!'+(isPet(l.u)?' Возьми его в бой в «Снаряжении».':' Он уже в магазине башен.'));onOpen()}catch(e){mkMsg('Нет связи с сервером.')}}
@@ -2831,7 +2840,7 @@ async function mlClaim(id){mlFix();var x=ML.list.filter(function(y){return y.id=
   var r=await db('mail/'+ON.uid+'/'+id,{m:'DELETE'});if(!r.ok){ML.lock[id]=0;return mlMsg('Не получилось забрать, попробуй ещё раз.')}
   var got=[];ML.raw=ML.raw.filter(function(y){return y.id!=id});
   var give=function(k){if(!itOk(k))return;if(itOwn(k)){if(isPet(k)){var d=PDUP[itRar(k)];M.gem=(M.gem||0)+d;got.push(itName(k)+' (повтор: +'+d+' 💎)')}else{M.bank+=120;got.push(itName(k)+' (повтор: +120 🪙)')}}else{itAdd(k);got.push(itName(k))}};
-  if(x.ty=='adm'){if(x.tr){trGive(x.tr);got.push('🏅 '+(TROM[x.tr]?TROM[x.tr].n:'трофей'))}(x.au||'').split(',').forEach(function(k){if(TY[k])give(k)});(x.ap||'').split(',').forEach(function(k){if(PETS[k])give('p:'+k)});M.gem=(M.gem||0)+(+x.g||0);M.bank+=(+x.c||0);M.seeds+=(+x.s||0);M.candy=(M.candy||0)+(+x.k||0);if(x.g)got.push('+'+x.g+' 💎');if(x.c)got.push('+'+x.c+' 🪙');if(x.s)got.push('+'+x.s+' 🎃');if(x.k)got.push('+'+x.k+' 🍬')}
+  if(x.ty=='adm'){if(x.tr){trGive(x.tr);got.push('🏅 '+(TROM[x.tr]?TROM[x.tr].n:'трофей'))}(x.au||'').split(',').forEach(function(k){if(TY[k]&&!isRetiredVaultUnit(k))give(k)});(x.ap||'').split(',').forEach(function(k){if(PETS[k])give('p:'+k)});M.gem=(M.gem||0)+(+x.g||0);M.bank+=(+x.c||0);M.seeds+=(+x.s||0);M.candy=(M.candy||0)+(+x.k||0);if(x.g)got.push('+'+x.g+' 💎');if(x.c)got.push('+'+x.c+' 🪙');if(x.s)got.push('+'+x.s+' 🎃');if(x.k)got.push('+'+x.k+' 🍬')}
   else{if(x.u)give(x.u);if(x.g){M.gem=(M.gem||0)+Math.min(100,+x.g||0);got.push('+'+x.g+' 💎')}}
   save();tone(660,.2,'triangle',.12,990);tone(990,.25,'triangle',.1,0,.12);mlCollect();mlMsg('🎁 Получено: '+got.join(', '));mlRender()}catch(e){ML.lock[id]=0;mlMsg('Нет связи с сервером.')}}
 function frPhrase(u){ML.tab='new';ML.to=u;ML.mode='ph';scr('mail')}
@@ -8601,15 +8610,15 @@ function lrSceneCage(c,t){
 <script src="boss-rush-engine.js?v=1.77"></script>
 <script src="boss-rush.js?v=1.77-mastery"></script>
 <script src="round-upgrades.js?v=1.82"></script>
-<script src="tester.js?v=1.78"></script>
+<script src="tester.js?v=1.83.4"></script>
 <script src="past-machine-art.js?v=1.79"></script>
 <script src="rift-finale.js?v=1.81.1"></script>
 <script src="past-machine-battle.js?v=1.82"></script>
 <script src="timeline-art.js?v=1.80"></script>
-<script src="past-machine.js?v=1.83.1"></script>
+<script src="past-machine.js?v=1.83.4"></script>
 <script src="futurity.js?v=1.80"></script>
 <script src="rift-reward.js?v=1.81"></script>
-<script src="vault-abuse.js?v=1.83.1"></script>
+<script src="vault-abuse.js?v=1.83.4"></script>
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>

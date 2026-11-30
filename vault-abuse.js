@@ -4,6 +4,7 @@
   const channel='vault-abuse-v1';
   const windowHours=Object.freeze({
     id:'vault-time-20261128',
+    cancelled:true,
     start:Date.parse('2026-11-28T20:00:00+03:00'),
     end:Date.parse('2026-11-28T20:20:00+03:00')
   });
@@ -12,7 +13,7 @@
   let frame=null, loadTimer=0, dismissed=false;
 
   function adminWindow(now=Date.now()){
-    return now>=windowHours.start&&now<windowHours.end?windowHours:null;
+    return !windowHours.cancelled&&now>=windowHours.start&&now<windowHours.end?windowHours:null;
   }
 
   function hasEnded(now=Date.now()){
@@ -32,7 +33,7 @@
   }
 
   function canFinish(state){
-    return relevant(state)&&state.abuseStage==='vault'&&state.vaultRun&&hasEnded();
+    return !windowHours.cancelled&&relevant(state)&&state.abuseStage==='vault'&&state.vaultRun&&hasEnded();
   }
 
   function unload(){
@@ -113,6 +114,7 @@
   }
 
   function poll(){
+    if(windowHours.cancelled)return;
     if(cur==='vault-abuse'){updateFallback();return}
     const state=M.past;
     if(cur==='menu'&&state?.participated&&canFinish(state))finishRun();
@@ -155,6 +157,8 @@
     dismissed=true;menu();scr('menu');
   };
   window.VaultAbuse={adminWindow,needsStage,poll,getFrame:()=>frame};
-  setInterval(poll,1000);
-  setTimeout(poll,100);
+  if(!windowHours.cancelled){
+    setInterval(poll,1000);
+    setTimeout(poll,100);
+  }
 })();

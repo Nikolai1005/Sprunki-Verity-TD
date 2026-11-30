@@ -283,15 +283,11 @@
   const rewardKey='1x1xty';
 
   function persistVictory(game) {
-    const old=progress(), previous=M.own[rewardKey];
+    const old=progress();
     const shards=Math.max(1,game.past.fragments);
-    const win=Boolean(game.past.rift);
     M.past={...old,pending:shards};
-    if(win)M.own[rewardKey] ||= 1;
     if(save())return true;
     M.past=old;
-    if(previous===undefined)delete M.own[rewardKey];
-    else M.own[rewardKey]=previous;
     return false;
   }
 
@@ -304,7 +300,7 @@
     if(won){
       G.past.rewardSaved=persistVictory(G);
       $('et').textContent=G.past.rewardSaved?
-        (G.past.rift?'1×1×1×1 повержен. 1x1xty в коллекции.':'Оборона завершена.')+
+        (G.past.rift?'1×1×1×1 повержен.':'Оборона завершена.')+
           ' '+pl(Math.max(1,G.past.fragments),'частица','частицы','частиц')+' для портала.':
         'Победа! Нужно сохранить награду.';
       setEndButtons(G.past.rewardSaved?'К порталу':'Сохранить награду');

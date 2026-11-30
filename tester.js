@@ -212,9 +212,9 @@
       $('tester-mode').innerHTML=options(modeNames);
       $('tester-map').innerHTML=options(Object.fromEntries(Object.entries(MP).map(([id,map])=>[id,map.n])));
     }
-    const unitKeys=Object.keys(TY).sort((a,b)=>testUnit(a).n.localeCompare(testUnit(b).n,'ru'));
+    const unitKeys=Object.keys(TY).filter(id=>!isRetiredVaultUnit(id)).sort((a,b)=>testUnit(a).n.localeCompare(testUnit(b).n,'ru'));
     $('tester-unit').innerHTML=options(Object.fromEntries(unitKeys.map(id=>[id,testUnit(id).n])));
-    $('tester-unit').value=chosen&&testUnit(chosen)?chosen:'verity';
+    $('tester-unit').value=unitKeys.includes(chosen)?chosen:'verity';
     selectUnit();
     teamView();
     feedbackView();
