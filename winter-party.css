@@ -66,7 +66,7 @@
 #winter-party-dialog button:disabled { opacity: .6; cursor: default; }
 #winter-party-dialog button.wp-primary { color: #17263a; background-color: #bceaf8; border-color: #d2f4fb; font-weight: 850; }
 #winter-party-dialog button.wp-primary:hover { background-color: #ddf8ff; }
-#winter-party-dialog button[data-party-action="music"][aria-pressed="true"] { color: var(--wp-ice); border-color: #7bb9cc; }
+#winter-party-dialog button.wp-music-playing { color: var(--wp-ice); border-color: #7bb9cc; }
 
 #winter-party-dialog .wp-stage {
   position: relative;
@@ -177,6 +177,15 @@
 #winter-party-dialog .wp-lanes span,
 #winter-party-dialog .wp-puzzle span { color: var(--rune, var(--wp-ice)); font-size: 1.1rem; }
 
+#winter-party-dialog .wp-puzzle kbd {
+  color: var(--wp-dim);
+  background: #14243a;
+  border: 1px solid var(--wp-outline);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: .75rem;
+}
+
 #winter-party-dialog .wp-rune-path {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -203,6 +212,17 @@
 #winter-party-dialog .wp-rune-path li[data-rune-state="done"] .wp-rune-symbol { color: #a4e8c7; }
 #winter-party-dialog .wp-rune-symbol { color: var(--rune); font-size: 1.2rem; }
 
+#winter-party-dialog .wp-reward-hint {
+  margin: 0 0 10px;
+  padding: .55rem .68rem;
+  color: var(--wp-gold);
+  background: #1d2c43;
+  border-left: 2px solid #d6b982;
+  border-radius: 5px;
+  font-size: .86rem;
+  line-height: 1.4;
+}
+
 #winter-party-dialog .wp-status {
   margin: 12px 0 0;
   padding: .58rem .7rem;
@@ -220,19 +240,21 @@
   #winter-party-dialog .wp-activity { min-height: 51px; padding: .47rem .67rem; }
 }
 
+@media (max-width: 480px) {
+  #winter-party-dialog .wp-header { display: grid; grid-template-columns: 1fr; }
+  #winter-party-dialog .wp-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #winter-party-dialog .wp-controls button { padding-inline: .45rem; }
+}
+
 @media (max-width: 410px) {
   #winter-party-dialog .wp-controls { gap: 4px; }
-  #winter-party-dialog .wp-controls button { font-size: .74rem; padding: .5rem .47rem; }
   #winter-party-dialog .wp-score { top: 5px; right: 5px; padding: 4px; font-size: .78rem; }
   #winter-party-dialog .wp-score span { min-width: 44px; }
   #winter-party-dialog .wp-score small { font-size: .61rem; }
   #winter-party-dialog .wp-actions button { flex: 1 1 auto; }
   #winter-party-dialog .wp-lanes button,
   #winter-party-dialog .wp-puzzle button { gap: 3px; font-size: .8rem; }
-}
-
-@media (max-width: 350px) {
-  #winter-party-dialog .wp-brand > span { display: none; }
+  #winter-party-dialog .wp-puzzle kbd { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -320,17 +320,23 @@
     });
   }
 
+  function giftAvailability(recipient, data = readCommunity()) {
+    if (!preview || chapter() !== 'holiday') return fail('Подарки открыты в праздничной главе теста.');
+    if (!keyOk(recipient) || recipient === profileId) return fail('Выбери профиль друга.');
+    if (recipient !== 'pilot' && recipient !== 'friend' && !Object.hasOwn(data.profiles, recipient)) return fail('Профиль не найден.');
+    const sent = data.deliveries.filter(delivery => delivery?.from === profileId);
+    if (sent.some(delivery => delivery.to === recipient)) return fail('Ты уже отправил подарок этому другу.');
+    if (sent.length >= giftLimit) return fail('Лимит отправки на эту главу исчерпан.');
+    if (data.deliveries.filter(delivery => delivery?.to === recipient).length >= giftLimit) {
+      return fail('Друг уже получил максимум подарков на эту главу.');
+    }
+    return {ok: true, message: ''};
+  }
+
   function sendGift(recipient) {
-    if (!preview || chapter() !== 'holiday') return Promise.resolve(fail('Подарки открыты в праздничной главе теста.'));
-    if (!keyOk(recipient) || recipient === profileId) return Promise.resolve(fail('Выбери профиль друга.'));
     return changeCommunity(data => {
-      if (recipient !== 'pilot' && recipient !== 'friend' && !Object.hasOwn(data.profiles, recipient)) return fail('Профиль не найден.');
-      const sent = data.deliveries.filter(delivery => delivery?.from === profileId);
-      if (sent.some(delivery => delivery.to === recipient)) return fail('Ты уже отправил подарок этому другу.');
-      if (sent.length >= giftLimit) return fail('Лимит отправки на эту главу исчерпан.');
-      if (data.deliveries.filter(delivery => delivery?.to === recipient).length >= giftLimit) {
-        return fail('Друг уже получил максимум подарков на эту главу.');
-      }
+      const available = giftAvailability(recipient, data);
+      if (!available.ok) return available;
       data.deliveries.push({from: profileId, to: recipient});
       return success('Подарок отправлен · 2 праздничной энергии');
     }).then(result => {
@@ -376,7 +382,7 @@
   }
 
   const portal = window.WinterProgress = {chapter, calendarChapter, setPreviewChapter, getState, recordVictory, awardFor,
-    research, craft, sendGift, collectGifts, partyReward, markIntro, conflicts, artifacts, stations, gifts,
+    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, conflicts, artifacts, stations, gifts,
     treeLevels, milestones, schedule, dates, profileId, profileURL, listProfiles};
 
   window.addEventListener('storage', event => {

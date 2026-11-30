@@ -114,17 +114,17 @@
   border-bottom: 1px solid #6685a55c;
   background: var(--ws-background);
 }
-.winter-toolbar-group {display:flex;align-items:center;gap:6px 10px;min-width:0}
-.winter-toolbar label {display:flex;gap:7px;align-items:center;color:var(--ws-muted);font-size:.875rem}
-.winter-toolbar select {padding:5px 7px;min-width:105px}
-.winter-toolbar .winter-profile-link {text-decoration:none;display:inline-flex;align-items:center}
-.winter-profile {position:relative}
-#winter-dashboard .winter-profile summary {min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--ws-border);border-radius:10px;background:var(--ws-control);font-size:.875rem}
-#winter-dashboard .winter-profile summary::after {content:"▾";padding-left:5px}
-#winter-dashboard .winter-profile[open] summary {margin-bottom:0}
-.winter-profile > :is(p,a) {position:absolute;z-index:3;right:0;min-width:160px;background:var(--ws-background);white-space:nowrap}
-.winter-profile p {top:48px;margin:0;padding:6px 10px;color:var(--ws-muted);font-size:.8125rem;border-radius:8px}
-.winter-profile a {top:78px}
+.winter-chapter-menu {position:relative}
+#winter-dashboard .winter-chapter-menu summary {min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--ws-accent);border-radius:10px;background:var(--ws-control);font-size:.875rem}
+#winter-dashboard .winter-chapter-menu summary::after {content:"▾";padding-left:7px}
+#winter-dashboard .winter-chapter-menu[open] summary {margin-bottom:0}
+.winter-chapter-choices {position:absolute;z-index:3;inset:calc(100% + 7px) 0 auto auto;display:grid;gap:6px;width:min(250px,calc(100vw - 35px));padding:9px;border:1px solid var(--ws-border);border-radius:12px;background:var(--ws-background);box-shadow:0 10px 28px #0008}
+#winter-dashboard .winter-chapter-choices button {text-align:left}
+#winter-dashboard .winter-chapter-choices button[aria-pressed="true"] {color:var(--ws-accent);border-color:var(--ws-accent)}
+.winter-chapter-choices button[aria-pressed="true"]::after {content:"✓";margin-left:.5em}
+.winter-chapter-choices p {margin:3px 0 0;padding:8px 5px 0;border-top:1px solid var(--ws-border);color:var(--ws-muted);font-size:.8125rem}
+.winter-toolbar .winter-profile-link {text-decoration:none;display:flex;align-items:center}
+#winter-dashboard .winter-chapter-menu summary:focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
 .winter-hero {
   position: relative;
   isolation: isolate;
@@ -179,6 +179,12 @@
 .winter-goal-actions {display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .winter-goal-extra {grid-column:2 / -1}
 .winter-goal-extra .winter-earn {margin:0;padding:0;border:0;background:transparent;font-size:.875rem}
+.winter-battle-options {display:grid;gap:8px;min-width:0;border-top:1px solid var(--ws-border);padding-top:9px}
+.winter-goal .winter-battle-reward {margin:0;color:var(--ws-accent);font-size:.875rem;font-weight:850}
+.winter-options summary {font-size:.875rem}
+.winter-choice-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.winter-choice-row label,.winter-friend-row label {display:grid;gap:3px;min-width:0;color:var(--ws-muted);font-size:.875rem}
+.winter-choice-row select,.winter-friend-row select {width:100%;padding:5px 8px}
 .winter-earn table {width:100%;border-collapse:collapse;color:var(--ws-muted);text-align:center}
 .winter-earn :is(th,td) {padding:5px;border-bottom:1px solid var(--ws-border)}
 .winter-earn :is(th:first-child) {text-align:left}
@@ -206,10 +212,11 @@
 .winter-card button {width:100%;margin-top:auto}
 .winter-card .winter-collected {margin-top:auto;color:#baf7da;font-size:13px;font-weight:850}
 .winter-card .winter-cost {color:var(--ws-muted);font-size:.875rem}
+.winter-card .winter-card-state {margin-top:auto;color:var(--ws-muted);font-size:.875rem;font-weight:750}
 .winter-summary,.winter-friends,.winter-milestones {padding:13px 15px;margin:12px 0}
 .winter-friends {display:grid;gap:8px}
-.winter-friends .winter-friend-row {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.winter-friend-row select {padding:0 8px;width:auto;max-width:100%;flex:1 1 168px}
+.winter-friends .winter-friend-row {display:flex;flex-wrap:wrap;align-items:end;gap:7px}
+.winter-friend-row label {flex:1 1 168px}
 .winter-friend-row button {flex:0 0 auto}
 .winter-progress {height:9px;width:100%;min-width:0;display:block;overflow:hidden;border-radius:8px;border:0;background:var(--ws-background);color:var(--ws-accent)}
 .winter-progress::-webkit-progress-bar {border-radius:8px;background:var(--ws-background)}
@@ -229,6 +236,9 @@
 #winter-dashboard details[open] > summary {margin-bottom:7px}
 .winter-party-callout {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:12px;border:1px solid #a98550;border-radius:10px;background:#41374626}
 .winter-party-callout p {margin:0}
+#winter-loadout-plan {margin:8px 0;padding:10px;border:1px solid #527a9d;border-radius:10px;background:#172e45;color:#dcf7ff}
+#winter-loadout-plan:focus {outline:2px solid #a9edff;outline-offset:2px}
+#winter-match-return:not([hidden]) {border-color:#abe9f9;background:#abe9f9;color:#102d40;font-weight:900}
 @media (max-width:690px){
   .winter-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .winter-goal {grid-template-columns:auto minmax(0,1fr)}
@@ -239,11 +249,8 @@
 @media (max-width:460px){
   #winter-dashboard {width:calc(100% - 12px);max-height:calc(100% - 12px);border-radius:13px}
   .winter-toolbar {column-gap:5px;padding-inline:8px}
-  .winter-toolbar-group {gap:5px}
-  .winter-toolbar label span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  #winter-dashboard :is(.winter-toolbar button,.winter-toolbar select,.winter-profile summary) {padding-inline:7px}
-  .winter-toolbar select {min-width:0}
-  .winter-hero {min-height:168px;padding:13px 12px}
+  #winter-dashboard :is(.winter-toolbar button,.winter-chapter-menu summary) {padding-inline:9px}
+  .winter-hero {min-height:150px;padding:13px 12px}
   .winter-hero-copy {max-width:82%}
   .winter-hero-copy p:last-child {font-size:.875rem}
   .winter-hero-art {object-position:62% center}
@@ -261,6 +268,9 @@
   .winter-card {min-height:0;padding:10px}
 }
 @media (max-width:355px){
+  .winter-hero {min-height:124px}
+  .winter-hero-copy {max-width:95%}
+  .winter-hero-copy p:last-child {margin-top:6px}
   .winter-card-grid {grid-template-columns:1fr}
 }
 #winter-story {

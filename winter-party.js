@@ -313,6 +313,12 @@
     }
   }
 
+  function showMusicControl() {
+    const playing=Boolean(audio?.enabled);
+    musicToggle.textContent=playing?'Выключить музыку':'Включить музыку';
+    musicToggle.classList.toggle('wp-music-playing',playing);
+  }
+
   async function toggleMusic() {
     if(audio?.enabled){
       audio.enabled=false;audio.master.gain.value=0;
@@ -330,8 +336,7 @@
       audio.enabled=true;audio.master.gain.value=.64;
       audio.at=audio.ctx.currentTime+.04;
     }
-    musicToggle.textContent=audio.enabled?'Музыка вкл.':'Музыка выкл.';
-    musicToggle.setAttribute('aria-pressed',String(audio.enabled));
+    showMusicControl();
   }
 
   function catchTick(dt) {
@@ -409,10 +414,10 @@
       case 'catch':
         updateScore();
         heading='Поймай подарки';
-        description='Переключай дорожки кнопками, касанием поля или стрелками ← →.';
+        description='Выбери дорожку под подарком. Нажми кнопку, коснись поля или используй стрелки ← →.';
         controls='<div class="wp-lanes" role="group" aria-label="Дорожки">'+LANES.map((_,i)=>
           '<button type="button" data-lane="'+i+'" aria-pressed="'+(i===game.lane)+'"><span aria-hidden="true">'+
-          ['←','●','→'][i]+'</span>'+['Слева','Центр','Справа'][i]+'</button>').join('')+'</div>';
+          ['←','●','→'][i]+'</span>'+['Влево','В центр','Вправо'][i]+'</button>').join('')+'</div>';
         break;
       case 'result':
         heading='Поймано подарков · '+game.score;
@@ -420,32 +425,40 @@
         else description=titleReady?'Титул «Искра праздника» можно забрать в финале у ёлки.':
           'Для титула нужно поймать '+GIFT_TARGET+' подарков за раунд или решить загадку в пещере.';
         controls='<div class="wp-actions">'+(titleReady?
-          button('finale','К ёлке',true)+button('catch','Сыграть снова')+button('cave','В ледяную пещеру'):
-          button('catch','Сыграть снова',true)+button('cave','В ледяную пещеру')+button('finale','К ёлке'))+'</div>';
+          button('finale','Смотреть финал',true)+button('catch','Сыграть ещё раз')+button('cave','Открыть пещеру'):
+          button('catch','Сыграть ещё раз',true)+button('cave','Открыть пещеру')+button('finale','Смотреть финал'))+
+          button('stage','К выбору занятий')+'</div>';
         break;
       case 'cave':
         heading='Ледяная пещера';
         if(cave.done){
           description=titleOwned?'Ты зажёг руны. Админити ждёт у ёлки.':'Ты зажёг руны. Забери титул «Искра праздника» в финале у ёлки.';
-          controls='<div class="wp-actions">'+button('finale','К ёлке',true)+button('stage','На площадь')+'</div>';
+          controls='<div class="wp-actions">'+button('finale','Смотреть финал',true)+button('stage','К выбору занятий')+'</div>';
         }
         else{
-          description='Повтори цепочку слева направо. Выбери подсвеченную руну кнопкой или клавишей 1, 2 или 3.';
+          description='Начни с первой руны слева. Нажимай руны в указанном порядке. На клавиатуре используй 1, 2 и 3.';
           controls='<ol class="wp-rune-path" role="list" aria-label="Последовательность рун">'+cave.sequence.map((v,i)=>
             '<li data-rune-state="'+(i<cave.position?'done':i===cave.position?'current':'pending')+'"'+
             (i===cave.position?' aria-current="step"':'')+'><span class="wp-rune-symbol" aria-hidden="true" style="--rune:'+RUNES[v].color+'">'+
             (i<cave.position?'✓':RUNES[v].glyph)+'</span><span class="wp-rune-name">'+RUNES[v].name+'</span></li>').join('')+'</ol>'+
             '<div class="wp-puzzle" role="group" aria-label="Руны">'+RUNES.map((r,i)=>
-            '<button type="button" data-party-action="rune:'+i+'"><span aria-hidden="true" style="--rune:'+r.color+'">'+r.glyph+
-            '</span>'+r.name+'</button>').join('')+'</div><div class="wp-actions wp-return">'+button('stage','На площадь')+'</div>';
+            '<button type="button" data-party-action="rune:'+i+'" aria-keyshortcuts="'+(i+1)+'"><span aria-hidden="true" style="--rune:'+r.color+'">'+r.glyph+
+            '</span>'+r.name+'<kbd aria-hidden="true">'+(i+1)+'</kbd></button>').join('')+
+            '</div><div class="wp-actions wp-return">'+button('stage','К выбору занятий')+'</div>';
         }
         break;
       case 'finale':
         [heading,description]=FINALE[finale];
-        detail='<p class="wp-kicker">Финал у ёлки <span>·</span> '+(finale+1)+' из '+FINALE.length+'</p>';
-        if(finale===FINALE.length-1&&!qualified&&!titleOwned)description+=' Титул можно открыть на площади, сыграв в подарки или решив загадку.';
-        controls='<div class="wp-actions">'+(finale<FINALE.length-1?button('next','Дальше',true):
-          (titleReady?button('reward','Забрать титул',true):button('stage','На площадь',true)))+button('close','Выйти с вечеринки')+'</div>';
+        detail='<p class="wp-kicker">Финал у ёлки <span>·</span> сцена '+(finale+1)+' из '+FINALE.length+'</p>';
+        if(finale<FINALE.length-1){
+          controls='<div class="wp-actions">'+button('next','Следующая сцена',true)+button('stage','К выбору занятий')+'</div>';
+        }else{
+          const rewardHint=titleOwned?'Титул «Искра праздника» уже получен.':titleReady?
+            'Титул «Искра праздника» готов к получению.':
+            'Титул пока закрыт. Чтобы открыть его, поймай '+GIFT_TARGET+' подарков за раунд или реши загадку в пещере.';
+          controls='<p class="wp-reward-hint">'+rewardHint+'</p><div class="wp-actions">'+
+            (titleReady?button('reward','Получить титул',true)+button('stage','К выбору занятий'):button('stage','К выбору занятий',true))+'</div>';
+        }
         break;
       default:
         heading='Праздник на замёрзшем озере';
@@ -453,8 +466,8 @@
           'Поймай '+GIFT_TARGET+' подарков за раунд или реши загадку в пещере. Затем забери титул «Искра праздника» у ёлки.';
         controls='<div class="wp-activities">'+
           activity('catch','✧','Поймать подарки',CATCH_SECONDS+' сек. · три дорожки',true)+
-          activity('cave','❄','Ледяная пещера','Загадка из четырёх рун')+
-          activity('finale','✦','Финал у ёлки',titleOwned?'Сцена с Админити и салют':'Салют и праздничный титул')+'</div>';
+          activity('cave','❄','Открыть ледяную пещеру','Загадка из четырёх рун')+
+          activity('finale','✦','Смотреть финал у ёлки',titleOwned?'Сцена с Админити и салют':'Сцену можно посмотреть сразу')+'</div>';
     }
     body.innerHTML=detail+'<h2 id="wp-title">'+heading+'</h2><p class="wp-description">'+description+'</p>'+controls;
   }
@@ -494,7 +507,12 @@
       if(dialog.open){
         notice.textContent=result?.message||'Спасибо за участие в празднике!';
         const button=body.querySelector('[data-party-action="reward"]');
-        if(result?.ok&&button)button.disabled=true;
+        if(result?.ok&&button){
+          button.disabled=true;
+          button.textContent='Титул получен';
+          body.querySelector('.wp-reward-hint').hidden=true;
+          body.querySelector('[data-party-action="stage"]')?.focus({preventScroll:true});
+        }
       }
     }catch{
       if(dialog.open)notice.textContent='Не удалось сохранить титул. Попробуй ещё раз.';
@@ -530,8 +548,8 @@
     dialog.id='winter-party-dialog';
     dialog.setAttribute('aria-labelledby','wp-title');
     dialog.innerHTML='<div class="wp-header"><span class="wp-brand"><span aria-hidden="true">✦</span> Новогодняя вечеринка</span>'+
-      '<div class="wp-controls"><button type="button" data-party-action="music" aria-label="Музыка" aria-pressed="false">Музыка выкл.</button>'+
-      '<button type="button" data-party-action="close">Закрыть</button></div></div>'+
+      '<div class="wp-controls"><button type="button" data-party-action="music">Включить музыку</button>'+
+      '<button type="button" data-party-action="close">К зимнему меню</button></div></div>'+
       '<div class="wp-stage"><canvas width="'+WIDTH+'" height="'+HEIGHT+'" aria-hidden="true"></canvas>'+
       '<output class="wp-score" aria-live="off" hidden><span><small>Время</small><b class="wp-time"></b></span>'+
       '<span><small>Поймано</small><b class="wp-caught"></b></span></output></div>'+
@@ -569,8 +587,7 @@
         audio.ctx.close().catch(()=>{});
         audio=null;
       }
-      musicToggle.textContent='Музыка выкл.';
-      musicToggle.setAttribute('aria-pressed','false');
+      showMusicControl();
       if(previousFocus?.isConnected)previousFocus.focus();
     });
   }

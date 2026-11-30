@@ -6,6 +6,8 @@
   const originalEnd = endGame;
 
   startNow = function (mode) {
+    const eventMap = WinterUI.selectedBattleMap(mode);
+    if (eventMap) MAPNEXT = eventMap;
     const result = originalStart.apply(this, arguments);
     rewardNote.hidden = true;
     rewardNote.textContent = '';
