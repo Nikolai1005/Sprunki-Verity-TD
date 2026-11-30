@@ -9,7 +9,7 @@
   });
   const stage=$('vault-abuse-stage'), status=$('vault-abuse-status');
   const retry=$('vault-abuse-retry'), fallback=$('vault-abuse-fallback');
-  let frame=null, loadTimer=0, dismissed=false, storyOpened=false;
+  let frame=null, loadTimer=0, dismissed=false;
 
   function adminWindow(now=Date.now()){
     return now>=windowHours.start&&now<windowHours.end?windowHours:null;
@@ -17,10 +17,6 @@
 
   function hasEnded(now=Date.now()){
     return now>=windowHours.end;
-  }
-
-  function pastEventOpens(now=Date.now()){
-    return now>=windowHours.end+15*60*1000;
   }
 
   function checkpoint(){
@@ -32,11 +28,7 @@
   }
 
   function needsStage(){
-    if(dismissed)return false;
-    const state=M.past;
-    if(adminWindow()&&state?.abuseFinished!==windowHours.id)return true;
-    if(storyOpened)return false;
-    return Boolean(state?.pending>0||['white','defense','rift'].includes(state?.abuseStage)||state?.participated&&canFinish(state));
+    return !dismissed&&Boolean(adminWindow())&&M.past?.abuseFinished!==windowHours.id;
   }
 
   function canFinish(state){
@@ -82,9 +74,10 @@
     loadTimer=setTimeout(()=>failed('Арена загружается слишком долго.'),20000);
   }
 
-  function continueStory(){
+  function finishRun(){
     const state=M.past;
     if(!canFinish(state))return;
+    const inArena=cur==='vault-abuse'&&!dismissed;
     const completed={...state,abuseStage:'white',abuseFinished:windowHours.id};
     const previousUnit=M.own.chronosity;
     if(state.participated&&!previousUnit)M.own.chronosity=1;
@@ -95,33 +88,20 @@
       M.past=state;
       if(previousUnit===undefined)delete M.own.chronosity;
       else M.own.chronosity=previousUnit;
-      if(!dismissed){
-        scr('vault-abuse');
+      if(inArena){
         failed('Не удалось сохранить завершение арены. Попробуй ещё раз.');
       }
       return;
     }
-    if(dismissed)return;
-    storyOpened=true;
+    if(!inArena)return;
     if(completed.pending>0)PastMachine.open();
     else PastMachine.fromVault();
   }
 
   function openScheduled(){
+    if(!needsStage())return;
     const state=checkpoint();
-    if(!adminWindow()){
-      if(canFinish(state)){
-        if(state.participated)continueStory();
-        return;
-      }
-      storyOpened=true;
-      if(state.pending>0)PastMachine.open();
-      else if(state.abuseStage==='defense'||state.abuseStage==='rift')PastMachine.resumeDefense();
-      else if(state.abuseStage==='white')PastMachine.fromVault();
-      return;
-    }
     if(!relevant(state)||state.abuseStage!=='vault'||!state.vaultRun){
-      if(!adminWindow())return;
       state.abuseStage='vault';
       state.abuseEvent=windowHours.id;
       state.participated=false;
@@ -135,15 +115,13 @@
   function poll(){
     if(cur==='vault-abuse'){updateFallback();return}
     const state=M.past;
-    if(dismissed&&state?.participated&&canFinish(state)){continueStory();return}
+    if(cur==='menu'&&state?.participated&&canFinish(state))finishRun();
     const note=adminWindow()?'Арена хранилища открыта до 20:20 МСК.':
-      Date.now()<windowHours.start?'28 ноября в 20:00 МСК начнётся абьюз «Хранилище времени».':
-      !pastEventOpens()?'«Ивент прошлого» и лавка Adminity откроются в 20:35 МСК.':'';
+      Date.now()<windowHours.start?'28 ноября в 20:00 МСК начнётся абьюз «Хранилище времени».':'';
     const banner=$('vault-schedule');
     banner.textContent=note;
     banner.hidden=!note;
-    const readyScreen=cur==='menu'||cur==='timeline'&&window.VerityTimeline?.canInterrupt();
-    if(!readyScreen||document.hidden||!$('modal').classList.contains('hide')||!needsStage())return;
+    if(cur!=='menu'||document.hidden||!$('modal').classList.contains('hide'))return;
     openScheduled();
   }
 
@@ -159,7 +137,7 @@
     }else if(data.type==='participated'){
       if(adminWindow()&&!M.past.participated){M.past.participated=true;save()}
     }else if(data.type==='finished'){
-      continueStory();
+      finishRun();
     }else if(data.type==='unavailable'){
       failed('Не удалось запустить 3D-арену на этом устройстве.');
     }
@@ -171,12 +149,12 @@
     return showScreen.apply(this,arguments);
   };
 
-  retry.onclick=()=>{if(canFinish(M.past))continueStory();else loadVault()};
-  fallback.onclick=continueStory;
+  retry.onclick=()=>{if(canFinish(M.past))finishRun();else loadVault()};
+  fallback.onclick=finishRun;
   $('vault-abuse-exit').onclick=()=>{
     dismissed=true;menu();scr('menu');
   };
-  window.VaultAbuse={adminWindow,pastEventOpens,needsStage,poll,getFrame:()=>frame};
+  window.VaultAbuse={adminWindow,needsStage,poll,getFrame:()=>frame};
   setInterval(poll,1000);
   setTimeout(poll,100);
 })();
