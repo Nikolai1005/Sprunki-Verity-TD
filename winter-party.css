@@ -1,0 +1,63 @@
+#winter-party-dialog {
+  width:min(900px, calc(100% - 20px));
+  max-height:calc(100dvh - 20px);
+  padding:0;
+  overflow:auto;
+  scrollbar-gutter:stable;
+  border:1px solid #52748e;
+  border-radius:19px;
+  color:#eef7ff;
+  background:#101d33;
+  box-shadow:0 24px 100px #000b;
+  color-scheme:dark;
+}
+#winter-party-dialog::backdrop {background:#040914d9}
+.wp-header,.wp-controls,.wp-content,.wp-lanes,.wp-actions,.wp-puzzle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.wp-header {
+  padding:12px clamp(12px,3vw,24px);
+  justify-content:space-between;
+  min-height:54px;
+  background:linear-gradient(100deg,#112a45,#14243b 65%);
+}
+.wp-brand {color:#b4e6f6;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:.73rem}
+.wp-controls {justify-content:end;gap:6px}
+#winter-party-dialog button {
+  padding:.58rem .85rem;
+  min-height:44px;
+  border:1px solid #57748b;
+  border-radius:9px;
+  background:#1d334b;
+  color:#eef7ff;
+  font:inherit;
+  font-size:.88rem;
+  cursor:pointer;
+}
+#winter-party-dialog button:hover {background:#294967;border-color:#a0d9ed}
+#winter-party-dialog button:focus-visible {outline:2px solid #c3f1ff;outline-offset:2px}
+#winter-party-dialog button.wp-primary {background:#aee6f5;color:#14243b;border-color:#c8f3ff;font-weight:900}
+#winter-party-dialog button:disabled {opacity:.55;cursor:default}
+.wp-stage {position:relative;background:#101d33}
+.wp-stage canvas {display:block;width:100%;max-width:none;height:auto;touch-action:manipulation;background:#101d33;border:0;box-shadow:none;border-radius:0}
+.wp-score {
+  position:absolute;top:12px;right:12px;pointer-events:none;
+  margin:0;padding:5px 11px;border-radius:10px;background:#14243be8;
+  border:1px solid #688aa6;color:#e3f7ff;font-variant-numeric:tabular-nums;
+}
+.wp-content {display:block;padding:14px clamp(12px,3vw,24px) 18px;background:linear-gradient(145deg,#172a41,#111e31)}
+.wp-content h2 {font-family:inherit;font-size:clamp(1.4rem, 3.5vw, 2.1rem);line-height:1.1;letter-spacing:-.035em;margin:0 0 7px}
+.wp-content p {margin:0 0 13px;color:#cfdeed;line-height:1.4}
+.wp-actions,.wp-lanes,.wp-puzzle {flex-wrap:wrap}
+.wp-lanes button,.wp-puzzle button {flex:1;min-width:74px}
+.wp-lanes button[aria-pressed="true"] {background:#315776;border-color:#b9f0ff}
+.wp-rune-path {font-size:1.3rem;font-weight:800;letter-spacing:.06em;color:#b4ecff;margin:0 0 12px}
+.wp-status {min-height:1.25em;margin:12px 0 0;color:#c1f2ff}
+.wp-status:empty {display:none}
+@media(max-width:580px){
+  .wp-content p {font-size:.87rem}
+  .wp-actions button {flex:1 1 132px}
+  .wp-score {top:6px;right:8px;font-size:.82rem}
+}

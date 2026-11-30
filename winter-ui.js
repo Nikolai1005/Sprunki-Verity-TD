@@ -1,0 +1,640 @@
+(() => {
+  'use strict';
+
+  const labels = {
+    winter: ['Пробуждение льда', '1–14 декабря', 'Админити обнаружил под замёрзшим озером следы древней Веритии. Собери осколки в боях и выясни, что скрывает лёд.'],
+    holiday: ['Сердце праздника', '15 декабря – 10 января', 'В последнем артефакте нашлась золотая звезда. Помоги зажечь ёлку Веритии и собери подарки в мастерской.'],
+    closed: ['Зимний архив', '1 декабря – 10 января', 'Здесь можно рассмотреть найденные артефакты и награды.']
+  };
+  const areas = {station: 'Станция', museum: 'Музей', tree: 'Ёлка', workshop: 'Мастерская'};
+  const rarities = {common: '#a9edf6', rare: '#88a8ff', epic: '#c6adff', legendary: '#ffda8c', mythic: '#ff9fd4', secret: '#84edc7'};
+  const artifactArt = ['coins', 'crown', 'staff', 'mechanism', 'heart', 'crystal'];
+  const difficulties = {easy:'Лёгкая', medium:'Средняя', hard:'Сложная', insane:'Инсейн'};
+  const ru = new Intl.NumberFormat('ru-RU');
+  const fmt = value => ru.format(Number(value) || 0);
+  const safe = value => esc(String(value ?? ''));
+  const canvas = (scene, cls = '', data = '') =>
+    '<canvas width="' + (scene === 'icon' ? 240 : 960) + '" height="' + (scene === 'icon' ? 98 : 390) +
+    '" aria-hidden="true" class="' + cls + '" data-winter-art="' + scene + '" data-drawing="' + data + '"></canvas>';
+  const preview = window.WINTER_PREVIEW === true;
+  let dashboard, sceneDialog, entryButtons = [], tab = 'station', museumOwner, busy = false, sceneStep = 0;
+
+  function path(c, fill, points, outline = '') {
+    c.beginPath();
+    for (const [i, [x, y]] of points.entries()) i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    if (outline) {
+      c.strokeStyle = outline;
+      c.stroke();
+    }
+  }
+
+  function ellipse(c, x, y, rx, ry, color) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fillStyle = color;
+    c.fill();
+  }
+
+  function fade(c, x, y, radius, color) {
+    const glow = c.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, 'transparent');
+    c.fillStyle = glow;
+    c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function star(c, x, y, size, color) {
+    const points = Array.from({length:10}, (_, i) => {
+      const angle = i * Math.PI / 5 - Math.PI / 2;
+      const radius = i % 2 === 0 ? size : size * .45;
+      return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius];
+    });
+    path(c, color, points);
+  }
+
+  function crystal(c, x, y, scale, color = '#a4f3fb', slate = '#385a82') {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    path(c, slate, [[-38,0],[-36,-48],[-11,-90],[24,-113],[54,-67],[45,-15],[8,8]]);
+    path(c, color, [[-36,-48],[-11,-90],[24,-113],[8,-57],[-12,-23]]);
+    path(c, '#e9fdffb9', [[-11,-90],[24,-113],[8,-57],[-12,-23]]);
+    path(c, color, [[24,-113],[54,-67],[45,-15],[8,8],[8,-57]], '#bdedff95');
+    path(c, '#456eaaa1', [[8,-57],[45,-15],[8,8],[-38,0],[-12,-23]]);
+    c.restore();
+  }
+
+  function pine(c, x, y, size, lit = false, level = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size, size);
+    c.fillStyle = '#35454f';
+    c.fillRect(-5, -7, 10, 14);
+    for (const [row, width, yTop] of [[0, 43, -65], [1, 33, -88], [2, 23, -109], [3, 13, -126]]) {
+      const bottom = yTop + 64;
+      path(c, lit ? '#245557' : '#20384c', [[0,yTop],[-width,bottom],[-12,bottom+4],[width,bottom-3]]);
+      path(c, lit ? '#89bcb6' : '#91bbc9', [[0,yTop+1],[-width*.72,bottom-6],[-1,bottom-1],[width*.71,bottom-10],[0,yTop+1]]);
+      path(c, '#e4f6f4b7', [[0,yTop+1],[-width*.72,bottom-6],[-3,bottom-4],[width*.3,bottom-10],[3,yTop+12]]);
+      if (lit && row < level) {
+        for (let i = -3; i <= 3; i++) {
+          const bx = i * width / 4.2;
+          const by = bottom - 4 - Math.abs(i) * 3;
+          const col = (i + row + 4) % 2 ? '#ffda81' : '#ed8c8a';
+          fade(c, bx, by, 12, '#ffbf754b');
+          ellipse(c, bx, by, 2.7, 2.7, col);
+        }
+      }
+    }
+    if (lit) {
+      fade(c, 0, -123, 47, '#ffdf907a');
+      star(c, 0, -125, 11 + level, '#fff0aa');
+    }
+    c.restore();
+  }
+
+  function fireworks(c) {
+    for (const [x,y,color] of [[390,91,'#94f7d0'],[704,76,'#ffda91'],[815,120,'#f7a6bf']]) {
+      fade(c,x,y,56,color+'88');
+      for(let i=0;i<9;i++) {
+        const angle=i*Math.PI*2/9;
+        star(c,x+Math.cos(angle)*36,y+Math.sin(angle)*36,7,color);
+      }
+    }
+  }
+
+  function cabin(c, x, y, size, level, lit) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size, size);
+    path(c, '#182c47', [[-91,0],[-88,-55],[-2,-66],[76,-50],[84,-2],[-12,18]]);
+    path(c, '#5183a2', [[-91,-46],[-40,-112],[13,-104],[82,-48],[30,-35],[-41,-52]]);
+    path(c, '#c5e8eb', [[-90,-47],[-40,-111],[13,-104],[82,-48],[31,-37],[18,-44],[-41,-57],[-53,-50]]);
+    path(c, '#729fbd', [[-41,-113],[14,-105],[81,-48],[26,-60]]);
+    path(c, '#6187a0', [[-88,-46],[-40,-55],[-13,-1],[-72,9]]);
+    path(c, '#83a8b6', [[-41,-53],[30,-39],[74,-47],[79,0],[-11,16]]);
+    path(c, '#274259', [[12,-30],[40,-33],[45,7],[18,11]]);
+    for (const p of [[-68,-25],[55,-22]]) {
+      fade(c, p[0], p[1], 26, lit ? '#ffd98980' : '#6ee9ff66');
+      c.fillStyle = '#26394b';
+      c.fillRect(p[0]-9,p[1]-11,18,22);
+      c.fillStyle = lit ? '#ffdd99' : '#85eaff';
+      for (const dx of [-6,1]) for (const dy of [-8,1]) c.fillRect(p[0]+dx,p[1]+dy,5,7);
+    }
+    if (level > 1) {
+      path(c, '#67869c', [[36,-72],[38,-143],[62,-142],[62,-74]]);
+      path(c, '#d3edf2', [[33,-141],[50,-165],[66,-140]]);
+      path(c, '#b5edf7', [[39,-129],[60,-129],[60,-115],[39,-115]]);
+    }
+    if (level > 2) {
+      c.strokeStyle = '#8bbbd0';
+      c.lineWidth = 2;
+      for (const [ax, ay] of [[96,-25],[100,-53],[91,-71]]) {
+        c.beginPath();c.moveTo(88,0);c.lineTo(ax,ay);c.lineTo(116,0);c.stroke();
+      }
+      fade(c, 91, -71, 21, '#94edff95');
+      ellipse(c, 91, -71, 3.5, 3.5, '#c2fcfd');
+    }
+    if (level > 3) {
+      c.strokeStyle = '#6af0e8';
+      c.lineWidth = 4;
+      c.beginPath();c.ellipse(-33,-87,77,24,.17,0,Math.PI*2);c.stroke();
+    }
+    if (level > 4) {
+      crystal(c,-101,1,.46,'#b0ffff');
+      crystal(c,108,5,.38,'#94ffe2');
+    }
+    c.restore();
+  }
+
+  function adminity(c, x, y, size) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size, size);
+    ellipse(c, 0, 5, 32, 8, '#10274466');
+    ellipse(c, 0, -33, 31, 36, '#5a2735');
+    ellipse(c, 0, -38, 27, 29, '#ffd77e');
+    ellipse(c, -15, -37, 3.3, 5.6, '#39252f');
+    ellipse(c, 13, -38, 3.3, 5.6, '#39252f');
+    c.strokeStyle='#623142';c.lineWidth=3;
+    c.beginPath();c.arc(0,-35,16,.16,Math.PI-.27);c.stroke();
+    path(c, '#673044', [[-32,-57],[-21,-78],[22,-84],[31,-64],[29,-57]]);
+    path(c, '#e46f5f', [[-27,-58],[-19,-74],[22,-79],[28,-65],[26,-58]]);
+    path(c, '#fbe2a2', [[-9,-62],[-2,-73],[8,-65],[0,-56]]);
+    c.fillStyle='#ffa584';c.fillRect(-31,-57,62,4);
+    path(c, '#b05c61', [[-23,-17],[27,-20],[30,-11],[-21,-5],[-33,-11]]);
+    c.restore();
+  }
+
+  function landscape(c, chapter, level = 1, mode = 'hero') {
+    c.clearRect(0,0,960,390);
+    const holiday = chapter === 'holiday';
+    let seed = 5103;
+    const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const sky = c.createLinearGradient(0,0,20,390);
+    sky.addColorStop(0, holiday ? '#131d3c' : '#142647');
+    sky.addColorStop(.54, holiday ? '#466974' : '#326788');
+    sky.addColorStop(1, holiday ? '#b38577' : '#75b9cd');
+    c.fillStyle=sky;c.fillRect(0,0,960,390);
+    fade(c,778,96,125,holiday ? '#ffdea072' : '#bafafa61');
+    ellipse(c,778,96,33,33,holiday ? '#fff0b3' : '#c0eff5');
+    for(let i=0;i<63;i++) {
+      const x=random()*960,y=random()*223,r=random()*1.5;
+      ellipse(c,x,y,r,r,'#cee9f6a5');
+    }
+    c.save();
+    c.lineWidth=15;
+    for (const offset of [0,24,49]) {
+      c.strokeStyle=holiday ? '#d2f0db20' : '#9bfce42f';
+      c.beginPath();c.moveTo(70,52+offset);c.bezierCurveTo(420,10+offset,420,215+offset,940,23+offset);c.stroke();
+    }
+    c.restore();
+    path(c, '#2f506d', [[0,250],[95,134],[154,174],[272,84],[356,140],[449,88],[569,198],[657,97],[747,165],[831,111],[960,179],[960,320],[0,320]]);
+    path(c, '#507f97', [[0,241],[130,171],[219,186],[271,86],[307,109],[232,204],[371,201],[450,87],[489,117],[431,195],[560,228],[658,98],[625,173],[711,194],[832,111],[881,141],[960,215],[960,333],[0,333]]);
+    path(c, '#a2c7d1', [[271,85],[308,109],[292,143],[278,128],[245,156],[225,173]]);
+    path(c, '#a2c7d1', [[657,97],[706,137],[694,153],[675,144],[647,167],[623,181]]);
+    path(c, '#b2d5da', [[832,111],[881,140],[867,184],[851,156],[815,180],[790,167]]);
+    path(c, '#385d78', [[0,270],[165,219],[303,260],[437,229],[557,260],[689,208],[820,226],[960,205],[960,390],[0,390]]);
+    for(let i=0;i<28;i++)pine(c, i*36+(random()-.5)*17,257+random()*28,.22+random()*.32);
+    path(c, '#7eb4c5', [[0,305],[220,296],[357,303],[470,273],[600,294],[730,250],[837,263],[960,253],[960,390],[0,390]]);
+    path(c, '#b6e1e5', [[0,320],[196,302],[337,306],[463,288],[608,308],[719,265],[937,261],[960,286],[960,390],[0,390]]);
+    path(c, '#73a4c0', [[49,388],[198,343],[357,345],[524,315],[651,336],[595,349],[453,387],[391,390]]);
+    path(c, '#c2f7f366', [[181,370],[255,349],[380,355],[454,337],[521,325],[608,336],[508,351],[422,368],[312,370],[248,386]]);
+    c.strokeStyle='#e2ffff88';
+    for(let i=0;i<9;i++) {
+      const x=110+random()*360,y=345+random()*39;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+40+random()*45,y-5);c.stroke();
+    }
+    const anchor = mode==='detail' ? 470 : 674;
+    if (holiday) {
+      if (level>=5) fireworks(c);
+      fade(c,anchor,225,181,'#bbf3af48');
+      fade(c,anchor,289,134,'#ffd19057');
+      ellipse(c,anchor,332,130,22,'#4b777c77');
+      if (level>0) pine(c,anchor,331,1.87,true,Math.min(4,level));
+      else pine(c,anchor,332,1.78);
+      cabin(c,anchor+196,340,.67,2,true);
+      for (const [dx,dy,col] of [[-90,7,'#b64a5d'],[-57,10,'#518f97'],[58,8,'#ab682c'],[89,4,'#ac6278']]) {
+        c.fillStyle=col;c.fillRect(anchor+dx,320+dy,22,19);
+        c.fillStyle='#ffd998';c.fillRect(anchor+dx+9,320+dy,3,19);
+        c.fillRect(anchor+dx,325+dy,22,3);
+      }
+    } else if (mode === 'detail') {
+      ellipse(c,anchor,330,182,28,'#4b7f9a66');
+      cabin(c,anchor,311,1.35,level,false);
+      crystal(c,anchor+212,348,.73);
+      crystal(c,anchor-172,343,.43,'#bbfaf7');
+      if (level>2) adminity(c,anchor-105,351,.59);
+    } else {
+      fade(c,anchor+6,226,142,'#7adce787');
+      path(c,'#2d566f',[[anchor-101,316],[anchor-100,204],[anchor-74,157],[anchor-4,119],[anchor+71,171],[anchor+108,233],[anchor+119,315]]);
+      path(c,'#80aab6',[[anchor-101,204],[anchor-74,157],[anchor-4,119],[anchor+71,171],[anchor+29,165],[anchor,144],[anchor-48,188],[anchor-55,309],[anchor-103,316]]);
+      path(c,'#122e49',[[anchor-58,307],[anchor-56,215],[anchor-33,181],[anchor-1,159],[anchor+48,197],[anchor+66,235],[anchor+74,312]]);
+      crystal(c,anchor+22,311,1.08,'#77e7f9');
+      crystal(c,anchor-38,314,.64,'#b6fafe');
+      crystal(c,anchor+102,312,.54,'#9ad4ee');
+      adminity(c,anchor-104,326,.7);
+      cabin(c,anchor+192,337,.63,1,false);
+    }
+    for(let i=0;i<53;i++) {
+      const x=random()*960,y=80+random()*307,r=.6+random()*2;
+      ellipse(c,x,y,r,r,'#e5f9f3a5');
+    }
+    pine(c,910,363,.76);pine(c,58,365,.54);
+  }
+
+  function icon(c, type, color) {
+    c.clearRect(0,0,960,390);
+    c.save();
+    c.translate(480,198);
+    c.scale(2.65,2.65);
+    fade(c,0,0,71,color+'75');
+    if(type==='gift') {
+      path(c,'#70466d',[[-50,-22],[37,-26],[53,-7],[39,42],[-41,40]]);
+      path(c,color,[[-57,-29],[42,-33],[55,-14],[46,0],[-51,-3]]);
+      path(c,'#f9d58c',[[-10,-31],[13,-32],[20,39],[-4,40]]);
+      path(c,'#f9d58c',[[-13,-31],[-44,-56],[-27,-66],[0,-45],[29,-65],[41,-54],[15,-32]]);
+    } else if(type==='coins') {
+      ellipse(c,0,7,56,47,'#6d89a8');ellipse(c,0,-2,54,46,color);ellipse(c,0,-2,44,36,'#203a5a');
+      star(c,0,-2,26,color);
+    } else if(type==='crown') {
+      path(c,color,[[-45,37],[-53,-39],[-27,-25],[-10,0],[1,-52],[12,-51],[29,-4],[45,-27],[56,-26],[45,38]]);
+      path(c,'#344469',[[-38,17],[44,14],[41,28],[-41,31]]);
+      star(c,2,9,16,'#effcff');
+    } else if(type==='mechanism') {
+      for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);c.fillStyle=color;c.fillRect(-12,-56,24,25);c.restore()}
+      ellipse(c,0,0,48,48,'#c6c6cb');ellipse(c,0,0,34,34,'#354262');ellipse(c,0,0,15,15,color);
+    } else if(type==='heart') {
+      path(c,color,[[-51,-9],[-31,-40],[-5,-27],[15,-42],[47,-34],[55,-4],[31,26],[1,52],[-28,25]]);
+      path(c,'#f8eaffcb',[[-50,-8],[-31,-39],[-5,-25],[0,33],[-25,13]]);
+      path(c,'#57598c94',[[15,-40],[47,-33],[54,-3],[1,51],[11,6]]);
+    } else {
+      crystal(c,0,42,.91,color,'#647aa4');
+      if(type==='staff') {
+        path(c,'#8297cc',[[-32,60],[-45,51],[22,-18],[34,-8]]);
+        ellipse(c,21,-13,13,13,color);
+      } else {
+        crystal(c,-38,30,.44,color,'#647aa4');
+        crystal(c,42,38,.39,color,'#647aa4');
+      }
+    }
+    c.restore();
+  }
+
+  function drawArt(container) {
+    container.querySelectorAll('canvas[data-winter-art]').forEach(node => {
+      const c = node.getContext('2d');
+      if(!c)return;
+      const {winterArt, drawing} = node.dataset;
+      if (winterArt === 'icon') {
+        const [type,color] = drawing.split('|');
+        c.scale(node.width/960,node.height/390);
+        icon(c,type,color);
+      } else {
+        const [chapter,level] = drawing.split('|');
+        landscape(c,chapter,Number(level),winterArt);
+      }
+    });
+  }
+
+  function earnSummary(chapter) {
+    const api = window.WinterProgress;
+    const currency = chapter === 'holiday' ? 'энергии' : 'осколков';
+    return '<details class="winter-summary"><summary>Как заработать ' +
+      (chapter === 'holiday' ? 'энергию' : 'осколки') + '</summary><p>Материалы начисляются за победу в обычном бою. Снежная карта даёт больше.</p>' +
+      '<div class="winter-research-ledger">' + Object.entries(difficulties).map(([mode,name]) => '<span>' + name +
+        '<b>+' + fmt(api.awardFor(mode,'meadow',chapter)) + ' / +' + fmt(api.awardFor(mode,'snow',chapter)) +
+        '</b></span>').join('') + '</div><p class="winter-tool-tip">Обычная карта / Снежная · ' + currency + '</p></details>';
+  }
+
+  function ownedCount(state) {
+    return window.WinterProgress.artifacts.filter(item=>state.artifacts[item.id]).length;
+  }
+
+  function cardArt(rarity, shape) {
+    return '<div class="winter-card-art">' + canvas('icon','',shape+'|'+(rarities[rarity]||rarities.common)) + '</div>';
+  }
+
+  function station(state, chapter) {
+    const api=window.WinterProgress, active=chapter==='winter';
+    const canResearch=chapter!=='closed'||Date.now()>=api.schedule.winter;
+    const level=Math.min(api.stations.length, Math.max(1,state.level));
+    const station=api.stations[level-1], count=ownedCount(state);
+    const next=api.artifacts.find(item=>!state.artifacts[item.id]);
+    const cost=next ? next.cost : 0;
+    return '<div class="winter-feature">' + canvas('detail','','winter|'+level) + '<div class="winter-feature-text">' +
+      '<p class="winter-kicker">Станция · уровень '+level+' из '+api.stations.length+'</p><h3>' + safe(station.name) + '</h3><p>' +
+      safe(station.description) + '</p><p>Находки · <b>' + count + ' / ' + api.artifacts.length + '</b></p>' +
+      (next ? '<p>Следующая находка · <b>'+safe(next.name)+'</b></p><progress class="winter-progress" aria-label="Осколки для следующей находки" max="'+cost+'" value="'+Math.min(cost,state.shards)+'"></progress><p>'+fmt(Math.max(0,cost-state.shards))+' до исследования</p>' : '<p>Все находки восстановлены.</p>') +
+      (active?'<button type="button" class="winter-action winter-battle-action" data-winter-action="battle">В бой на Лёгкой</button>':'')+
+      '</div></div>' + (!active ? '<div class="winter-summary"><p>' +
+        (canResearch?'Здесь можно потратить накопленные осколки.':'Экспедиции открываются 1 декабря.')+'</p></div>' : '') +
+      '<h3 class="winter-subheading">Ледяные находки</h3><div class="winter-card-grid">' +
+      api.artifacts.map((item,index) => {
+        const rarity=item.rarity.toLowerCase();
+        const done=Boolean(state.artifacts[item.id]);
+        const available=canResearch&&!done&&state.shards>=item.cost&&level>=item.level;
+        const hint=level<item.level?'Уровень станции '+item.level:'Исследовать';
+        return '<article class="winter-card" data-rarity="'+rarity+'" data-unlocked="'+done+'">'+cardArt(rarity,artifactArt[index])+
+          '<p class="winter-card-meta">'+safe(item.kind)+' · '+safe(item.rarity)+'</p><h4>'+safe(item.name)+'</h4>'+
+          '<p>'+safe(item.description)+'</p><p class="winter-prize">'+safe(item.reward)+'</p>'+
+          (done?'<span class="winter-collected">✓ В музее</span>':'<p class="winter-cost">'+fmt(item.cost)+' осколков</p><button type="button" class="winter-action" data-winter-action="research" data-id="'+safe(item.id)+'"'+(available?'':' disabled')+'>'+hint+'</button>')+
+          '</article>';
+      }).join('')+'</div>'+earnSummary('winter');
+  }
+
+  function chooseProfile(name, value, profiles, includeSelf) {
+    const id=window.WinterProgress.profileId;
+    const profilesShown=profiles.filter(profile=>includeSelf||profile.id!==id);
+    return '<select aria-label="'+safe(name)+'" data-winter-select="'+(includeSelf?'museum':'friend')+'">' +
+      (!profilesShown.length ? '<option value="">Нет доступных друзей</option>' : profilesShown.map(profile=>'<option value="'+safe(profile.id)+'"'+(profile.id===value?' selected':'')+'>'+safe(profile.id===id?'Мой музей':profile.name)+'</option>').join(''))+'</select>';
+  }
+
+  function museum(state) {
+    const api=window.WinterProgress;
+    const profiles=api.listProfiles();
+    const friend=profiles.find(profile=>profile.id===museumOwner&&profile.id!==api.profileId);
+    const collection=friend ? friend.artifacts : state.artifacts;
+    const count=api.artifacts.filter(item=>collection?.[item.id]).length;
+    const titles=friend?[]:Object.values(state.titles).filter(title=>typeof title==='string');
+    return '<h3>Музей Веритии</h3><p>'+ (friend?'Экспозиция · '+safe(friend.name):'Твоя экспозиция') +
+      ' · <b>'+count+' / '+api.artifacts.length+'</b></p>'+
+      (preview?'<div class="winter-friends"><div class="winter-friend-row">'+chooseProfile('Открыть музей',museumOwner,profiles,true)+
+        '</div><p>Экспозиции синхронизируются между тестовыми профилями в этом браузере.</p></div>':'')+
+      (titles.length?'<div class="winter-summary"><h4>Твои титулы</h4><p>'+titles.map(safe).join(' · ')+'</p></div>':'')+
+      '<div class="winter-card-grid">' + api.artifacts.map((item,index) => {
+        const rarity=item.rarity.toLowerCase(), found=Boolean(collection?.[item.id]);
+        return '<article class="winter-card" data-rarity="'+rarity+'" data-unlocked="'+found+'">'+cardArt(rarity,artifactArt[index])+
+          '<p class="winter-card-meta">'+safe(item.rarity)+'</p><h4>'+safe(item.name)+'</h4>'+
+          (found?'<p>'+safe(item.description)+'</p><span class="winter-collected">✓ В коллекции</span>':
+            '<p>Запись откроется после исследования.</p><span class="winter-cost">Ожидает экспедиции</span>')+'</article>';
+      }).join('')+'</div>';
+  }
+
+  function tree(state, chapter) {
+    const api=window.WinterProgress;
+    const total=api.treeLevels.length;
+    const value=Math.max(0,state.treeTotal);
+    const goal=Math.max(1,state.treeTarget);
+    const treeLevel=Math.max(0,Math.min(total,state.treeLevel));
+    return '<div class="winter-feature" data-chapter="holiday">'+canvas('detail','','holiday|'+treeLevel) + '<div class="winter-feature-text">' +
+      '<p class="winter-kicker">Уровень '+treeLevel+' / '+total+'</p><h3>Ёлка Веритии</h3><p>Общая энергия · <b>'+fmt(value)+' / '+fmt(goal)+'</b></p>' +
+      '<progress aria-label="Общая энергия ёлки" class="winter-progress" max="'+goal+'" value="'+Math.min(value,goal)+'"></progress>' +
+      '<p>Твой вклад · <b>'+fmt(state.totalEnergy)+'</b></p><p>Личные подарки открываются за твою энергию.</p>'+
+      (chapter==='holiday'?'<button type="button" class="winter-action winter-holiday-action winter-battle-action" data-winter-action="battle">В бой на Лёгкой</button>':'')+
+      '</div></div>' +
+      (preview?'<div class="winter-summary"><p>Общая ёлка объединяет тестовые профили в этом браузере.</p></div>':'')+
+      '<div class="winter-milestones" aria-label="Этапы ёлки">'+api.treeLevels.map((level,index) =>
+        '<div class="winter-milestone"><i aria-hidden="true">'+(treeLevel>index?'✓':'◦')+'</i><b>'+safe(level.name)+'</b><small>'+fmt(level.threshold)+' энергии</small></div>'
+      ).join('')+'</div><h3 class="winter-subheading">Личные награды</h3><div class="winter-milestones">'+api.milestones.map(item=>
+        '<div class="winter-milestone"><i aria-hidden="true">'+(state.personal[item.id]?'✓':'◦')+'</i><b>'+safe(item.name)+' <small>· '+safe(item.label)+'</small></b><small>'+fmt(item.threshold)+' энергии</small></div>'
+      ).join('')+'</div><div class="winter-party-callout"><p><b>Новогодняя вечеринка</b><br>Подарки, DJ Admin и ледяная пещера.</p>'+
+      '<button type="button" class="winter-action winter-holiday-action" data-winter-action="party"'+(chapter==='holiday'?'':' disabled')+'>На вечеринку</button></div>'+
+      '<div class="winter-party-callout"><p><b>Как зажглась ёлка</b><br>Сюжетная сцена между главами.</p><button type="button" data-winter-action="scene">Смотреть</button></div>'+
+      earnSummary('holiday');
+  }
+
+  let recipientId;
+  function workshop(state, chapter) {
+    const active=chapter==='holiday', api=window.WinterProgress;
+    const others=api.listProfiles().filter(profile=>profile.id!==api.profileId);
+    const receiver=others.some(profile=>profile.id===recipientId) ? recipientId : others[0]?.id;
+    const limit=state.giftLimit || 3;
+    return '<h3>Мастерская подарков</h3><p>Каждая награда известна заранее. Каждый подарок можно собрать один раз.</p>'+
+      (!active?'<div class="winter-summary"><p>Мастерская открывается 15 декабря.</p></div>':'')+
+      '<h4 class="winter-subheading">Твои подарки</h4><div class="winter-card-grid">' +
+      api.gifts.map((item,index) => {
+        const done=Boolean(state.crafted[item.id]);
+        return '<article class="winter-card" data-unlocked="'+done+'">'+cardArt(['common','rare','epic','legendary'][index%4],'gift')+
+          '<h4>'+safe(item.name)+'</h4><p>'+safe(item.description)+'</p><p class="winter-prize">'+safe(item.reward)+'</p>'+
+          (done?'<span class="winter-collected">✓ Собран</span>':'<p class="winter-cost">'+fmt(item.cost)+' энергии</p>'+
+            '<button type="button" class="winter-action winter-holiday-action" data-winter-action="craft" data-id="'+safe(item.id)+'"'+(active&&state.energy>=item.cost?'':' disabled')+'>Собрать подарок</button>')+
+          '</article>';
+      }).join('')+'</div>' +
+      (preview ? '<div class="winter-friends"><h4>Подарок другу</h4><p>Бесплатная посылка приносит другу 2 энергии. Одному игроку можно отправить один подарок.</p>'+
+        '<div class="winter-friend-row">'+chooseProfile('Кому отправить',receiver,others,false)+
+        '<button type="button" data-winter-action="send"'+(active&&receiver&&state.sent<limit?'':' disabled')+'>Отправить</button></div>'+
+        '<p>Отправлено '+fmt(state.sent)+' / '+limit+' · получено '+fmt(state.received)+' / '+limit+'</p></div>' : '')+
+      earnSummary('holiday');
+  }
+
+  const story = [
+    ['Подо льдом', 'Админити бережно нагревает последний кристалл. Внутри, рядом с символом древних Верити, вспыхивает золотая звезда.'],
+    ['На главной площади', 'Админити ставит звезду на верхушку ёлки. Лёд трескается, вокруг открывается мастерская, а в снегу загораются первые огни.'],
+    ['Сердце праздника', 'Звезде ещё нужна энергия. «Каждая победа добавит огонёк», говорит Админити. «Давайте зажжём ёлку вместе!»']
+  ];
+
+  function drawStory() {
+    const viewer = sceneDialog.querySelector('canvas');
+    const c=viewer.getContext('2d');
+    const [title, description] = story[sceneStep];
+    landscape(c,sceneStep===0?'winter':'holiday',sceneStep===1?1:5,'detail');
+    if (sceneStep===0) {
+      fade(c,668,211,83,'#ffcf847f');
+      star(c,665,207,46,'#fff1a7');
+      crystal(c,666,284,.43,'#9ae7f4a0');
+      adminity(c,614,306,.65);
+    } else {
+      adminity(c,282,348,.76);
+    }
+    sceneDialog.querySelector('h2').textContent=title;
+    sceneDialog.querySelector('p').textContent=description;
+    sceneDialog.querySelector('[data-scene-next]').textContent=sceneStep===story.length-1?'К ёлке':'Дальше';
+  }
+
+  function openStory() {
+    if(sceneDialog.open)return;
+    sceneStep=0;
+    drawStory();
+    sceneDialog.showModal();
+    sceneDialog.querySelector('[data-scene-next]').focus();
+  }
+
+  function announce(text, success=false) {
+    const node=dashboard.querySelector('#winter-status');
+    node.textContent=text||'';
+    node.dataset.success=success;
+  }
+
+  function routeForChapter(chapter) {
+    return chapter==='holiday'?'tree':chapter==='closed'?'museum':'station';
+  }
+
+  function entries() {
+    const api=window.WinterProgress, chapter=api.chapter();
+    const heading=labels[chapter][0];
+    const date=labels[chapter][1];
+    for(const button of entryButtons) {
+      button.dataset.chapter=chapter;
+      button.hidden=!preview&&chapter==='closed'&&!ownedCount(api.getState());
+      button.querySelector('strong').textContent=heading;
+      button.querySelector('small').textContent=chapter==='closed'?'Коллекция зимних находок':date+' • '+(chapter==='holiday'?'Ёлка и мастерская':'Экспедиции и музей');
+      button.querySelector('.winter-entry-snow').textContent=chapter==='holiday'?'✦':'❄';
+    }
+  }
+
+  function render() {
+    const api=window.WinterProgress, chapter=api.chapter(), state=api.getState();
+    const [title, dates, blurb]=labels[chapter];
+    const displayChapter=chapter==='holiday'?'holiday':'winter';
+    dashboard.querySelector('.winter-hero').dataset.chapter=displayChapter;
+    dashboard.querySelector('#winter-dashboard-title').textContent=title;
+    dashboard.querySelector('.winter-hero-dates').textContent=(chapter==='holiday'?'THE CHRISTMAS MIRACLE · ':chapter==='winter'?'FROZEN SECRETS · ':'')+dates;
+    dashboard.querySelector('.winter-hero-blurb').textContent=blurb;
+    const art=dashboard.querySelector('.winter-hero-art');
+    const artVersion=displayChapter+'|'+(displayChapter==='holiday'?state.treeLevel:state.level);
+    if(art.dataset.drawing!==artVersion) {
+      art.dataset.drawing=artVersion;
+      landscape(art.getContext('2d'),displayChapter,displayChapter==='holiday'?state.treeLevel:state.level);
+    }
+    dashboard.querySelectorAll('[data-winter-action="tab"]').forEach(button=>{
+      if(button.dataset.id===tab)button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    });
+    dashboard.querySelector('.winter-wallets').innerHTML='<div class="winter-wallet">Осколки <b>'+fmt(state.shards)+'</b></div>'+
+      '<div class="winter-wallet" data-currency="energy">Энергия <b>'+fmt(state.energy)+'</b></div>';
+    const sections={station,museum,tree,workshop};
+    const content=dashboard.querySelector('.winter-content');
+    content.innerHTML=sections[tab](state,chapter);
+    drawArt(content);
+  }
+
+  function open(wanted) {
+    if(!dashboard||dashboard.open)return;
+    const chapter=window.WinterProgress.chapter();
+    tab=wanted||routeForChapter(chapter);
+    museumOwner=window.WinterProgress.profileId;
+    dashboard.showModal();
+    dashboard.scrollTop=0;
+    announce('');
+    render();
+    if(chapter==='holiday'&&!window.WinterProgress.getState().intro.holiday)openStory();
+  }
+
+  function handleSelect(event) {
+    const select=event.target;
+    const kind=select.dataset.winterSelect;
+    if(kind==='chapter') {
+      if(!window.WinterProgress.setPreviewChapter(select.value))return announce('Выбор главы не сохранился. Попробуй ещё раз.');
+      tab=routeForChapter(window.WinterProgress.chapter());
+      announce('');
+      render();
+      if(window.WinterProgress.chapter()==='holiday'&&!window.WinterProgress.getState().intro.holiday)openStory();
+    } else if(kind==='museum') {
+      museumOwner=select.value;
+      render();
+      dashboard.querySelector('[data-winter-select="museum"]')?.focus();
+    } else if(kind==='friend') {
+      recipientId=select.value;
+    }
+  }
+
+  async function handleAction(event) {
+    const button=event.target.closest('[data-winter-action]');
+    if(!button)return;
+    const {winterAction:action,id}=button.dataset;
+    if(action==='back')return dashboard.close();
+    if(action==='tab') {
+      tab=id;
+      announce('');
+      return render();
+    }
+    if(action==='party') {
+      if(window.WinterParty?.open) return window.WinterParty.open();
+      return announce('Праздничная площадка ещё загружается.');
+    }
+    if(action==='scene')return openStory();
+    if(action==='battle') {
+      dashboard.close();
+      if(typeof start==='function')start('easy');
+      return;
+    }
+    if(busy)return;
+    const api=window.WinterProgress;
+    const operations={
+      research:()=>api.research(id),
+      craft:()=>api.craft(id),
+      send:()=>api.sendGift(dashboard.querySelector('[data-winter-select="friend"]')?.value)
+    };
+    if(!operations[action])return;
+    busy=true;
+    button.disabled=true;
+    try {
+      const result=await operations[action]();
+      announce(result.message,result.ok);
+    } catch {
+      announce('Не удалось сохранить. Попробуй ещё раз.');
+    } finally {
+      busy=false;
+      render();
+    }
+  }
+
+  function previewToolbar() {
+    if(!preview)return '';
+    const api=window.WinterProgress;
+    const id=api.profileId==='friend'?'pilot':'friend';
+    return '<div class="winter-toolbar-group"><label>Глава <select data-winter-select="chapter" aria-label="Тестовая глава">'+
+      '<option value="winter">Экспедиции</option><option value="holiday">Новый год</option><option value="calendar">По датам</option></select></label>'+
+      '<a class="winter-profile-link" href="'+safe(api.profileURL(id))+'">'+(id==='friend'?'Профиль друга':'Профиль исследователя')+'</a></div>';
+  }
+
+  function placeEntry(target) {
+    if(!target)return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='winter-entry';
+    button.innerHTML='<span class="winter-entry-snow" aria-hidden="true">❄</span><span><strong></strong><small></small></span><span class="winter-entry-arrow" aria-hidden="true">›</span>';
+    button.addEventListener('click',()=>open());
+    target.prepend(button);
+    entryButtons.push(button);
+  }
+
+  function mount() {
+    if(dashboard||!window.WinterProgress)return;
+    dashboard=document.createElement('dialog');
+    dashboard.id='winter-dashboard';
+    dashboard.setAttribute('aria-labelledby','winter-dashboard-title');
+    dashboard.innerHTML='<div class="winter-toolbar"><div class="winter-toolbar-group"><button type="button" data-winter-action="back">← В игру</button>'+
+      (preview?'<p>Тестовый профиль · '+safe(window.WinterProgress.listProfiles().find(profile=>profile.id===window.WinterProgress.profileId)?.name)+'</p>':'')+
+      '</div>'+previewToolbar()+'</div>'+
+      '<div class="winter-hero">'+canvas('hero','winter-hero-art')+'<div class="winter-hero-copy"><p class="winter-dates winter-hero-dates"></p>'+
+      '<h2 id="winter-dashboard-title"></h2><p class="winter-hero-blurb"></p></div></div>'+
+      '<nav class="winter-nav" aria-label="Зимние главы">'+Object.entries(areas).map(([id,name])=>'<button type="button" data-winter-action="tab" data-id="'+id+'">'+name+'</button>').join('')+
+      '</nav><div class="winter-wallets"></div><p id="winter-status" class="winter-status" role="status" aria-live="polite"></p><div class="winter-content"></div>';
+    dashboard.addEventListener('click',handleAction);
+    dashboard.addEventListener('change',handleSelect);
+    document.body.append(dashboard);
+    const select=dashboard.querySelector('[data-winter-select="chapter"]');
+    if(select) {
+      select.value=window.WinterProgress.chapter()==='closed'?'calendar':window.WinterProgress.chapter();
+      try {
+        const selection=sessionStorage.getItem('svtd-winter-2026-preview-chapter');
+        if(selection==='calendar')select.value=selection;
+      } catch {}
+    }
+    sceneDialog=document.createElement('dialog');
+    sceneDialog.id='winter-story';
+    sceneDialog.setAttribute('aria-labelledby','winter-story-title');
+    sceneDialog.innerHTML='<canvas width="960" height="390" aria-hidden="true"></canvas><div class="winter-scene-copy"><h2 id="winter-story-title"></h2><p></p>'+
+      '<div><button type="button" data-scene-skip>Пропустить</button><button type="button" data-scene-next>Дальше</button></div></div>';
+    sceneDialog.querySelector('[data-scene-skip]').onclick=()=>sceneDialog.close();
+    sceneDialog.querySelector('[data-scene-next]').onclick=()=>{
+      if(++sceneStep>=story.length)sceneDialog.close();
+      else drawStory();
+    };
+    sceneDialog.addEventListener('close',()=>{ void window.WinterProgress.markIntro('holiday'); });
+    document.body.append(sceneDialog);
+    placeEntry($('menu'));
+    placeEntry($('lobby'));
+    entries();
+    window.addEventListener('winterchange',()=>{
+      entries();
+      if(dashboard.open&&!busy)render();
+    });
+  }
+
+  window.WinterUI={mount,open};
+})();
