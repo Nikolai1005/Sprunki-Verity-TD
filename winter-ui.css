@@ -24,6 +24,20 @@
   inset: 0;
   background: radial-gradient(ellipse at right, #8cddf641, transparent 65%);
 }
+.winter-entry-art {
+  position:absolute;
+  z-index:-2;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:0;
+  object-fit:cover;
+  object-position:center 73%;
+  pointer-events:none;
+}
+#lobby .winter-entry::after {background:linear-gradient(90deg,#102c48f5 0%,#173656e5 44%,#193a5745 86%)}
+#lobby .winter-entry[data-chapter="holiday"]::after {background:linear-gradient(90deg,#202b42f5 0%,#23484be8 44%,#302b424d 86%)}
 .winter-entry[data-chapter="holiday"] {background: linear-gradient(110deg, #26324a, #1e4b4e 66%, #4f4844);border-color:#e8bf7799}
 .winter-entry-snow {display:grid;place-items:center;width:40px;height:40px;border:1px solid #b1eafa70;border-radius:10px;background:#a5edff17;color:#c6f5ff;font-size:24px}
 .winter-entry[data-chapter="holiday"] .winter-entry-snow {border-color:#ffd99580;color:#ffda99}

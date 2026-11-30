@@ -14,7 +14,7 @@
   const fmt = value => ru.format(Number(value) || 0);
   const safe = value => esc(String(value ?? ''));
   const canvas = (scene, cls = '', data = '') =>
-    '<canvas width="' + (scene === 'icon' ? 240 : 960) + '" height="' + (scene === 'icon' ? 98 : 390) +
+    '<canvas width="' + (scene === 'icon' ? 144 : 960) + '" height="' + (scene === 'icon' ? 128 : 390) +
     '" aria-hidden="true" class="' + cls + '" data-winter-art="' + scene + '" data-drawing="' + data + '"></canvas>';
   const preview = window.WINTER_PREVIEW === true;
   let dashboard, sceneDialog, entryButtons = [], tab = 'station', museumOwner, busy = false, sceneStep = 0;
@@ -246,10 +246,12 @@
   }
 
   function icon(c, type, color) {
-    c.clearRect(0,0,960,390);
+    const {width,height}=c.canvas;
+    c.clearRect(0,0,width,height);
     c.save();
-    c.translate(480,198);
-    c.scale(2.65,2.65);
+    c.translate(width/2,height/2);
+    const scale=Math.min(width,height)/153;
+    c.scale(scale,scale);
     fade(c,0,0,71,color+'75');
     if(type==='gift') {
       path(c,'#70466d',[[-50,-22],[37,-26],[53,-7],[39,42],[-41,40]]);
@@ -290,7 +292,6 @@
       const {winterArt, drawing} = node.dataset;
       if (winterArt === 'icon') {
         const [type,color] = drawing.split('|');
-        c.scale(node.width/960,node.height/390);
         icon(c,type,color);
       } else {
         const [chapter,level] = drawing.split('|');
@@ -472,6 +473,15 @@
       button.querySelector('strong').textContent=heading;
       button.querySelector('small').textContent=chapter==='closed'?'Коллекция зимних находок':date+' • '+(chapter==='holiday'?'Ёлка и мастерская':'Экспедиции и музей');
       button.querySelector('.winter-entry-snow').textContent=chapter==='holiday'?'✦':'❄';
+      const art=button.querySelector('canvas');
+      if(art) {
+        const level=chapter==='holiday'?api.getState().treeLevel:1;
+        const drawing=chapter+'|'+level;
+        if(art.dataset.drawing!==drawing) {
+          art.dataset.drawing=drawing;
+          landscape(art.getContext('2d'),chapter,level);
+        }
+      }
     }
   }
 
@@ -581,12 +591,13 @@
       '<a class="winter-profile-link" href="'+safe(api.profileURL(id))+'">'+(id==='friend'?'Профиль друга':'Профиль исследователя')+'</a></div>';
   }
 
-  function placeEntry(target) {
+  function placeEntry(target, illustrated=false) {
     if(!target)return;
     const button=document.createElement('button');
     button.type='button';
     button.className='winter-entry';
-    button.innerHTML='<span class="winter-entry-snow" aria-hidden="true">❄</span><span><strong></strong><small></small></span><span class="winter-entry-arrow" aria-hidden="true">›</span>';
+    button.innerHTML=(illustrated?canvas('hero','winter-entry-art'):'')+
+      '<span class="winter-entry-snow" aria-hidden="true">❄</span><span><strong></strong><small></small></span><span class="winter-entry-arrow" aria-hidden="true">›</span>';
     button.addEventListener('click',()=>open());
     target.prepend(button);
     entryButtons.push(button);
@@ -628,7 +639,7 @@
     sceneDialog.addEventListener('close',()=>{ void window.WinterProgress.markIntro('holiday'); });
     document.body.append(sceneDialog);
     placeEntry($('menu'));
-    placeEntry($('lobby'));
+    placeEntry($('lobby'),true);
     entries();
     window.addEventListener('winterchange',()=>{
       entries();
