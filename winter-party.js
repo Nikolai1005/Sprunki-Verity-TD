@@ -22,9 +22,9 @@
     x:(i*113.37)%WIDTH, y:(i*61.73)%HEIGHT, r:1+i%4*.64, speed:13+(i%5)*8
   }));
   const palette = [['#d25778','#ffe2a4'], ['#69d1dd','#f2feff'], ['#9a82e8','#ead5ff'], ['#ffc168','#faedcf']];
-  const giftCount = new Intl.PluralRules('ru');
 
   let dialog, canvas, context, body, score, notice, previousFocus, skyCanvas;
+  let remainingTime, giftsCaught;
   let frame = 0, lastFrame = 0, time = 0, mode = 'stage', game = null, cave = null, finale = 0;
   let qualified = false, rewardBusy = false;
   let audio = null, musicToggle;
@@ -197,6 +197,18 @@
     polygon(c,[[499,254],[657,28],[808,78],[576,261]],'#f69ab9');
     c.globalAlpha=1;
     tree(c,122,316,.92,true);tree(c,782,329,1.3,true);
+    for(let i=0;i<2;i++){
+      const edge=i?900:0, direction=i?-1:1;
+      c.strokeStyle='#344158';c.lineWidth=2;
+      c.beginPath();c.moveTo(edge,142);
+      c.quadraticCurveTo(edge+direction*155,206,edge+direction*269,155);c.stroke();
+      for(let lamp=0;lamp<8;lamp++){
+        const t=.08+lamp*.115, a=1-t;
+        const x=edge+direction*(2*a*t*155+t*t*269), y=a*a*142+2*a*t*206+t*t*155;
+        const color=['#ffd68d','#7fe3f1','#f5afcb'][lamp%3];
+        circle(c,x,y+5,8,color+'28');circle(c,x,y+5,3.2,color);
+      }
+    }
     c.fillStyle='#132c487a';c.beginPath();c.ellipse(451,330,255,47,0,0,Math.PI*2);c.fill();
     rect(c,255,284,390,45,13,'#152941');
     rect(c,279,280,343,8,4,'#9fd6fa');
@@ -344,15 +356,20 @@
       }
     }
     game.falling=game.falling.filter(item=>!item.done);
-    const noun={one:'подарок',few:'подарка',many:'подарков'}[giftCount.select(game.score)];
-    const status=Math.max(0,Math.ceil(CATCH_SECONDS-t))+' с · '+game.score+' '+noun;
-    if(score.textContent!==status)score.textContent=status;
+    updateScore();
     if(t>=CATCH_SECONDS){
       qualified ||= game.score>=GIFT_TARGET;
       mode='result';
       show();
       body.querySelector('button')?.focus();
     }
+  }
+
+  function updateScore() {
+    const timeLabel=Math.max(0,Math.ceil(CATCH_SECONDS-game.seconds))+' с';
+    const giftLabel=game.score>=GIFT_TARGET?game.score+' ✓':game.score+' / '+GIFT_TARGET;
+    if(remainingTime.textContent!==timeLabel)remainingTime.textContent=timeLabel;
+    if(giftsCaught.textContent!==giftLabel)giftsCaught.textContent=giftLabel;
   }
 
   function animate(stamp) {
@@ -377,42 +394,69 @@
     return '<button type="button" data-party-action="'+action+'"'+(primary?' class="wp-primary"':'')+'>'+label+'</button>';
   }
 
+  function activity(action,icon,label,detail,primary=false) {
+    return '<button type="button" class="wp-activity'+(primary?' wp-primary':'')+'" data-party-action="'+action+'">'+
+      '<span class="wp-activity-icon" aria-hidden="true">'+icon+'</span><span><strong>'+label+'</strong><small>'+detail+
+      '</small></span><span class="wp-chevron" aria-hidden="true">›</span></button>';
+  }
+
   function show() {
     score.hidden=mode!=='catch';
-    let heading, description, controls='';
+    const titleOwned=Boolean(window.WinterProgress?.getState?.()?.titles?.['party-spark']);
+    const titleReady=qualified&&!titleOwned;
+    let heading, description, controls='', detail='';
     switch(mode){
       case 'catch':
+        updateScore();
         heading='Поймай подарки';
-        description='Выбери дорожку, на которую падает подарок. На компьютере можно использовать стрелки.';
-        controls='<div class="wp-lanes">'+LANES.map((_,i)=>'<button type="button" data-lane="'+i+'" aria-pressed="'+(i===game.lane)+'">'+['Налево','В центр','Направо'][i]+'</button>').join('')+'</div>';
+        description='Переключай дорожки кнопками, касанием поля или стрелками ← →.';
+        controls='<div class="wp-lanes" role="group" aria-label="Дорожки">'+LANES.map((_,i)=>
+          '<button type="button" data-lane="'+i+'" aria-pressed="'+(i===game.lane)+'"><span aria-hidden="true">'+
+          ['←','●','→'][i]+'</span>'+['Слева','Центр','Справа'][i]+'</button>').join('')+'</div>';
         break;
       case 'result':
         heading='Поймано подарков · '+game.score;
-        description=game.score>=GIFT_TARGET?'Ты помог Админити собрать подарки. В финале тебя ждёт праздничный титул.':'Поймай хотя бы '+GIFT_TARGET+' подарков или разгадай руны в пещере, чтобы открыть праздничный титул.';
-        controls='<div class="wp-actions">'+button('catch','Сыграть снова',true)+button('cave','В ледяную пещеру')+button('finale','К ёлке')+'</div>';
+        if(titleOwned)description='Можно сыграть ещё раз, зайти в пещеру или посмотреть финал.';
+        else description=titleReady?'Титул «Искра праздника» можно забрать в финале у ёлки.':
+          'Для титула нужно поймать '+GIFT_TARGET+' подарков за раунд или решить загадку в пещере.';
+        controls='<div class="wp-actions">'+(titleReady?
+          button('finale','К ёлке',true)+button('catch','Сыграть снова')+button('cave','В ледяную пещеру'):
+          button('catch','Сыграть снова',true)+button('cave','В ледяную пещеру')+button('finale','К ёлке'))+'</div>';
         break;
       case 'cave':
         heading='Ледяная пещера';
-        description=cave.done?'Руны осветили пещеру. Админити нашёл здесь последние искры для праздничного салюта.':
-          'Нажимай руны в порядке, показанном строкой ниже. Подсвеченная руна — следующая.';
-        if(cave.done)controls='<div class="wp-actions">'+button('finale','К ёлке',true)+button('stage','На площадь')+'</div>';
+        if(cave.done){
+          description=titleOwned?'Ты зажёг руны. Админити ждёт у ёлки.':'Ты зажёг руны. Забери титул «Искра праздника» в финале у ёлки.';
+          controls='<div class="wp-actions">'+button('finale','К ёлке',true)+button('stage','На площадь')+'</div>';
+        }
         else{
-          controls='<div class="wp-rune-path" aria-label="Последовательность рун">'+cave.sequence.map((v,i)=>
-            '<span style="color:'+(i===cave.position?RUNES[v].color:'#788caa')+'">'+RUNES[v].name+'</span>').join(' · ')+'</div>'+
-            '<div class="wp-puzzle">'+RUNES.map((r,i)=>button('rune:'+i,r.glyph+' '+r.name)).join('')+'</div>';
+          description='Повтори цепочку слева направо. Выбери подсвеченную руну кнопкой или клавишей 1, 2 или 3.';
+          controls='<ol class="wp-rune-path" role="list" aria-label="Последовательность рун">'+cave.sequence.map((v,i)=>
+            '<li data-rune-state="'+(i<cave.position?'done':i===cave.position?'current':'pending')+'"'+
+            (i===cave.position?' aria-current="step"':'')+'><span class="wp-rune-symbol" aria-hidden="true" style="--rune:'+RUNES[v].color+'">'+
+            (i<cave.position?'✓':RUNES[v].glyph)+'</span><span class="wp-rune-name">'+RUNES[v].name+'</span></li>').join('')+'</ol>'+
+            '<div class="wp-puzzle" role="group" aria-label="Руны">'+RUNES.map((r,i)=>
+            '<button type="button" data-party-action="rune:'+i+'"><span aria-hidden="true" style="--rune:'+r.color+'">'+r.glyph+
+            '</span>'+r.name+'</button>').join('')+'</div><div class="wp-actions wp-return">'+button('stage','На площадь')+'</div>';
         }
         break;
       case 'finale':
         [heading,description]=FINALE[finale];
+        detail='<p class="wp-kicker">Финал у ёлки <span>·</span> '+(finale+1)+' из '+FINALE.length+'</p>';
+        if(finale===FINALE.length-1&&!qualified&&!titleOwned)description+=' Титул можно открыть на площади, сыграв в подарки или решив загадку.';
         controls='<div class="wp-actions">'+(finale<FINALE.length-1?button('next','Дальше',true):
-          (qualified?button('reward','Забрать титул',true):button('stage','На площадь',true)))+button('close','Закрыть')+'</div>';
+          (titleReady?button('reward','Забрать титул',true):button('stage','На площадь',true)))+button('close','Выйти с вечеринки')+'</div>';
         break;
       default:
         heading='Праздник на замёрзшем озере';
-        description='DJ Админити включает музыку. Собери падающие подарки или загляни в ледяную пещеру, пока открыта праздничная площадь.';
-        controls='<div class="wp-actions">'+button('catch','Поймать подарки',true)+button('cave','Ледяная пещера')+button('finale','Финал у ёлки')+'</div>';
+        description=titleOwned?'Титул «Искра праздника» уже получен.':
+          'Поймай '+GIFT_TARGET+' подарков за раунд или реши загадку в пещере. Затем забери титул «Искра праздника» у ёлки.';
+        controls='<div class="wp-activities">'+
+          activity('catch','✧','Поймать подарки',CATCH_SECONDS+' сек. · три дорожки',true)+
+          activity('cave','❄','Ледяная пещера','Загадка из четырёх рун')+
+          activity('finale','✦','Финал у ёлки',titleOwned?'Сцена с Админити и салют':'Салют и праздничный титул')+'</div>';
     }
-    body.innerHTML='<h2 id="wp-title">'+heading+'</h2><p>'+description+'</p>'+controls;
+    body.innerHTML=detail+'<h2 id="wp-title">'+heading+'</h2><p class="wp-description">'+description+'</p>'+controls;
   }
 
   function chooseLane(index) {
@@ -485,11 +529,12 @@
     dialog=document.createElement('dialog');
     dialog.id='winter-party-dialog';
     dialog.setAttribute('aria-labelledby','wp-title');
-    dialog.innerHTML='<div class="wp-header"><span class="wp-brand">Новогодняя вечеринка</span>'+
-      '<div class="wp-controls"><button type="button" data-party-action="music" aria-pressed="false">Музыка выкл.</button>'+
+    dialog.innerHTML='<div class="wp-header"><span class="wp-brand"><span aria-hidden="true">✦</span> Новогодняя вечеринка</span>'+
+      '<div class="wp-controls"><button type="button" data-party-action="music" aria-label="Музыка" aria-pressed="false">Музыка выкл.</button>'+
       '<button type="button" data-party-action="close">Закрыть</button></div></div>'+
       '<div class="wp-stage"><canvas width="'+WIDTH+'" height="'+HEIGHT+'" aria-hidden="true"></canvas>'+
-      '<output class="wp-score" aria-live="off" hidden></output></div>'+
+      '<output class="wp-score" aria-live="off" hidden><span><small>Время</small><b class="wp-time"></b></span>'+
+      '<span><small>Поймано</small><b class="wp-caught"></b></span></output></div>'+
       '<div class="wp-content"><div class="wp-body"></div><p class="wp-status" role="status"></p></div>';
     document.body.append(dialog);
     canvas=dialog.querySelector('canvas');context=canvas.getContext('2d');
@@ -497,6 +542,7 @@
     skyCanvas.width=WIDTH;skyCanvas.height=HEIGHT;
     drawSky(skyCanvas.getContext('2d'));
     body=dialog.querySelector('.wp-body');score=dialog.querySelector('.wp-score');
+    remainingTime=score.querySelector('.wp-time');giftsCaught=score.querySelector('.wp-caught');
     notice=dialog.querySelector('.wp-status');musicToggle=dialog.querySelector('[data-party-action="music"]');
     dialog.addEventListener('click',event=>{
       const target=event.target.closest('[data-party-action],[data-lane]');
