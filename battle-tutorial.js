@@ -13,7 +13,7 @@ const battleTutorial = (() => {
   }
 
   function renderLoadout() {
-    $('lo-tutorial').hidden = !canStart(LOK, M.lo) || !(M.firstBattleTutorial || M.done.easy);
+    $('lo-tutorial').hidden = !canStart(LOK, M.lo);
   }
 
   function renderMenu() {
@@ -36,16 +36,15 @@ const battleTutorial = (() => {
   }
 
   function showStep(step, verity) {
-    const waiting = step < 2;
-    G.tutorial = {step, waiting, tile: waiting ? findTile(verity) : null};
+    const needsTowers = step < 2;
+    G.tutorial = {step, tile: needsTowers ? findTile(verity) : null};
     $('battle-tutorial-title').textContent = 'Обучение · ' + (step + 1) + ' из ' + lessons.length;
     $('battle-tutorial-step').textContent = lessons[step][0];
     $('battle-tutorial-copy').textContent = lessons[step][1];
     panel.hidden = false;
-    phase.disabled = waiting;
-    phase.toggleAttribute('data-tutorial-target', !waiting);
-    if (waiting) G.sel = step === 0 ? 'verity' : 'lovity';
-    else G.next = 0;
+    phase.disabled = needsTowers;
+    phase.toggleAttribute('data-tutorial-target', !needsTowers);
+    if (needsTowers) G.sel = step === 0 ? 'verity' : 'lovity';
     shop();
     hud();
   }
@@ -60,30 +59,45 @@ const battleTutorial = (() => {
     if (!G?.tutorial) return;
     G.tutorial = null;
     clear();
-    M.firstBattleTutorial = completed ? 'completed' : 'skipped';
+    if (completed || !['completed', 'skipped'].includes(M.firstBattleTutorial)) {
+      M.firstBattleTutorial = completed ? 'completed' : 'skipped';
+    }
     save();
-    renderMenu();
+    if (!completed) {
+      menu();
+      scr('menu');
+      G = null;
+      window.scrollTo(0, 0);
+      return;
+    }
+    G.next = 0;
     hud();
-    if (completed) say('Готово! Нажми на поставленного Верити, чтобы увидеть его радиус и улучшения.');
+    say('Готово! Нажми на поставленного Верити, чтобы увидеть его радиус и улучшения.');
   }
 
-  function open(force = false) {
-    if (!canStart(G.key, G.lo) || M.coop || G.guest || G.tester || G.adminTest) return;
-    if (force || (!M.firstBattleTutorial && !M.done.easy)) {
-      say('');
-      showStep(0);
-      panel.scrollIntoView({block: 'start'});
-    }
+  function launch() {
+    startNow('easy');
+    say('');
+    showStep(0);
+    panel.scrollIntoView({block: 'start'});
+  }
+
+  function startFirstVisit() {
+    if (M.firstBattleTutorial !== 'pending' || M.done.easy || M.coop ||
+        cur !== 'menu' || location.hash === '#admin' || !$('modal').classList.contains('hide') ||
+        $('th-welcome').open) return;
+    const loadout = M.lo.filter(key => M.own[key] && TY[key]);
+    const units = loadout.length ? loadout : Object.keys(M.own).filter(key => TY[key]).slice(0, LOMAX);
+    if (canStart('easy', units)) launch();
   }
 
   function placed() {
-    if (!G.tutorial?.waiting) return;
+    if (!G.tutorial) return;
     const verity = G.units.find(unit => unit.k === 'verity');
     const lovity = G.units.some(unit => unit.k === 'lovity');
-    if (verity && lovity) showStep(2);
-    else if (verity && G.tutorial.step !== 1) showStep(1, verity);
-    else if (!verity && G.tutorial.step !== 0) showStep(0);
-    else G.tutorial.tile = findTile(verity);
+    const step = verity && lovity ? 2 : verity ? 1 : 0;
+    if (step !== G.tutorial.step) showStep(step, verity);
+    else if (step < 2) G.tutorial.tile = findTile(verity);
   }
 
   function draw() {
@@ -104,8 +118,7 @@ const battleTutorial = (() => {
   $('lo-tutorial').onclick = () => {
     if (!canStart(LOK, M.lo)) return;
     if (M.coop) return loMsg('Отключи совместный бой, чтобы пройти обучение.');
-    startNow(LOK);
-    open(true);
+    launch();
   };
   const originalMenu = menu;
   menu = function () {
@@ -113,7 +126,8 @@ const battleTutorial = (() => {
     renderMenu();
   };
   renderMenu();
-  return {open, clear, renderLoadout, placed, draw, phaseActivated() {
+  document.addEventListener('DOMContentLoaded', startFirstVisit, {once: true});
+  return {clear, renderLoadout, placed, draw, phaseActivated() {
     if (G.tutorial?.step === 2 && G.p2) finish(true);
   }};
 })();

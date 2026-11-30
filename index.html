@@ -706,7 +706,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.5</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.83.6</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
   <button type="button" class="go" id="first-battle" hidden>Первый бой · Обучение</button>
   <div class="account-tools">
@@ -934,7 +934,7 @@ for(const [key, unit] of Object.entries(VAULT_TD_UNITS)){
   TY[key]=unit;
   RA[key]=unit.rar;
 }
-var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
+var M={bank:450,seeds:120,own:{verity:1,lovity:1},firstBattleTutorial:'pending'};
 var accountReloading=false, savedGameText=null;
 try{savedGameText=localStorage.getItem('vtd');var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
@@ -956,6 +956,10 @@ function save(){
      const previous=JSON.parse(savedGameText||'null');
      if(rewardHistoryChanged(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
+     if(snapshot.firstBattleTutorial==='completed'||
+        snapshot.firstBattleTutorial==='skipped'&&M.firstBattleTutorial!=='completed'){
+       M.firstBattleTutorial=snapshot.firstBattleTutorial;
+     }
    }
    var text=JSON.stringify(M);
    localStorage.setItem('vtd',text);
@@ -1049,12 +1053,12 @@ function menu(){var h='';for(var k in DF){var d=DF[k];h+='<button class="df'+(d.
  $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}})}
 function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD,boss:{...THD.boss}}:k==='past-defense'?PastMachine.rules:DF[k];if(k=='hw'){M.hq.plays++;save()}G={key:k,blood:0,ban:null,boom:0,d:d,coins:d.co,lives:d.lv,wave:0,fear:100,p2:false,cool:0,sel:'verity',units:[],en:[],q:0,sp:0,run:false,shots:[],over:0,boss:false,next:6,spd:+M.set.spd||1};if(k=='harvest'){G.dishes=0;G.th=thNewBattle()}if(k==='past-defense')PastMachine.prepare(G);battleTutorial.clear();$('end').className='hide';scr('game');shop();hud();showU();say('Расставляй башни: волны идут сами.')}
 function hud(){$('c').textContent=Math.floor(G.coins);$('l').textContent=G.lives;$('w').textContent=G.wave;$('s').textContent=M.seeds;$('f').style.width=G.fear+'%';
- $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over||!!G.tutorial?.waiting;$('sp').textContent='Скорость ×'+G.spd;
- var hwm=G.key=='hw';$('cdy').className=hwm?'chip':'chip hide';$('phz').className=hwm?'chip ph':'chip hide';if(hwm){$('cdyv').textContent=M.candy;$('phz').textContent='🌙 '+PHN[hwPh()]}$('cd').textContent=G.over?'Конец':G.tutorial?.waiting?'До начала волны':(G.run?'Волна идёт':'Следующая волна: '+Math.ceil(G.next)+' с')}
+ $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over||!!G.tutorial;$('sp').textContent='Скорость ×'+G.spd;
+ var hwm=G.key=='hw';$('cdy').className=hwm?'chip':'chip hide';$('phz').className=hwm?'chip ph':'chip hide';if(hwm){$('cdyv').textContent=M.candy;$('phz').textContent='🌙 '+PHN[hwPh()]}$('cd').textContent=G.over?'Конец':G.tutorial?'До начала волны':(G.run?'Волна идёт':'Следующая волна: '+Math.ceil(G.next)+' с')}
 function shop(){var h=$('shop');function available(k){return G?.tester?G.lo.includes(k):M.own[k]}h.innerHTML='';for(var k in TY){if(G&&G.lo&&G.lo.indexOf(k)<0)continue;if(k=='pumpkinity'&&!available(k)&&!evOn())continue;if((HWU.indexOf(k)>=0||(typeof HKU!='undefined'&&HKU.indexOf(k)>=0)||(typeof EXU!='undefined'&&EXU.indexOf(k)>=0))&&!available(k))continue;var t=TY[k],b=document.createElement('button');b.innerHTML=(G.key=='harvest'?thEventPic(k,1,34):pic(k,1,34))+'<span>'+t.n+'</span><small>'+(available(k)?t.cost+' 🪙':(k=='pumpkinity'?'🔥 акция':k=='bossity'?'Мастерство боссов':'🔒 ящик'))+'</small>';b.title=t.d;
  if(!available(k)&&k!='pumpkinity')b.disabled=true;b.className=(G.sel===k?'on ':'')+'fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[RA[k]]);(function(k){b.onclick=function(){if(!available(k)){if(k=='pumpkinity')pkOffer();return}G.sel=k;shop();say(TY[k].n+': '+TY[k].d)}})(k);h.appendChild(b)}}
 
-$('sk').onclick=function(){if(!G.run&&!G.tutorial?.waiting)G.next=0};
+$('sk').onclick=function(){if(!G.run&&!G.tutorial)G.next=0};
 $('sp').onclick=function(){G.spd=G.spd==1?2:1;hud()};
 $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.p2=true}else say('Страх ещё не накопился.');battleTutorial.phaseActivated();hud()};
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
@@ -1109,7 +1113,7 @@ function upd(dt){
  if(G.cool>0)G.cool-=dt;
  const frozen=G.futurity?.frozen>0;
  if(!frozen){
- if(G.key=='harvest')thTick(dt);else if(!G.run&&!G.tutorial?.waiting){G.next-=dt;if(G.next<=0)startWave()}
+ if(G.key=='harvest')thTick(dt);else if(!G.run&&!G.tutorial){G.next-=dt;if(G.next<=0)startWave()}
  if(G.past){
    PastMachine.spawn(dt);
  }else if(G.key=='harvest'){
@@ -1635,10 +1639,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.83.5',VOL=.8,MQ=[],CI=0;
+var VER='1.83.6',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.83.6',t:'Обучение при первом входе',a:['Обучающий бой открывается автоматически при первом входе. Кнопка «Пропустить» возвращает в главное меню.']},
 {v:'1.83.5',t:'Первый бой',a:['На Лёгкой можно пройти обучение за три шага: поставь Verity и Lovity, затем включи вторую фазу.','Исправили приоритет гарантированных Верити в ящике, подсказки о бонусах карт и загрузку журнала налётов.']},
 {v:'1.83.3',t:'Коллекция Верити',a:['Вернули классическую коллекцию с иконками фаз и характеристиками на карточках.']},
 {v:'1.83.1',t:'Коллекция Верити',a:['Вернули прежние карточки режимов и магазин.','Лавка Adminity и «Ивент прошлого» закрыты. При входе открывается меню игры.','В коллекции появились поиск, фильтр по редкости и отдельная карточка характеристик.']},
@@ -2786,7 +2791,7 @@ setInterval(function(){if(cur=='ldb'&&$('lbt'))$('lbt').textContent=lbLeft()},10
 [].forEach.call(document.querySelectorAll('.lbtabs button'),function(b){b.onclick=function(){LB.tab=b.dataset.t;lbRender()}});
 $('ptb').onclick=function(){scr('pets')};$('lbb').onclick=function(){scr('ldb')};$('iflb').onclick=function(){scr('ldb')};
 $('pto1').onclick=function(){ptOpen(1)};$('pto5').onclick=function(){ptOpen(5)};
-$('logo').onclick=function(){if(!M.lo.length)return loMsg('Выбери хотя бы одного Верити.');startNow(LOK);battleTutorial.open()};$('loback').onclick=function(){menu();scr('menu')};
+$('logo').onclick=function(){if(!M.lo.length)return loMsg('Выбери хотя бы одного Верити.');startNow(LOK)};$('loback').onclick=function(){menu();scr('menu')};
 petFix();setTimeout(function(){if(cur=='menu')menu()},0);
 [].forEach.call(document.querySelectorAll('#pets .bk,#ldb .bk'),function(b){b.onclick=$('back').onclick});$('ptimg').src=CRIMG[0];
 
@@ -8667,7 +8672,7 @@ function lrSceneCage(c,t){
 <script src="boss-rush-engine.js?v=1.77"></script>
 <script src="boss-rush.js?v=1.77-mastery"></script>
 <script src="round-upgrades.js?v=1.82"></script>
-<script src="battle-tutorial.js?v=1.83.5"></script>
+<script src="battle-tutorial.js?v=1.83.6"></script>
 <script src="tester.js?v=1.78"></script>
 <script src="past-machine-art.js?v=1.79"></script>
 <script src="rift-finale.js?v=1.81.1"></script>
