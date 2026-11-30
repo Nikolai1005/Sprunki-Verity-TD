@@ -10,6 +10,8 @@ const renderCollection = (() => {
   const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
   let view = 'owned';
 
+  const phasesFor = key => key === '1x1xty' ? [1, 2, 3] : [1, 2];
+
   function render() {
     const entries = Object.entries(TY);
     if (rarity.options.length === 1) {
@@ -36,9 +38,11 @@ const renderCollection = (() => {
       (view === 'owned' && !query && !rarity.value ? 'Здесь появятся твои Верити.' : 'Верити не найдены. Измени поиск или фильтр.');
     list.innerHTML = filtered.map(([key, unit]) => {
       const isOwned = Boolean(M.own[key]);
-      const portrait = pic(key, 1, 44).replace('<img ', '<img loading="lazy" decoding="async" ');
+      const portraits = phasesFor(key).map(phase => '<span title="Фаза ' + phase + '">' +
+        pic(key, phase, 34).replace('<img ', '<img loading="lazy" decoding="async" ') + '</span>').join('');
       return '<button type="button" class="collection-card' + (isOwned ? '' : ' outside-collection') +
-        '" data-unit="' + key + '" style="--unit-color:' + (RC[RA[key]] || '#e1d4ec') + '">' + portrait +
+        '" data-unit="' + key + '" style="--unit-color:' + (RC[RA[key]] || '#e1d4ec') + '">' +
+        '<span class="collection-card-phases" aria-hidden="true">' + portraits + '</span>' +
         '<strong>' + esc(unit.n) + '</strong><span class="collection-rarity">' + esc(RA[key] || '') +
         (unit.limited ? ' · Limited' : '') + '</span>' + (isOwned ? '' : '<span class="collection-locked">Не получен</span>') + '</button>';
     }).join('');
@@ -58,12 +62,11 @@ const renderCollection = (() => {
       ['Радиус', range],
       ['Интервал атаки', hasAttack && !variableAttack ? number.format(unit.rate) + ' с' : '—']
     ];
-    const phases = key === '1x1xty' ? [1, 2, 3] : [1, 2];
     $('collection-unit-title').textContent = unit.n;
     detail.style.setProperty('--unit-color', RC[RA[key]] || '#e1d4ec');
     $('collection-unit-info').innerHTML = '<p><span class="collection-rarity">' + esc(RA[key] || '') +
       (unit.limited ? ' · Limited' : '') + '</span> · ' + (M.own[key] ? 'В коллекции' : 'Не получен') + '</p>' +
-      '<div class="collection-portraits">' + phases.map(phase => '<figure>' + pic(key, phase, 62) +
+      '<div class="collection-portraits">' + phasesFor(key).map(phase => '<figure>' + pic(key, phase, 62) +
         '<figcaption>Фаза ' + phase + '</figcaption></figure>').join('') + '</div>' +
       '<dl class="collection-stats">' + rows.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value +
         '</dd></div>').join('') + '</dl><p class="collection-ability">' + esc(unit.d) + '</p>' + pkEx(key);

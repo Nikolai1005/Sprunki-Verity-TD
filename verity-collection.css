@@ -18,7 +18,9 @@
   border-radius:8px;background:linear-gradient(150deg,var(--surf2),var(--surf));
   text-align:center;line-height:1.2;
 }
-.collection-card img,.collection-card svg {object-fit:contain;max-width:100%}
+.collection-card-phases {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px}
+.collection-card-phases :is(img,svg) {display:block;object-fit:contain}
+.collection-card-phases :is(img,span.limited-verity-icon) {margin-right:0!important}
 .collection-card.outside-collection :is(img,svg) {filter:saturate(.38)}
 .collection-card strong {overflow-wrap:anywhere}
 .collection-rarity {color:var(--unit-color);font-size:.76rem}
