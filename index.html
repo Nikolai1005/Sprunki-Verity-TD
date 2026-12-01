@@ -60,8 +60,6 @@ select{font:800 14px Nunito,sans-serif;padding:9px 12px;border:3px solid var(--l
 #tcode{font:700 16px Silkscreen,monospace;word-break:break-all;margin:10px 0;color:var(--acc)}.fc,button.fc,button.on.fc{border-color:var(--rc)}.fc{box-shadow:0 0 6px var(--rc),0 0 14px var(--rc),inset 0 0 6px var(--rc)}.fc.my{box-shadow:0 0 8px var(--rc),0 0 22px var(--rc),0 0 34px var(--rc),inset 0 0 8px var(--rc);animation:np 1.6s ease-in-out infinite}
 .df.story{grid-column:1/-1;min-height:220px;background-size:cover;background-position:right center;position:relative;overflow:hidden;justify-content:flex-end}
 .df.story b,.df.story small,.df.story em{max-width:56%}.df.story{padding-top:54px}.df.story b{font-size:26px}
-.nw{position:absolute;top:12px;left:12px;background:#ffd21f;color:#7a0000;padding:5px 12px;border-radius:4px;font:700 15px Silkscreen,monospace;transform:rotate(-4deg);animation:nwp .9s ease-in-out infinite alternate;text-shadow:none;box-shadow:0 0 14px #ff2a3d}
-@keyframes nwp{to{transform:rotate(-4deg) scale(1.12)}}
 #scv{width:100%;height:auto;display:block;border:4px solid var(--line);border-radius:6px;touch-action:none}
 #ssay{min-height:30px;margin-top:8px}
 #sdlg{min-height:110px;background:var(--surf2);border:2px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px;line-height:1.5}
@@ -362,10 +360,9 @@ body.raidm #shop,body.raidm #ph,body.raidm #sk,body.raidm #ust,body.raidm #petba
   background:radial-gradient(ellipse at 75% 0%, #aa3d2442, transparent 37rem),
     radial-gradient(ellipse at 0% 35%, #a6522730, transparent 32rem),var(--bg);
 }
-#th-header,#th-lobby,#th-feast-link {
+#th-header,#th-feast-link {
   color:#ffe0af;border-color:#b87051;background:linear-gradient(#6b3527,#3c1f19);
 }
-#th-header {font-size:20px;line-height:1}
 #th-event,#th-feast {
   --th-gold:#ffd496;
   padding:14px;background:linear-gradient(160deg,#381c18,#291411);
@@ -686,8 +683,6 @@ body.ap-arena #modal {z-index:500}
   #ap-ar-tools button {font-size:11px}
   .ap-card {padding:9px}
 }
-.account-tools {display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.account-tools button {border-color:var(--acc)}
 .account-download {
   display:inline-flex;align-items:center;padding:9px 12px;border:2px solid var(--line);
   border-radius:6px;background:var(--surf2);color:var(--ink);text-decoration:none;font-weight:800;
@@ -713,17 +708,75 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="winter-expeditions.css?v=1">
 <link rel="stylesheet" href="winter-expeditions-cave.css?v=1">
 <link rel="stylesheet" href="winter-party.css?v=3">
+<link rel="stylesheet" href="community-menu.css?v=1">
+<link rel="stylesheet" href="community-center.css?v=1">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">Зимний тест</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header class="svtd-header">
+  <div class="svtd-brand">
+    <h1>Sprunki <em>Verity</em> TD</h1>
+    <button type="button" id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button>
+  </div>
+  <nav class="svtd-nav" aria-label="Главное меню">
+    <button type="button" id="game-nav-battles">Бои</button>
+    <button type="button" id="lb">Коллекция</button>
+    <button type="button" id="shb">Магазин</button>
+    <button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button>
+    <details class="svtd-nav-more" id="game-nav-more">
+      <summary>Ещё</summary>
+      <div class="svtd-nav-panel">
+        <div class="svtd-nav-group">
+          <h2>Прогресс</h2>
+          <button type="button" id="tk">Задания</button>
+          <button type="button" id="trofb">Трофеи</button>
+          <button type="button" id="ptb">Питомцы</button>
+          <button type="button" id="flb">Лаборатория слияния</button>
+          <button type="button" id="pmb">Промокоды</button>
+        </div>
+        <div class="svtd-nav-group">
+          <h2>Игроки</h2>
+          <button type="button" id="frb">Друзья <span id="frbd" class="bdg"></span></button>
+          <button type="button" id="mlb">Почта <span id="mlbd" class="bdg"></span></button>
+          <button type="button" id="mkb">Рынок</button>
+          <button type="button" id="trb">Обмен по коду</button>
+          <button type="button" id="lbb">Рейтинг Бесконечности</button>
+        </div>
+        <div class="svtd-nav-group">
+          <h2>Игра</h2>
+          <button type="button" id="account-btn">Аккаунт</button>
+          <button type="button" id="setb">Настройки</button>
+          <button type="button" id="verb">История обновлений</button>
+          <a id="apk-download" class="account-download" href="https://raw.githubusercontent.com/Nikolai1005/Sprunki-Verity-TD/android-downloads/Sprunki-Verity-TD.apk" target="_blank" rel="noopener">Скачать Android APK</a>
+        </div>
+        <div class="svtd-nav-group svtd-nav-season">
+          <h2>События</h2>
+          <button type="button" id="th-header">День благодарения</button>
+          <button type="button" id="hwb" class="hwbtn">Хэллоуинский пропуск</button>
+          <button type="button" id="hkbtn" class="hide" title="Хакер-ивент">Взлом системы</button>
+          <button type="button" id="hlsb" class="hide">Сток Хэллоуина</button>
+          <button type="button" id="busb" class="hide">Busity</button>
+          <button type="button" id="arb" class="hide">Арена</button>
+        </div>
+      </div>
+    </details>
+  </nav>
+</header>
 <section id="menu" class="p">
   <button type="button" class="go" id="first-battle" hidden>Первый бой · Обучение</button>
-  <div class="account-tools">
-    <button type="button" id="account-btn">👤 Аккаунт</button>
-    <a id="apk-download" class="account-download" href="https://raw.githubusercontent.com/Nikolai1005/Sprunki-Verity-TD/android-downloads/Sprunki-Verity-TD.apk" target="_blank" rel="noopener">↓ Скачать APK</a>
-  </div>
-  <button type="button" id="ap-menu" class="hide ap-launch"></button><button type="button" id="vr-menu" class="hide"></button>
+  <button type="button" id="ap-menu" class="hide ap-launch"></button>
+  <button type="button" id="vr-menu" class="hide"></button>
   <p id="vault-schedule" class="mu" hidden></p>
-  <button type="button" id="br-menu"><img id="br-card-art" alt=""><span><strong>БОСС РАШ</strong><small>Тюрьма боссов · арена</small></span></button><h2>Выбери сложность</h2><div class="dg" id="diffs"></div>
+  <div class="dg" id="available-events" hidden></div>
+  <h2 class="svtd-screen-title">Кампания</h2>
+  <div class="dg" id="diffs"></div>
+  <details class="svtd-extra-modes" id="game-extra-modes">
+    <summary>Другие режимы</summary>
+    <div class="svtd-extra-mode-links">
+      <button type="button" id="br-menu"><img id="br-card-art" alt=""><span><strong>Босс-раш</strong><small>Тюрьма боссов</small></span></button>
+      <button type="button" id="rdb">Налёт</button>
+      <button type="button" id="lrb">Летопись</button>
+    </div>
+    <div class="dg" id="side-modes"></div>
+  </details>
 </section>
 <section id="game" class="hide">
 <div id="tester-battle" hidden><span><b>Тестовый бой</b><small id="tester-battle-title"></small></span><button type="button" id="tester-leave-battle">В Тестерку</button></div>
@@ -766,7 +819,28 @@ body.ap-arena #modal {z-index:500}
 <div id="ust" class="hide"></div><div id="shop"></div>
 <div class="row"><button id="ph">Фаза 2: выкл</button><button id="sk">Пропустить ожидание</button><button id="sp">Скорость ×1</button><span class="chip" id="cd"></span></div>
 <div id="msg" role="status"></div></section>
-<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
+<section id="lobby" class="hide p">
+  <div class="svtd-collection-heading">
+    <h2 class="svtd-screen-title">Коллекция Верити</h2>
+    <button type="button" id="back">Назад</button>
+  </div>
+  <div class="svtd-wallet" aria-label="Баланс">
+    <span><span aria-hidden="true">🪙</span> Монеты <b id="bk"></b></span>
+    <span><span aria-hidden="true">🎃</span> Семечки <b id="bs"></b></span>
+  </div>
+  <div class="svtd-cases">
+    <button type="button" id="c1"><strong>Ящик Верити</strong><span>400 монет</span></button>
+    <button type="button" id="c2"><strong>Тыквенный ящик</strong><span>60 семечек</span></button>
+  </div>
+  <div class="svtd-collection-event">
+    <button id="th-feast-link" type="button">Застолье</button>
+    <button id="ap-items" class="hide" type="button">Предметы вечеринки <b class="ap-items-count"></b></button>
+    <button id="ap-lobby-market" type="button" class="hide">Рынок вечеринки <b id="ap-lobby-tokens"></b></button>
+  </div>
+  <div id="lm" role="status"></div>
+  <div class="grid" id="col"></div>
+  <span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span>
+</section>
 <section id="story" class="hide p"><h2 id="sth">История</h2><div class="sw"><canvas id="scv" width="640" height="360"></canvas><div id="ssub"></div></div>
 <div id="sdlgw"><div id="sdlg"></div><div id="sch"></div></div>
 <div id="sctl" class="hide"><button id="sbl">◀</button><button id="sbj">Прыжок</button><button id="sbd">Рывок</button><button id="sbr">▶</button></div>
@@ -1056,8 +1130,20 @@ function ico(c,k,s){var ang=k=='cruelity'||k=='demonity',lid=k=='manipulity';ret
 function say(t){$('msg').textContent=t}function lm(t){$('lm').textContent=t}
 function scr(n){if((n=='th-event'||n=='th-feast')&&!thOn())n='lobby';if(cur=='story'&&n!='story')sHalt();prev=(cur=='lobby'||cur=='tasks'||cur=='promo'||cur=='trade'||cur=='story'||cur=='hw'||cur=='market'||cur=='friends'||cur=='inf'||cur=='pets'||cur=='ldb'||cur=='lo'||cur=='mail'||cur=='hk'||cur=='tro'||cur=='pty'||cur=='shp'||cur=='rdl'||cur=='fusl'||cur=='chron'||cur=='arn'||cur=='vault-abuse'||cur=='past'||cur=='tester'||cur=='th-event'||cur=='th-feast')?prev:cur;cur=n;['menu','game','lobby','tasks','promo','trade','story','hw','market','friends','inf','pets','ldb','lo','mail','hk','tro','pty','shp','rdl','fusl','chron','arn','vault-abuse','past','tester','th-event','th-feast'].forEach(function(k){$(k).className=(k==n?'':'hide')+(k=='game'?'':' p')+(k=='hw'?' hwp':'')});if(n=='lobby')lobby();if(n=='th-event')thRender();if(n=='th-feast')thFeastRender();if(n=='hw')hwRender();if(n=='tasks')tasks();if(n=='promo')pmm('');if(n=='trade')trd();if(n=='market')mkR();if(n=='friends')frOpen();if(n=='inf')infScreen();if(n=='pets')ptRender();if(n=='ldb')lbOpen();if(n=='mail')mlOpen();if(n=='hk'){hkRender();if(!HKRAF)hkRain()}if(n=='tro')trRender();if(n=='pty'){prRender();prFetch().then(prRender).catch(function(){})}}
 function menu(){var h='';for(var k in DF){var d=DF[k];h+='<button class="df'+(d.y?' y':'')+'" data-k="'+k+'" style="--c:'+d.c+'"><span class="sq">'+ico(d.ic2,d.ic,64)+'</span><b>'+d.n+'</b><small>'+d.d+'</small><small>Босс '+roundWaveLimit(k)+' волны: '+d.boss.n+'</small><em>Рекомендуются: '+d.rec.map(function(u){return M.own[u]?TY[u].n:'<i>'+TY[u].n+' 🔒</i>'}).join(', ')+'</em></button>'}
- h='<button class="df story" data-k="story" style="background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url('+ST_COVER+')"><span class="nw">НОВОЕ!</span><b>История</b><small>Глава 1: сцены и вопросы Моба. Глава 2: 3D-погоня, в которой ты огромный монстр.</small><em>Награда: Monster Verity (Legendary)</em></button>'+hwCard()+(typeof prCard=='function'?prCard():'')+(typeof hkCard=='function'?hkCard():'')+(typeof infCard=='function'?infCard():'')+h;
- $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}})}
+ const difficulty=$('diffs'), events=$('available-events'), extras=$('side-modes');
+ difficulty.innerHTML=h;
+ events.innerHTML=hwCard()+(typeof prCard==='function'?prCard():'')+(typeof hkCard==='function'?hkCard():'');
+ events.hidden=!events.children.length;
+ extras.innerHTML='<button class="df story" data-k="story" style="background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url('+ST_COVER+')"><b>История</b><small>Глава 1: сцены и вопросы Моба. Глава 2: 3D-погоня, в которой ты огромный монстр.</small><em>Награда: Monster Verity (Legendary)</em></button>'+(typeof infCard==='function'?infCard():'');
+ for(const card of [difficulty,events,extras].flatMap(group=>Array.from(group.children))){
+   card.onclick=function(){
+     const key=card.dataset.k;
+     if(key==='soon')return;
+     if(key==='story')sStart();
+     else start(key);
+   };
+ }
+}
 function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD,boss:{...THD.boss}}:k==='past-defense'?PastMachine.rules:DF[k];if(k=='hw'){M.hq.plays++;save()}G={key:k,blood:0,ban:null,boom:0,d:d,coins:d.co,lives:d.lv,wave:0,fear:100,p2:false,cool:0,sel:'verity',units:[],en:[],q:0,sp:0,run:false,shots:[],over:0,boss:false,next:6,spd:+M.set.spd||1};if(k=='harvest'){G.dishes=0;G.th=thNewBattle()}if(k==='past-defense')PastMachine.prepare(G);battleTutorial.clear();$('end').className='hide';scr('game');shop();hud();showU();say('Расставляй башни: волны идут сами.')}
 function hud(){$('c').textContent=Math.floor(G.coins);$('l').textContent=G.lives;$('w').textContent=G.wave;$('s').textContent=M.seeds;$('f').style.width=G.fear+'%';
  $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over||!!G.tutorial?.waiting;$('sp').textContent='Скорость ×'+G.spd;
@@ -1267,7 +1353,7 @@ function upd(dt){
  if(G.god&&G.lives<1)G.lives=1;if(G.lives<=0){G.lives=0;if(G.iceExpedition)return IceExpeditionsBattle.finish(1);if(G.key=='harvest'){thLose();hud();return}M.bank+=Math.floor(G.coins/2);return endGame(1,'База пала. Половина монет ушла в банк.')}
  if(G.run&&G.q==0&&!G.en.length&&!G.adminSpawns?.length){if(G.iceExpedition){IceExpeditionsBattle.waveCleared();hud();return}if(G.key=='harvest'){thClear();hud();return}G.run=false;G.next=6;G.coins+=60;AdminityShop.pay(G);M.seeds+=5;M.bank+=Math.round(80*G.d.bm)*(typeof prOn=='function'&&prOn()?2:1);if(G.key=='hw'){addCandy(10);bpTrack('waves',1);bpAdd(8)}if(G.key=='hk'&&G.wave<10)hkWave();if(G.key=='pr')prAdd(8,1);
   if(G.tester&&G.wave>=G.tester.waves)return endGame(2,'Тест пройден.');
-  if(!G.tester&&G.wave>=battleWaveLimit()&&G.key!='inf'){M.done[G.key]=1;if(G.key=='hw'){addCandy(150);M.hq.wins++;bpAdd(100)}M.bank+=Math.floor(500*G.d.bm+G.coins);endGame(2,G.key=='hw'?'Тыквенный Король повержен! +150 🍬. Загляни во вкладку «Хэллоуин».':'Победа! Бонус в банк. Загляни в лобби за новыми Верити.')}else{save();say('Волна пройдена: +60 монет, +5 семечек.');if(G.key=='inf'&&!G.tester)infClear()}}
+  if(!G.tester&&G.wave>=battleWaveLimit()&&G.key!='inf'){M.done[G.key]=1;if(G.key=='hw'){addCandy(150);M.hq.wins++;bpAdd(100)}M.bank+=Math.floor(500*G.d.bm+G.coins);endGame(2,G.key=='hw'?'Тыквенный Король повержен! +150 🍬. Ищи Хэллоуинский пропуск в «Ещё» → «События».':'Победа! Бонус в банк. Загляни в коллекцию за новыми Верити.')}else{save();say('Волна пройдена: +60 монет, +5 семечек.');if(G.key=='inf'&&!G.tester)infClear()}}
  hud()}
 function orbityAttack(unit,target,damage,[px,py],phaseTwo){
   hit(target,damage);
@@ -1722,8 +1808,28 @@ $('back').onclick=function(){if(prev=='game'&&G){scr('game');shop()}else{menu();
 [].forEach.call(document.querySelectorAll('.bk'),function(b){b.onclick=$('back').onclick});
 $('c1').onclick=function(){opn(1)};$('c2').onclick=function(){opn(2)};
 $('account-btn').onclick=accountMenu;
-$('ex').onclick=accountExport;
-$('im').onclick=accountLogin;
+$('game-nav-battles').onclick=function(){
+  if(cur==='game'&&G&&!G.over){
+    $('cv').scrollIntoView({block:'nearest'});
+    return;
+  }
+  menu();scr('menu');
+};
+(function(){
+  const more=$('game-nav-more');
+  const summary=more.querySelector('summary');
+  more.addEventListener('click',event=>{
+    if(event.target.closest('button,a'))more.open=false;
+  });
+  document.addEventListener('click',event=>{
+    if(more.open&&!more.contains(event.target))more.open=false;
+  });
+  more.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!more.open)return;
+    more.open=false;
+    summary.focus();
+  });
+})();
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
@@ -1932,7 +2038,7 @@ function remind(away){var last=M.lastExport?ago(Date.now()-M.lastExport)+' на�
  mOpen(away?'С возвращением!':'Сохрани аккаунт',(away?'<p>Тебя не было '+ago(away)+'.</p>':'')+
    '<p>Личный код поможет восстановить прогресс и открыть аккаунт на другом устройстве.</p>'+
    '<p class="mu">Последнее сохранение кода · '+last+'</p>',[['Сохранить код',accountExport],['Позже',mClose]])}
-$('verb').onclick=function(){chg(0)};$('ulb').onclick=function(){chg(0)};$('setb').onclick=sets;$('setl').onclick=sets;
+$('verb').onclick=function(){chg(0)};$('setb').onclick=sets;
 $('modal').addEventListener('click',function(e){if(e.target===this)mClose()});addEventListener('keydown',function(e){if(e.key=='Escape'&&$('modal').className!='hide')mClose()});
 applySet();
 (function(){var hp=Object.keys(M.own).length>2||M.bank!=450||Object.keys(M.done).length>0,away=M.lastSeen?Date.now()-M.lastSeen:0,need=M.set.rem&&(away>=864e5||(!M.lastSeen&&hp&&!M.lastExport)),sc=hp&&CHG[0]?.v===VER&&M.seenVer!==VER&&(!thOn()||(M.th&&M.th.welcome));
@@ -2006,10 +2112,10 @@ function dropH(r,big){if(r.k=='candy')return'<div class="drop" style="--rc:#ff8a
 var CRB=0;function hwCrate(n){var cost=n==5?540:120;if(CRB||!evOn()||M.candy<cost)return;CRB=1;M.candy-=cost;var res=[];for(var i=0;i<n;i++)res.push(hwRoll());save();$('hwc').textContent=M.candy;$('crres').innerHTML='';var im=$('crimg');im.className='shake';tone(140,.8,'sawtooth',.06,60);
  setTimeout(function(){im.className='flash';var best=res.some(function(r){return r.k=='jack'});if(best)fxScream();else tone(660,.25,'triangle',.12,990);vib(best?[100,50,200]:60);$('crres').innerHTML=n==1?dropH(res[0],1):'<div class="drops5">'+res.map(function(r){return dropH(r,0)}).join('')+'</div>';CRB=0;hwRender()},900)}
 $('cro1').onclick=function(){hwCrate(1)};$('cro5').onclick=function(){hwCrate(5)};$('hwplay').onclick=function(){if(evOn())start('hw')};
-$('hwb').onclick=hwOpen;$('hwl').onclick=hwOpen;
+$('hwb').onclick=hwOpen;
 (function(){if(Date.now()>=EV_END&&M.candy>0&&!M.hwConv){M.bank+=M.candy*2;M.hwConv=1;MQ.push(function(){mOpen('Хэллоуин закончился','<p>Оставшиеся конфеты превратились в монеты: +'+M.candy*2+' 🪙. Хэллоуинские Верити и скины остаются у тебя.</p>')});M.candy=0;save()}
- if(evOn()&&!M.hwGift){M.hwGift=1;M.candy+=150;save();MQ.push(function(){mOpen('С Хэллоуином! 🎃','<p>Начался ивент «Ночь Тыквенного Короля». Держи подарок: <b>150 🍬</b>, этого хватит на первый Проклятый сундук.</p><p class="mu">Хэллоуинский пропуск: кнопка 🎃 вверху и в лобби.</p>',[['Открыть вкладку',function(){$('modal').className='hide';MQ.length=0;hwOpen()}],['Позже',mClose]])})}
- if(!evOn()){$('hwb').className='hide';$('hwl').className='hide'}})();
+ if(evOn()&&!M.hwGift){M.hwGift=1;M.candy+=150;save();MQ.push(function(){mOpen('С Хэллоуином! 🎃','<p>Начался ивент «Ночь Тыквенного Короля». Держи подарок: <b>150 🍬</b>, этого хватит на первый Проклятый сундук.</p><p class="mu">Открой «Ещё» → «События» → «Хэллоуинский пропуск».</p>',[['Открыть вкладку',function(){$('modal').className='hide';MQ.length=0;hwOpen()}],['Позже',mClose]])})}
+ if(!evOn())$('hwb').className='hide'})();
 
 $('crimg').src=HWCRATE;if($('modal').className=='hide'&&MQ.length)MQ.shift()();
 
@@ -2306,8 +2412,8 @@ async function admRedeem(code){
 var PB0=$('pb').onclick;$('pb').onclick=function(){var v=$('pi').value.trim();if(/^VTDA-/i.test(v))return admRedeem(v);if(v.toUpperCase()=='ADMIN'){$('pi').value='';return admOpen()}return PB0.apply(this,arguments)};
 if(location.hash=='#admin')setTimeout(admOpen,600);admBoot();
 
-var EVS=evOn();setInterval(function(){var n=evOn();if(n!==EVS){EVS=n;$('hwb').className=n?'hwbtn':'hide';$('hwl').className=n?'hwbtn':'hide';if(cur=='menu')menu();if(cur=='lobby')lobby();if(cur=='hw')hwRender();
- if(n&&!M.hwGift){M.hwGift=1;M.candy+=150;save();var gift=function(){mOpen('С Хэллоуином! 🎃','<p>Начался ивент «Ночь Тыквенного Короля». Держи подарок: <b>150 🍬</b>, этого хватит на первый Проклятый сундук.</p><p class="mu">Хэллоуинский пропуск: кнопка 🎃 вверху и в лобби.</p>',[['Открыть пропуск',function(){$('modal').className='hide';MQ.length=0;if(cur!='game')hwOpen()}],['Позже',mClose]])};if($('modal').className=='hide')gift();else MQ.push(gift)}
+var EVS=evOn();setInterval(function(){var n=evOn();if(n!==EVS){EVS=n;$('hwb').className=n?'hwbtn':'hide';if(cur=='menu')menu();if(cur=='lobby')lobby();if(cur=='hw')hwRender();
+ if(n&&!M.hwGift){M.hwGift=1;M.candy+=150;save();var gift=function(){mOpen('С Хэллоуином! 🎃','<p>Начался ивент «Ночь Тыквенного Короля». Держи подарок: <b>150 🍬</b>, этого хватит на первый Проклятый сундук.</p><p class="mu">Открой «Ещё» → «События» → «Хэллоуинский пропуск».</p>',[['Открыть пропуск',function(){$('modal').className='hide';MQ.length=0;if(cur!='game')hwOpen()}],['Позже',mClose]])};if($('modal').className=='hide')gift();else MQ.push(gift)}
  if(!n&&Date.now()>=EV_END&&cur=='menu')menu()}else if(evPre()&&$('hwsoon'))$('hwsoon').textContent=hwLeft()},1000);
 menu();requestAnimationFrame(loop);
 </script><script>
@@ -2649,8 +2755,8 @@ var INFM={fast:{n:'Огненные',i:'🔥',d:'враги быстрее',hp:1
 var INFPATH={};(function(){var P=[[-1,2],[4,2],[4,6],[9,6],[9,1],[13,1],[13,7],[16,7]];for(var i=0;i<P.length-1;i++){var a=P[i],b=P[i+1],dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]),c=[a[0],a[1]];while(true){INFPATH[c[0]+','+c[1]]=1;if(c[0]==b[0]&&c[1]==b[1])break;c[0]+=dx;c[1]+=dy}}})();
 function infFix(){M.inf=M.inf||{best:0,games:0,kills:0,gems:0}}
 function infRec(){infFix();return M.inf.best}
-function infCard(){infFix();return'<button class="df ifc" data-k="infx"><span class="ifbadge">НОВОЕ · ∞</span><span class="iflava"></span><b>Жерло вулкана</b><small>Бесконечный режим: волны не кончаются, каждые 10 волн выходит вулканический босс. Продержись как можно дольше!</small><em>'+(M.inf.best?'🏆 Твой рекорд: волна '+M.inf.best:'🏆 Рекорда пока нет — поставь первый!')+'</em></button>'}
-(function(){var m0=menu;menu=function(){m0();var d=$('diffs'),b=d.querySelector('[data-k="infx"]');if(b)b.onclick=function(){scr('inf')}}})();
+function infCard(){infFix();return'<button class="df ifc" data-k="infx"><span class="ifbadge">Бесконечность</span><span class="iflava"></span><b>Жерло вулкана</b><small>Бесконечный режим: волны не кончаются, каждые 10 волн выходит вулканический босс. Продержись как можно дольше!</small><em>'+(M.inf.best?'🏆 Твой рекорд: волна '+M.inf.best:'🏆 Рекорда пока нет — поставь первый!')+'</em></button>'}
+(function(){var m0=menu;menu=function(){m0();var d=$('side-modes'),b=d.querySelector('[data-k="infx"]');if(b)b.onclick=function(){scr('inf')}}})();
 function infScreen(){infFix();var s=M.inf;$('ifbest').textContent=s.best||'—';$('ifgames').textContent=s.games;$('ifkills').textContent=s.kills;$('ifgems').textContent=s.gems}
 function infStart(){infFix();start('inf')}
 // --- старт и волны
@@ -3160,7 +3266,7 @@ function hkRender(){hkFix();$('hkt').textContent=(hkPre()?'Начнётся че
  if($('hktgo'))$('hktgo').onclick=function(){hkGame(function(ok){if(ok){hkT('term');if(M.hkd.tm<5){M.hkd.tm++;M.byte+=8}save();hkMsg('Доступ разрешён: +8 💾')}else hkMsg('Доступ запрещён. Попробуй ещё!');hkRender()})}}
 function hkCard(){if(!hkPre()&&!hkOn())return'';return'<button class="df hkc'+(hkPre()?' soon':'')+'" data-k="hkx"><span class="hkbadge">'+(hkPre()?'СКОРО':'ИВЕНТ')+'</span><canvas class="hkcc" width="320" height="200"></canvas><b>Взлом системы</b><small>'+(hkPre()?'Хакерский ивент: глюки, вирусы, ящик «Сервер» и редкий Хакерити на рынке.':'Хакерская карта с глюками, баги и вирусы, Главный Вирус на 10 волне. Задания, ящик «Сервер» и редкий Хакерити.')+'</small><em id="hksoon">'+(hkPre()?'Начнётся через '+hkLeft():'До конца ивента: '+hkLeft())+'</em></button>'}
 function hkCardFx(){[].forEach.call(document.querySelectorAll('.hkcc'),function(c){var g=c.getContext('2d');g.fillStyle='#020a05';g.fillRect(0,0,320,200);g.font='12px monospace';for(var i=0;i<26;i++)for(var j=0;j<16;j++)if(Math.random()<.35){g.fillStyle='rgba(57,255,106,'+(Math.random()*.5)+')';g.fillText(String.fromCharCode(48+Math.floor(Math.random()*42)),i*12.5,j*13)}})}
-(function(){var m0=menu;menu=function(){m0();var b=$('diffs').querySelector('[data-k="hkx"]');if(b)b.onclick=function(){if(hkPre()){mOpen('💻 Скоро!','<p>Хакерский ивент «Взлом системы» начнётся 8 ноября в 00:00 по Москве.</p><p>'+hkLeft()+'</p>');return}scr('hk')};hkCardFx()}})();
+(function(){var m0=menu;menu=function(){m0();var b=$('available-events').querySelector('[data-k="hkx"]');if(b)b.onclick=function(){if(hkPre()){mOpen('💻 Скоро!','<p>Хакерский ивент «Взлом системы» начнётся 8 ноября в 00:00 по Москве.</p><p>'+hkLeft()+'</p>');return}scr('hk')};hkCardFx()}})();
 /* ---------- конец ивента: байты в гемы ---------- */
 function hkEnd(){hkFix();if(Date.now()>=HKE&&!M.hkPrev&&M.byte>0&&!M.hkConv){var g=Math.floor(M.byte/10);M.gem=(M.gem||0)+g;M.byte=0;M.hkConv=1;save();var f=function(){mOpen('💻 Ивент закончился','<p>«Взлом системы» завершён. Твои байты превращены в гемы: <b>+'+g+' 💎</b>.</p><p>Хакерские Верити остаются у тебя навсегда.</p>')};if($('modal').className=='hide')f();else MQ.push(f)}}
 /* ---------- кнопки и таймеры ---------- */
@@ -3664,7 +3770,7 @@ function prRender(){prFix();var on=prOn(),pre=prPre(),af=prAfter(),mn=prMin();
  if(PR.pool.length){h+='<div class="prtl"><div class="prgh"><b>🦸 Спасатели</b><span>'+PR.pool.length+' игроков</span></div>';PR.pool.slice(0,8).forEach(function(p,i){h+='<div class="prtop'+(p.u==ON.uid?' me':'')+'"><span>'+(i==0?'👑':i+1)+'</span>'+onAvP(p)+''+nkB(p)+'<em>'+p.v+' 🍭</em></div>'});h+='</div>'}
  $('prbody').innerHTML=h;if($('prraid'))$('prraid').onclick=function(){start('pr')};if($('prbuy'))$('prbuy').onclick=function(){if(M.pty.c<400)return;M.pty.c-=400;M.own.byehw=1;save();tone(660,.2,'triangle',.12,990);mOpen('👋 Goodbye, Halloweenity!','<div class="pkof">'+pic('byehw',1,90)+pic('byehw',2,90)+'</div><p>Прощальный юнит Хэллоуина теперь твой! Его больше никогда нельзя будет получить.</p>');prRender()}}
 function prCard(){var pre=prPre(),on=prOn(),af=prAfter();if(!pre&&!on&&!af)return'';if(pre&&prS()-Date.now()>4*864e5)return'';return'<button class="df prcard'+(on?' live':'')+'" data-k="prx"><span class="prbadge">'+(on?'● LIVE':pre?'СКОРО':'ЛАВКА')+'</span><span class="prconf"></span><b>Прощальная вечеринка</b><small>Хакерити взломал Хэллоуин и крадёт конфеты! Спасайте их вместе, ловите конфетный дождь и получите прощального юнита и трофеи.</small><em id="prsoon">'+(pre?'7 ноября в 20:00 · через '+prT(prS()-Date.now()):on?'Идёт сейчас! Осталось '+prT(prS()+PRL-Date.now()):'Лавка ещё '+prT(prS()+PRX-Date.now()))+'</em></button>'}
-(function(){var m0=menu;menu=function(){m0();var b=$('diffs').querySelector('[data-k="prx"]');if(b)b.onclick=function(){scr('pty')}}})();
+(function(){var m0=menu;menu=function(){m0();var b=$('available-events').querySelector('[data-k="prx"]');if(b)b.onclick=function(){scr('pty')}}})();
 /* ---------- таблица всех игроков (админ) ---------- */
 function plInv(){var o={u:Object.keys(M.own||{}).filter(function(k){return TY[k]}),g:M.gem||0,b:M.bank||0,s:M.seeds||0};
  if(M.pet)o.p=Object.keys(M.pet).filter(function(k){return M.pet[k]&&typeof PETS!='undefined'&&PETS[k]});if(M.pty)o.c=M.pty.c||0;if(typeof M.key=='number')o.k=M.key;if(M.tro)o.tr=Object.keys(M.tro);if(M.hk&&typeof M.hk.b=='number')o.by=M.hk.b;o.v=VER;return o}
@@ -5600,7 +5706,6 @@ $('th-guests').onclick=function(event){
 };
 $('th-serve').onclick=function(){thFeed(thSelectedGuest)};
 $('th-header').onclick=thOpen;
-$('th-lobby').onclick=thOpen;
 $('th-feast-link').onclick=function(){thPrevious='lobby';scr('th-feast')};
 $('th-to-feast').onclick=function(){scr('th-feast')};
 $('th-from-feast').onclick=thOpen;
@@ -6778,7 +6883,7 @@ function thExpire(){
   if(thOn())return;
   var active=document.documentElement.classList.contains('thanksgiving');
   document.documentElement.classList.remove('thanksgiving');
-  ['th-header','th-lobby','th-feast-link'].forEach(function(id){$(id).classList.add('hide')});
+  ['th-header','th-feast-link'].forEach(function(id){$(id).classList.add('hide')});
   if($('th-welcome').open)$('th-welcome').close();
   if(G&&G.key==='harvest'&&!G.over){
     endGame(1,'День благодарения завершился.');
@@ -8903,4 +9008,6 @@ function lrSceneCage(c,t){
 <script src="winter-ui.js?v=7"></script>
 <script src="winter-battle.js?v=4"></script>
 <script src="winter-expeditions-battle.js?v=2"></script>
+<script src="community-center-store.js?v=1"></script>
+<script src="community-center.js?v=1"></script>
 </body></html>

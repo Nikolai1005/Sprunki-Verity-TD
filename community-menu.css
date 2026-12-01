@@ -1,0 +1,254 @@
+.svtd-header {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+body:has(#boss-rush:not(.hide), #arn:not(.hide), #vault-abuse:not(.hide)) > .w > .svtd-header { display: none; }
+.svtd-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+  padding-inline: 3px;
+}
+.svtd-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(9rem, 1.2fr) minmax(0, .8fr);
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surf);
+}
+.svtd-nav > button,
+.svtd-nav-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  font: 800 14px/1.2 Nunito, system-ui, sans-serif;
+  text-align: center;
+}
+.svtd-nav > button:hover,
+.svtd-nav-more > summary:hover,
+.svtd-nav-more[open] > summary {
+  background: var(--surf2);
+}
+.svtd-nav > button:active { transform: none; }
+body:has(#menu:not(.hide), #lo:not(.hide), #game:not(.hide)) #game-nav-battles,
+body:has(#lobby:not(.hide)) #lb,
+body:has(#shp:not(.hide)) #shb {
+  border-color: var(--line);
+  background: var(--surf2);
+}
+#community-open {
+  color: color-mix(in srgb, var(--ink) 45%, var(--acc));
+  background: color-mix(in srgb, var(--acc) 10%, var(--surf));
+}
+#community-open:hover {
+  background: color-mix(in srgb, var(--acc) 18%, var(--surf));
+}
+.svtd-nav-more > summary,
+.svtd-extra-modes > summary { cursor: pointer; list-style: none; }
+.svtd-nav-more > summary::-webkit-details-marker,
+.svtd-extra-modes > summary::-webkit-details-marker { display: none; }
+.svtd-nav-more > summary::after,
+.svtd-extra-modes > summary::after {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: solid var(--mute);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.svtd-nav-more[open] > summary::after,
+.svtd-extra-modes[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.svtd-nav-more > summary:focus-visible,
+.svtd-extra-modes > summary:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.svtd-nav-panel {
+  position: absolute;
+  inset: calc(100% + 7px) 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-height: min(60vh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surf);
+  box-shadow: 0 14px 36px #0006;
+}
+.svtd-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.svtd-nav-group h2 {
+  margin: 0 0 2px;
+  padding: 0 8px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+  font: 800 13px/1.3 Nunito, system-ui, sans-serif;
+}
+.svtd-nav-group button,
+.svtd-nav-group .account-download {
+  position: relative;
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 800 14px/1.25 Nunito, system-ui, sans-serif;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+.svtd-nav-group button:hover,
+.svtd-nav-group .account-download:hover {
+  border-color: var(--line);
+  background: var(--surf2);
+}
+.svtd-nav-group.svtd-nav-season:not(:has(> button:not(.hide):not([hidden]))) { display: none; }
+
+#menu,
+#lobby {
+  padding: clamp(11px, 2.8vw, 18px);
+  border-width: 1px;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px #0002;
+}
+.svtd-screen-title {
+  margin: 0 0 10px;
+  font: 800 clamp(21px, 5vw, 27px)/1.15 Nunito, system-ui, sans-serif;
+}
+#available-events:not([hidden]) { margin-bottom: 14px; }
+#available-events[hidden] { display: none; }
+#diffs > .df { border-radius: 10px; }
+.svtd-extra-modes {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.svtd-extra-modes > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-inline: 4px;
+  font-size: 15px;
+}
+.svtd-extra-mode-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.svtd-extra-mode-links button {
+  min-height: 44px;
+  margin: 0;
+  border-width: 1px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.svtd-extra-mode-links #br-menu {
+  min-height: 54px;
+  margin: 0;
+  padding: 6px 8px;
+}
+.svtd-extra-mode-links #br-card-art {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+#side-modes .df.story { padding-top: 18px; }
+
+.svtd-collection-heading,
+.svtd-wallet,
+.svtd-collection-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.svtd-collection-heading {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.svtd-collection-heading h2 { margin: 0; }
+.svtd-collection-heading button,
+.svtd-collection-event button {
+  min-height: 44px;
+  border-width: 1px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.svtd-wallet span:not([aria-hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.svtd-wallet b { color: var(--ink); }
+.svtd-cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.svtd-cases button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 61px;
+  border-width: 1px;
+  border-radius: 8px;
+  box-shadow: none;
+  text-align: left;
+}
+.svtd-cases span { color: var(--mute); font-size: 13px; }
+.svtd-collection-event:has(> button:not(.hide)) { margin-top: 8px; }
+#lobby #lm:empty { min-height: 0; margin: 0; }
+
+@media (max-width: 480px) {
+  .svtd-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .84fr);
+  }
+  #community-open { grid-column: span 2; }
+  .svtd-nav-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px; }
+  .svtd-nav-panel h2 { padding-inline: 5px; }
+  .svtd-nav-group button,
+  .svtd-nav-group .account-download { padding-inline: 5px; }
+}
