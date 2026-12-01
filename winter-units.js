@@ -31,6 +31,11 @@
     brace:.55, sword:.56, collapse:.86, return:.62};
   const effectLimit = 32;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ownedCosmetics = {
+    nc:['winter_glow','Северное сияние',null,'#9ee9ff'],
+    fr:['winter_star','Звёздная рамка',null,'#f2bf60'],
+    tw:['ice_lantern','Ледяное свечение башен',null,'#97e6ff']
+  };
 
   const pct = value => Math.round(value * 100) + '%';
   const seconds = value => value.toLocaleString('ru-RU') + ' с';
@@ -205,10 +210,14 @@
     painters[key](ctx, phase === 2);
   }
 
-  function register() {
+  function register({hideUnowned=false} = {}) {
+    for (const [type,cosmetic] of Object.entries(ownedCosmetics)) {
+      if (!COS[type].some(item=>item[0]===cosmetic[0])) COS[type].push(cosmetic);
+    }
     for (const [key, unit] of Object.entries(units)) {
       if (TY[key] === unit) continue;
-      TY[key] = unit;
+      // Keep direct lookups available for saved teams and co-op guests.
+      Object.defineProperty(TY,key,{value:unit,writable:true,configurable:true,enumerable:!hideUnowned||Boolean(M.own[key])});
       RA[key] = unit.rar;
       EXU.push(key);
       MKNS[key] = 'награда зимней экспедиции';

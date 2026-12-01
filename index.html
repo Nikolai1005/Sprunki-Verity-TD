@@ -1,8 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sprunki Verity TD · Зимние главы · Тест</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; object-src 'none'; base-uri 'self'">
-<script src="winter-preview.js?v=1"></script>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sprunki Verity TD</title>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito:wght@400;700;800&family=Creepster&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1230;--bg2:#1a2a5e;--surf:#16224a;--surf2:#1f2f64;--ink:#eef3ff;--mute:#a9b7dd;--line:#3a4f95;--acc:#7fd35f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -14,6 +10,8 @@ body{margin:0;min-height:100vh;color:var(--ink);font:700 15px/1.4 Nunito,system-
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 #classic-tools{margin:0;min-width:0;padding:8px;border:3px solid var(--line);border-radius:6px;background:var(--surf)}
 @media(max-width:600px){.w > header:has(> #classic-tools){display:grid;grid-template-columns:minmax(0,1fr)}}
+.nc-winter_glow{color:#9ee9ff!important;text-shadow:0 1px 1px #173850,0 0 5px #46c5dc}
+.av.fr-winter_star{border:2px solid #ffd78c!important;box-shadow:0 0 0 2px #a9754080,0 0 10px #ffd683a6}
 h1{font:700 clamp(20px,5vw,30px) Silkscreen,monospace;margin:0}h1 em{font-style:normal;color:var(--acc)}
 h2{font:700 20px Silkscreen,monospace;margin:6px 0 10px}
 .hide{display:none!important}
@@ -35,7 +33,6 @@ button:disabled{opacity:.45;cursor:default}
 .fear{flex:1 1 130px;min-width:110px;height:30px;border:2px solid var(--line);border-radius:6px;background:var(--surf);overflow:hidden;position:relative}
 .fear i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b1c1c,#ff4a3a);transition:width .1s}
 .fear span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;text-shadow:0 1px 2px #000;color:#fff}
-#first-battle:not([hidden]){display:block;width:100%;min-height:46px;margin:0 0 10px}
 #battle-tutorial:not([hidden]){display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:9px;padding:10px 12px;border:2px solid var(--acc);border-radius:8px;background:var(--surf)}
 .battle-tutorial-hint{display:grid;flex:1 1 215px;gap:2px}
 #battle-tutorial-title{color:var(--mute);font-size:12px}
@@ -711,15 +708,10 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="tester.css?v=1.75">
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
-<link rel="stylesheet" href="winter-ui.css?v=5">
-<link rel="stylesheet" href="winter-expeditions.css?v=1">
-<link rel="stylesheet" href="winter-expeditions-cave.css?v=1">
-<link rel="stylesheet" href="winter-party.css?v=3">
 <link rel="stylesheet" href="community-center.css?v=2">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">Зимний тест</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.84.0</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
-  <button type="button" class="go" id="first-battle" hidden>Первый бой · Обучение</button>
   <div class="account-tools">
     <button type="button" id="account-btn">👤 Аккаунт</button>
     <a id="apk-download" class="account-download" href="https://raw.githubusercontent.com/Nikolai1005/Sprunki-Verity-TD/android-downloads/Sprunki-Verity-TD.apk" target="_blank" rel="noopener">↓ Скачать APK</a>
@@ -896,7 +888,7 @@ body.ap-arena #modal {z-index:500}
   <div id="past-archive" hidden></div>
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
-<script src="winter-units.js?v=5"></script>
+<script src="winter-units.js?v=6"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.80.3"></script>
 <script src="adminity-units.js?v=1.82"></script>
@@ -948,7 +940,7 @@ for(const [key, unit] of Object.entries(VAULT_TD_UNITS)){
 }
 var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
 var accountReloading=false, savedGameText=null;
-try{savedGameText=localStorage.getItem(winterPreviewKey('vtd'));var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
+try{savedGameText=localStorage.getItem('vtd');var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
 function rewardHistoryChanged(current,previous){
   return ['promos','used','claimed'].some(field=>
@@ -961,18 +953,16 @@ function save(){
  if(accountReloading)return false;
  M.lastSeen=Date.now();
  try{
-   var current=localStorage.getItem(winterPreviewKey('vtd'));
+   var current=localStorage.getItem('vtd');
    if(current&&current!==savedGameText){
      var snapshot=JSON.parse(current);
      if(snapshot?.accountRevision!==M.accountRevision)return false;
      const previous=JSON.parse(savedGameText||'null');
      if(rewardHistoryChanged(snapshot,previous))return false;
-     if(window.WinterProgress?.conflicts(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
-      window.IceExpeditionsProgress?.mergeRewards(M,snapshot);
    }
    var text=JSON.stringify(M);
-   localStorage.setItem(winterPreviewKey('vtd'),text);
+   localStorage.setItem('vtd',text);
    savedGameText=text;
    return true;
  }catch(e){return false}
@@ -1671,7 +1661,7 @@ function rewardError(result,duplicate){
 function writeReward(field,id,update){
   async function run(){
     try{
-      const stored=JSON.parse(localStorage.getItem(winterPreviewKey('vtd'))||'null');
+      const stored=JSON.parse(localStorage.getItem('vtd')||'null');
       const previous=JSON.parse(savedGameText||'null');
       if(stored?.accountRevision!==M.accountRevision)return 'stale';
       if(rewardHistoryChanged(stored,previous))return 'stale';
@@ -1730,11 +1720,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.83.7',VOL=.8,MQ=[],CI=0;
+var VER='1.84.0',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
-{v:'1.83.7',t:'Зимние главы · тест',a:['Экспедиции, музей, праздничная ёлка и мастерская. Тестовый прогресс хранится отдельно.']},
+{v:'1.84.0',t:'Сообщество Веритии',a:['В старом меню появилась переливающаяся кнопка «Сообщество» с планом обновлений, локальным голосованием и черновиками отзывов.','Обновили баланс старых Верити и исправили способности, которые не работали в обычных боях.','Убрали автозапуск первого боя. Обучение можно включить вручную в подборе отряда на Лёгкой.']},
 {v:'1.83.5',t:'Первый бой',a:['На Лёгкой можно пройти обучение за три шага: поставь Verity и Lovity, затем включи вторую фазу.','Исправили приоритет гарантированных Верити в ящике, подсказки о бонусах карт и загрузку журнала налётов.']},
 {v:'1.83.3',t:'Коллекция Верити',a:['Вернули классическую коллекцию с иконками фаз и характеристиками на карточках.']},
 {v:'1.83.1',t:'Коллекция Верити',a:['Вернули прежние карточки режимов и магазин.','Лавка Adminity и «Ивент прошлого» закрыты. При входе открывается меню игры.','В коллекции появились поиск, фильтр по редкости и отдельная карточка характеристик.']},
@@ -1906,17 +1896,17 @@ function accountRestore(data){
  data.accountRevision=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  data.lastSeen=Date.now();
  accountReloading=true;
- try{localStorage.setItem(winterPreviewKey('vtd'),JSON.stringify(data))}catch(e){
+ try{localStorage.setItem('vtd',JSON.stringify(data))}catch(e){
    accountReloading=false;
    $('account-status').textContent='На устройстве не удалось записать сохранение. Попробуй ещё раз.';
    return;
  }
- try{sessionStorage.setItem(winterPreviewKey('vtd-account-restored'),'1')}catch(e){}
+ try{sessionStorage.setItem('vtd-account-restored','1')}catch(e){}
  // Reload so the online session and event caches are opened for the restored save.
  location.reload();
 }
 addEventListener('storage',function(event){
- if(accountReloading||event.key!==winterPreviewKey('vtd')||!event.newValue)return;
+ if(accountReloading||event.key!=='vtd'||!event.newValue)return;
  try{
    if(JSON.parse(event.newValue)?.accountRevision===M.accountRevision)return;
    accountReloading=true;
@@ -1925,8 +1915,8 @@ addEventListener('storage',function(event){
 });
 addEventListener('DOMContentLoaded',function(){
  try{
-   if(sessionStorage.getItem(winterPreviewKey('vtd-account-restored'))!=='1')return;
-   sessionStorage.removeItem(winterPreviewKey('vtd-account-restored'));
+   if(sessionStorage.getItem('vtd-account-restored')!=='1')return;
+   sessionStorage.removeItem('vtd-account-restored');
  }catch(e){return}
  scr('lobby');
  lm('Аккаунт загружен.');
@@ -2125,18 +2115,19 @@ function admSetSession(key){
   ADM=key;
   $('adm-battle').hidden=!key;
 }
-function admBoot(){var s=null;try{s=localStorage.getItem(winterPreviewKey('vtdadm'))}catch(e){}if(s)admKey(s).then(admSetSession).catch(function(){})}
-function admLogin(){mOpen('Вход в админ-панель','<p>Вставь свой админ-ключ (начинается с VTDADMIN-).</p><input id="admk" type="password" autocomplete="off" placeholder="VTDADMIN-..." style="width:100%"><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="admr" checked style="flex:none;min-width:0"> Запомнить на этом устройстве</label><p class="mu" id="admm"></p>',[['Войти',function(){var v=$('admk').value,rem=$('admr').checked;admKey(v).then(function(k){admSetSession(k);if(rem)try{localStorage.setItem(winterPreviewKey('vtdadm'),v.trim())}catch(e){}admPanel()}).catch(function(){$('admm').textContent='Ключ не подошёл.'})}],['Отмена',mClose]])}
+function admBoot(){var s=null;try{s=localStorage.getItem('vtdadm')}catch(e){}if(s)admKey(s).then(admSetSession).catch(function(){})}
+function admLogin(){mOpen('Вход в админ-панель','<p>Вставь свой админ-ключ (начинается с VTDADMIN-).</p><input id="admk" type="password" autocomplete="off" placeholder="VTDADMIN-..." style="width:100%"><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="admr" checked style="flex:none;min-width:0"> Запомнить на этом устройстве</label><p class="mu" id="admm"></p>',[['Войти',function(){var v=$('admk').value,rem=$('admr').checked;admKey(v).then(function(k){admSetSession(k);if(rem)try{localStorage.setItem('vtdadm',v.trim())}catch(e){}admPanel()}).catch(function(){$('admm').textContent='Ключ не подошёл.'})}],['Отмена',mClose]])}
 function admOpen(){if(ADM)admPanel();else admLogin()}
 $('adm-battle').onclick=function(){
   if(!ADM)return;
   admPanel('main');
   $('adspawn-kind')?.focus();
 };
-function admUnits(){var h='<div class="adu">';for(var k in TY)h+='<label class="adc" title="'+esc(TY[k].n)+'"><input type="checkbox" value="'+k+'">'+pic(k,1,28)+'<span>'+esc(TY[k].n.split(' ')[0])+'</span>'+(M.own[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
+function admGrantableUnits(){return Object.keys(TY).filter(k=>!WinterUnits.units[k]||Boolean(window.WinterProgress))}
+function admUnits(){var h='<div class="adu">';for(var k of admGrantableUnits())h+='<label class="adc" title="'+esc(TY[k].n)+'"><input type="checkbox" value="'+k+'">'+pic(k,1,28)+'<span>'+esc(TY[k].n.split(' ')[0])+'</span>'+(M.own[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
 function admPets(){if(typeof PETS=='undefined')return'';petFix();var h='<div class="adu adpt">';for(var k in PETS)h+='<label class="adc" title="'+esc(PETS[k].n)+'"><input type="checkbox" value="'+k+'">'+petImg(k,28)+'<span>'+esc(PETS[k].n.split(' ')[0])+'</span>'+(M.pet[k]?'<i>✓</i>':'')+'</label>';return h+'</div>'}
 function admPSel(){return[].map.call($('mc').querySelectorAll('.adpt input:checked'),function(i){return i.value})}
-function admSel(){return[].map.call($('mc').querySelectorAll('.adu:not(.adpt) input:checked'),function(i){return i.value})}
+function admSel(){const grantable=admGrantableUnits();return[].map.call($('mc').querySelectorAll('.adu:not(.adpt) input:checked'),function(i){return i.value}).filter(k=>grantable.includes(k))}
 const ADMIN_SPAWN_MAX=20;
 const ADMIN_BOSS_DEFAULT_HP=10000;
 const ADMIN_BOSS_MAX_HP=1000000;
@@ -2246,7 +2237,7 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(a=='gift'){if(!sel.length&&!ps.length&&!c&&!s&&!k&&!gm){msg.textContent='Выбери Верити или питомцев, или впиши монеты/семечки/конфеты/гемы.';return}var pl={i:Math.random().toString(36).slice(2,10),u:sel,p:ps,g:gm,c:c,s:s,k:k,t:Date.now()},p=b64u(u8(JSON.stringify(pl)));
   crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},ADM,u8(p)).then(function(sig){var code='VTDA-'+p+'.'+b64u(sig),t=$('adcode');t.value=code;t.className='';t.select();cpy(code);msg.textContent='Код скопирован. Друг вставляет его во вкладке «Промокоды». Код срабатывает один раз на устройстве.'})}
  if(a=='allp'){petFix();Object.keys(PETS).forEach(function(q){M.pet[q]=1});save();msg.textContent='Выданы все питомцы ('+Object.keys(PETS).length+').';return}
- if(a=='self'||a=='all'){var l=a=='all'?Object.keys(TY):sel;l.forEach(function(u){M.own[u]=1});if(ps.length){petFix();ps.forEach(function(q){M.pet[q]=1})}M.gem=(M.gem||0)+gm;M.bank+=c;M.seeds+=s;M.candy+=k;save();msg.textContent='Выдано себе: '+(l.length?l.length+' Верити':'')+(ps.length?' '+ps.length+' питом.':'')+(gm?' +'+gm+' 💎':'')+(c?' +'+c+' 🪙':'')+(s?' +'+s+' 🎃':'')+(k?' +'+k+' 🍬':'')}
+ if(a=='self'||a=='all'){var l=a=='all'?admGrantableUnits():sel;l.forEach(function(u){M.own[u]=1});if(ps.length){petFix();ps.forEach(function(q){M.pet[q]=1})}M.gem=(M.gem||0)+gm;M.bank+=c;M.seeds+=s;M.candy+=k;save();msg.textContent='Выдано себе: '+(l.length?l.length+' Верити':'')+(ps.length?' '+ps.length+' питом.':'')+(gm?' +'+gm+' 💎':'')+(c?' +'+c+' 🪙':'')+(s?' +'+s+' 🎃':'')+(k?' +'+k+' 🍬':'')}
  if(a==='test'){admStartTestBattle();return}
  if(a==='spawn'||a==='spawn-boss'||a==='boss-hp'){admBattleSpawn(a);return}
  if(a=='mail'){admMail($('admc').value,$('admn').value,sel,ps,gm,c,s,k,msg)}
@@ -2269,8 +2260,8 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(a=='daily'){M.bpd=null;dFix();save();msg.textContent='Ежедневные квесты сброшены.'}
  if(a=='ecopy'){cpy(ERRS.join('\n')||'нет ошибок');msg.textContent='Ошибки скопированы. Можешь прислать их мне.'}
  if(a=='eclear'){ERRS.length=0;admPanel()}
- if(a=='logout'){admSetSession(null);try{localStorage.removeItem(winterPreviewKey('vtdadm'))}catch(e){}mClose()}
- if(a=='reset'){if(!ADR){ADR=1;b.textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem(winterPreviewKey('vtd'))}catch(e){}location.reload()}});
+ if(a=='logout'){admSetSession(null);try{localStorage.removeItem('vtdadm')}catch(e){}mClose()}
+ if(a=='reset'){if(!ADR){ADR=1;b.textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem('vtd')}catch(e){}location.reload()}});
 async function admRedeem(code){
   const match=code.trim().match(/^VTDA-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
   if(!match||!window.crypto?.subtle)return pmm('Неверный код.');
@@ -2345,7 +2336,7 @@ $('mkb').onclick=function(){mkMsg('');scr('market')};mkFix();
 </script>
 <script>
 /* ===== Всемирный рынок и онлайн (Firebase Realtime Database через REST) ===== */
-var FBC=null;/*FBC*/
+var FBC={apiKey:"AIzaSyBQU9DThOL8OiMTSMkz4RRFtrh1HAENTH4",authDomain:"sprunki-verity-td.firebaseapp.com",databaseURL:"https://sprunki-verity-td-default-rtdb.europe-west1.firebasedatabase.app",projectId:"sprunki-verity-td"};/*FBC*/
 var ON={tok:null,auth:null,exp:0,uid:null,adm:0,ban:0,lots:[],mine:[],online:[],q:'',st:'',busy:0,last:0,tm:null};
 var ONLIM={act:3,day:5,buy:5};
 function onOk(){return !window.VerityTester?.isSimulating()&&!!(FBC&&FBC.apiKey&&FBC.databaseURL)}
@@ -2882,7 +2873,7 @@ setInterval(function(){if(cur=='ldb'&&$('lbt'))$('lbt').textContent=lbLeft()},10
 [].forEach.call(document.querySelectorAll('.lbtabs button'),function(b){b.onclick=function(){LB.tab=b.dataset.t;lbRender()}});
 $('ptb').onclick=function(){scr('pets')};$('lbb').onclick=function(){scr('ldb')};$('iflb').onclick=function(){scr('ldb')};
 $('pto1').onclick=function(){ptOpen(1)};$('pto5').onclick=function(){ptOpen(5)};
-$('logo').onclick=function(){if(!M.lo.length)return loMsg('Выбери хотя бы одного Верити.');startNow(LOK);battleTutorial.open()};$('loback').onclick=function(){menu();scr('menu')};
+$('logo').onclick=function(){if(!M.lo.length)return loMsg('Выбери хотя бы одного Верити.');startNow(LOK)};$('loback').onclick=function(){menu();scr('menu')};
 petFix();setTimeout(function(){if(cur=='menu')menu()},0);
 [].forEach.call(document.querySelectorAll('#pets .bk,#ldb .bk'),function(b){b.onclick=$('back').onclick});$('ptimg').src=CRIMG[0];
 
@@ -6877,7 +6868,7 @@ for(const key of Object.keys(VAULT_TD_UNITS)){
 }
 TicketLimitedBattle.register();
 AdminityShop.register();
-WinterUnits.register();
+WinterUnits.register({hideUnowned:true});
 thInitArt();
 thUpgradePass();
 thUpgradeCrate();
@@ -8884,7 +8875,7 @@ function lrSceneCage(c,t){
 <script src="boss-rush-engine.js?v=1.77"></script>
 <script src="boss-rush.js?v=1.77-mastery"></script>
 <script src="round-upgrades.js?v=1.82.1"></script>
-<script src="battle-tutorial.js?v=1.83.5"></script>
+<script src="battle-tutorial.js?v=1.83.6"></script>
 <script src="tester.js?v=1.78"></script>
 <script src="past-machine-art.js?v=1.79"></script>
 <script src="rift-finale.js?v=1.81.1"></script>
@@ -8897,15 +8888,7 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<script src="winter-progress.js?v=2"></script>
-<script src="winter-party.js?v=3"></script>
-<script src="winter-expeditions-data.js?v=1"></script>
-<script src="winter-expeditions-progress.js?v=2"></script>
-<script src="winter-expeditions-cave.js?v=1"></script>
-<script src="winter-expeditions-ui.js?v=2"></script>
-<script src="winter-ui.js?v=7"></script>
-<script src="winter-battle.js?v=4"></script>
-<script src="winter-expeditions-battle.js?v=2"></script>
-<script src="community-center-store.js?v=1"></script>
-<script src="community-center.js?v=2"></script>
+<!-- Winter event modules are retained for reactivation and are not loaded while the event is off. -->
+<script src="community-center-store.js?v=2"></script>
+<script src="community-center.js?v=3"></script>
 </body></html>

@@ -18,11 +18,15 @@
   const hour = 60 * 60 * 1000;
   const day = 24 * hour;
   const moscowOffset = 3 * hour;
-  const profile = window.WINTER_PREVIEW === true && /^[a-z0-9_-]{1,24}$/.test(window.WINTER_PREVIEW_PROFILE || '')
-    ? window.WINTER_PREVIEW_PROFILE : null;
-  const votePrefix = 'svtd-winter-preview-community-center-v1:vote:';
+  const preview = window.WINTER_PREVIEW === true;
+  const profile = preview
+    ? (/^[a-z0-9_-]{1,24}$/.test(window.WINTER_PREVIEW_PROFILE || '') ? window.WINTER_PREVIEW_PROFILE : null)
+    : 'local';
+  const votePrefix = (preview ? 'svtd-winter-preview' : 'svtd') + '-community-center-v1:vote:';
   const voteKey = votePrefix + profile;
-  const outboxKey = profile ? window.winterPreviewKey('community-center-outbox-v1') : null;
+  const outboxKey = preview
+    ? (profile ? window.winterPreviewKey('community-center-outbox-v1') : null)
+    : 'svtd-community-center-v1:outbox';
   const changes = new EventTarget();
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'short'
@@ -99,7 +103,7 @@
   }
 
   async function change(key, update) {
-    if (!profile) return fail('Сохранение доступно в тестовой версии.');
+    if (!profile) return fail('Для сохранения нужен действующий тестовый профиль.');
     try {
       const result = await (navigator.locks ? navigator.locks.request(key, update) : update());
       if (result.ok) announce();

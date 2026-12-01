@@ -3,7 +3,7 @@
   const E=window.BossRushEngine;
   const {WIDTH,HEIGHT,BOSSES,WEAPONS}=E;
   const ROOT='bossRush', MAX_PLAYERS=4, LOBBY_AGE=15*60000, DISCONNECT=18000;
-  const RESUME_KEY=winterPreviewKey('vtd-boss-rush-room');
+  const RESUME_KEY='vtd-boss-rush-room';
   const TIERS=[{wins:1,gems:2},{wins:3,gems:3},{wins:5,gems:5}];
   const keys=new Set();
   const control={x:0,y:0,attack:0,choice:0,weapon:''};

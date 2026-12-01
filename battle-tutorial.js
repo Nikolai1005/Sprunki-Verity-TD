@@ -1,6 +1,5 @@
 const battleTutorial = (() => {
   const panel = $('battle-tutorial');
-  const firstBattle = $('first-battle');
   const phase = $('ph');
   const lessons = [
     ['Поставь Verity', 'Нажми на подсвеченную клетку рядом с дорогой. Verity сам стреляет по Шумам в радиусе.'],
@@ -13,11 +12,7 @@ const battleTutorial = (() => {
   }
 
   function renderLoadout() {
-    $('lo-tutorial').hidden = !canStart(LOK, M.lo) || !(M.firstBattleTutorial || M.done.easy);
-  }
-
-  function renderMenu() {
-    firstBattle.hidden = Boolean(M.firstBattleTutorial || M.done.easy || !M.own.verity || !M.own.lovity);
+    $('lo-tutorial').hidden = !canStart(LOK, M.lo);
   }
 
   function tileBeside([cx, cy]) {
@@ -62,18 +57,15 @@ const battleTutorial = (() => {
     clear();
     M.firstBattleTutorial = completed ? 'completed' : 'skipped';
     save();
-    renderMenu();
     hud();
     if (completed) say('Готово! Нажми на поставленного Верити, чтобы увидеть его радиус и улучшения.');
   }
 
-  function open(force = false) {
+  function open() {
     if (!canStart(G.key, G.lo) || M.coop || G.guest || G.tester || G.adminTest) return;
-    if (force || (!M.firstBattleTutorial && !M.done.easy)) {
-      say('');
-      showStep(0);
-      panel.scrollIntoView({block: 'start'});
-    }
+    say('');
+    showStep(0);
+    panel.scrollIntoView({block: 'start'});
   }
 
   function placed() {
@@ -100,20 +92,13 @@ const battleTutorial = (() => {
   }
 
   $('battle-tutorial-skip').onclick = () => finish(false);
-  firstBattle.onclick = () => start('easy');
   $('lo-tutorial').onclick = () => {
     if (!canStart(LOK, M.lo)) return;
     if (M.coop) return loMsg('Отключи совместный бой, чтобы пройти обучение.');
     startNow(LOK);
-    open(true);
+    open();
   };
-  const originalMenu = menu;
-  menu = function () {
-    originalMenu();
-    renderMenu();
-  };
-  renderMenu();
-  return {open, clear, renderLoadout, placed, draw, phaseActivated() {
+  return {clear, renderLoadout, placed, draw, phaseActivated() {
     if (G.tutorial?.step === 2 && G.p2) finish(true);
   }};
 })();

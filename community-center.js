@@ -42,7 +42,7 @@
         </section>
         <section class="cc-card cc-community" aria-labelledby="cc-community-title">
           <h3 id="cc-community-title">Связь с разработкой</h3>
-          <p class="cc-local">В закрытом тесте голос и сообщения сохраняются в браузере. Сообщения можно скачать файлом.</p>
+          <p class="cc-local">Голос и черновики сохраняются в этом браузере. Идеи и сообщения об ошибках можно скачать одним файлом.</p>
           <div class="cc-actions">
             <button type="button" class="cc-action cc-idea" data-cc-form="idea" aria-controls="cc-feedback" aria-expanded="false"><span aria-hidden="true"></span>${types.idea.action}</button>
             <button type="button" class="cc-action cc-bug" data-cc-form="bug" aria-controls="cc-feedback" aria-expanded="false"><span aria-hidden="true"></span>${types.bug.action}</button>
@@ -57,8 +57,8 @@
           <details class="cc-roadmap">
             <summary>Планы разработки</summary>
             <ol>
-              <li><small>Сейчас · Закрытый тест</small><strong>Старые Верити и первый бой</strong><span>Проверим обе фазы после ребаланса, обучение новичков и загрузку старых сохранений.</span></li>
-              <li><small>Следующий этап · Запланировано</small><strong>Ледяные экспедиции</strong><span>Проверим все 12 этапов, темп получения янтаря и совместный финал на двух устройствах.</span></li>
+              <li><small>Текущая версия · 1.84.0</small><strong>Сообщество и старые Верити</strong><span>Открыт Центр сообщества. Обновлён баланс старых Верити и восстановлены их способности.</span></li>
+              <li><small>На паузе</small><strong>Ледяные экспедиции</strong><span>Вернёмся к 12 этапам, наградам и совместному финалу после отдельных проверок и согласования.</span></li>
               <li><small>После экспедиций · Запланировано</small><strong>Сердце праздника</strong><span>Отдельно проверим переход к новогодней главе, общую ёлку и мастерскую подарков.</span></li>
               <li><small>После зимних глав · На обсуждении</small><strong>Одно улучшение по отзывам игроков</strong><span>Выберем тему для следующего обновления по отзывам. Общее голосование и сбор идей между устройствами требуют отдельного согласования.</span></li>
             </ol>
@@ -136,7 +136,7 @@
       const remove = button('Удалить', 'cc-remove');
       remove.setAttribute('aria-label', 'Удалить сообщение «' + entry.title + '»');
       remove.addEventListener('click', async () => {
-        if (!window.confirm('Удалить это сообщение из тестового профиля?')) return;
+        if (!window.confirm('Удалить этот черновик из браузера?')) return;
         const response = await store.remove(entry.id);
         render();
         setStatus(feedbackStatus, response.ok ? 'Сообщение удалено.' : response.message, !response.ok);
