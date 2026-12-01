@@ -38,134 +38,148 @@
     }
   });
 
-  const palettes = {
-    frostity: ['#e8fbff', '#91daed', '#427aab', '#4289c6'],
-    glacierity: ['#effff2', '#8debd9', '#287f92', '#236c82'],
-    ancientfrostlord: ['#fbf3ff', '#a8b6fb', '#404279', '#544684']
-  };
+  function shape(ctx, outline, color, edge, weight = 3) {
+    const path = new Path2D(outline);
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fill(path);
+    }
+    if (edge) {
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = weight;
+      ctx.strokeStyle = edge;
+      ctx.stroke(path);
+    }
+  }
+
+  function oval(ctx, x, y, radiusX, radiusY, color) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function gradient(ctx, top, bottom, light, middle, shade) {
+    const surface = ctx.createLinearGradient(0, top, 0, bottom);
+    surface.addColorStop(0, light);
+    surface.addColorStop(.55, middle);
+    surface.addColorStop(1, shade);
+    return surface;
+  }
+
+  function glint(ctx, x, y, radius, color) {
+    const arm = radius - 1.6;
+    shape(ctx, `M${x} ${y - radius} l1.6 ${arm} ${arm} 1.6 -${arm} 1.6 -1.6 ${arm}
+      -1.6 -${arm} -${arm} -1.6 ${arm} -1.6 Z`, color);
+  }
+
+  function face(ctx, x, y, ink, light) {
+    for (const offset of [-12, 12]) {
+      oval(ctx, x + offset, y, 4.7, 6, ink);
+      oval(ctx, x + offset - 1, y - 2, 1.6, 1.8, light);
+    }
+    shape(ctx, `M${x - 6} ${y + 10} q6 6 12 0`, null, ink, 2.4);
+  }
+
+  function paintFrostity(ctx, awakened) {
+    const ink = '#102347';
+    const ice = awakened ? '#aefbff' : '#dbf6ff';
+    const hood = gradient(ctx, 22, 107, '#c6f7ff', '#589bdb', '#3b57a6');
+    const skin = gradient(ctx, 47, 98, '#fff9e9', '#b9e8fd', '#69a5e0');
+    if (awakened) {
+      shape(ctx, 'M19 93 Q1 77 19 51 Q17 82 41 90 Q87 110 133 65 Q131 99 104 114 Q51 135 19 93Z', '#387cc999', '#64d8f6', 2);
+      shape(ctx, 'M13 78 Q9 59 29 43 Q22 77 49 91 Q88 111 132 66 Q118 104 80 111 Q33 118 13 78Z', '#8ee9ff', '#ddffff', 2);
+      shape(ctx, 'M31 97 Q63 124 102 101 M111 93 L119 87', null, '#dcffff', 2);
+      glint(ctx, 114, 39, 8, '#d6fdff');
+    }
+    shape(ctx, 'M44 98 Q62 86 85 91 Q102 97 103 110 L90 122 H54 Q38 117 44 98Z', '#35578f', ink);
+    shape(ctx, 'M29 79 Q20 56 34 39 Q44 22 63 22 Q83 16 101 34 Q114 46 110 72 Q105 97 88 100 H53 Q34 97 29 79Z', hood, ink, 3.5);
+    shape(ctx, 'M36 64 Q39 40 65 34 Q90 31 102 52', null, '#e1fbff', 2.5);
+    if (awakened) {
+      shape(ctx, 'M46 35 Q43 20 57 10 Q54 19 63 23 Q67 10 80 6 Q76 17 70 29 Q89 17 97 21 Q87 37 71 42Z', '#79ddfb', ink, 2.5);
+      shape(ctx, 'M56 31 Q66 27 79 9 M68 36 Q82 31 93 23', null, '#eaffff', 2.5);
+    } else {
+      shape(ctx, 'M48 38 Q46 27 53 19 Q60 28 73 25 Q68 39 48 38Z', '#9ce7fc', ink, 2.3);
+      shape(ctx, 'M52 32 Q61 34 68 29', null, '#e5faff', 2);
+    }
+    shape(ctx, 'M41 69 Q49 54 62 50 Q76 64 101 61 Q103 84 87 94 Q68 105 50 91 Q42 83 41 69Z', skin, ink, 2.7);
+    face(ctx, 72, 76, ink, '#fffdf5');
+    shape(ctx, 'M48 91 Q68 99 89 91 L98 100 Q74 113 47 102Z', '#f1a352', ink, 3);
+    shape(ctx, awakened ? 'M92 96 Q110 97 127 73 L123 93 L134 91 Q119 110 100 110 L91 105Z' :
+      'M91 96 Q110 99 126 86 L122 101 L130 104 Q114 112 100 111 L92 106Z', '#eb744a', ink, 2.6);
+    shape(ctx, 'M51 94 Q66 103 85 96 M100 102 L110 100', null, '#ffe193', 2.2);
+    oval(ctx, 54, 105, 3, 3, ice);
+  }
+
+  function paintGlacierity(ctx, awakened) {
+    const ink = '#102e39';
+    const frame = gradient(ctx, 28, 118, '#ffeeaf', '#d2a35e', '#935956');
+    const shell = gradient(ctx, 31, 120, '#80e7c4', '#308f91', '#175b75');
+    const glass = gradient(ctx, 48, 96, '#ecffdd', '#9ee5ca', '#52afbd');
+    if (awakened) {
+      oval(ctx, 72, 109, 66, 23, '#39dcb959');
+      shape(ctx, 'M7 109 C14 79 131 79 137 109 C131 139 13 139 7 109Z', null, '#75e9d8', 2.4);
+      shape(ctx, 'M14 109 C28 91 116 91 130 109 C116 129 28 129 14 109Z', null, '#d5fff2', 2);
+      shape(ctx, 'M17 56 L23 66 L19 80 L11 79 L10 66Z M127 56 L133 66 L132 79 L124 80 L120 67Z', '#6ee5bb', ink, 2.4);
+      glint(ctx, 20, 45, 5, '#d9ffea');
+      glint(ctx, 124, 45, 5, '#d9ffea');
+    }
+    shape(ctx, 'M44 96 Q37 93 25 95 L16 109 L25 120 H48 L53 112 H93 L102 120 H121 L129 106 L121 95 Q106 91 97 96Z', shell, ink, 3.5);
+    shape(ctx, 'M25 105 H42 L38 115 H25 L21 111Z M103 105 H121 L124 110 L120 115 H109Z', frame, ink, 2);
+    shape(ctx, 'M35 81 C31 55 42 32 57 28 H87 C103 31 113 53 109 81 L104 105 Q100 114 91 115 H53 Q43 114 39 105Z', shell, ink, 3.5);
+    shape(ctx, 'M49 39 Q61 29 84 33 Q92 34 97 40 M44 101 Q51 108 56 108 H88 Q97 108 101 102', null, '#b8ffdc', 2.2);
+    shape(ctx, 'M37 69 Q30 61 24 65 L21 77 L28 87 L39 85Z M106 69 Q113 61 120 65 L123 77 L116 87 L104 85Z', frame, ink, 2.8);
+    shape(ctx, 'M50 72 C50 49 61 42 72 42 C86 42 94 51 94 72 C94 93 85 100 72 100 C58 100 50 91 50 72Z', frame, ink, 3.7);
+    oval(ctx, 72, 70, 18, 22, glass);
+    shape(ctx, 'M60 62 Q64 54 72 53 Q81 53 86 59', null, '#f2ffea', 2.3);
+    oval(ctx, 64, 71, 3.4, 4.9, ink);
+    oval(ctx, 80, 71, 3.4, 4.9, ink);
+    shape(ctx, 'M68 81 Q72 85 76 81', null, ink, 2.3);
+    shape(ctx, 'M65 30 L61 21 L66 15 H78 L83 21 L79 30Z', frame, ink, 2.8);
+    oval(ctx, 72, 21, 4.6, 4.6, awakened ? '#eaff9b' : '#80e3c2');
+    shape(ctx, 'M63 104 H67 M71 104 H73 M77 104 H81 M68 111 H76', null, awakened ? '#d9ffae' : '#a9e3be', 2.4);
+    if (awakened) {
+      shape(ctx, 'M18 113 Q33 127 56 129 M88 129 Q112 127 126 113', null, '#e1fff4', 2.5);
+      glint(ctx, 113, 120, 4, '#eaffd0');
+    }
+  }
+
+  function paintFrostLord(ctx, awakened) {
+    const ink = '#201938';
+    const stone = gradient(ctx, 42, 130, '#656292', '#44345c', '#262449');
+    const skin = gradient(ctx, 53, 96, '#fff2ff', '#c4b8ff', '#9087da');
+    const gold = gradient(ctx, 18, 117, '#ffe5a0', '#dd9c65', '#8d6487');
+    if (awakened) {
+      shape(ctx, 'M69 4 L83 27 L78 36 L88 57 L81 66 L90 83 L78 108 L69 137 L60 113 L65 93 L53 73 L61 60 L54 48 L66 29Z', '#9866e68c');
+      shape(ctx, 'M72 4 L78 18 L70 32 L82 51 L75 62 L81 78 L69 101 L75 114 L68 136 L63 116 L67 99 L62 81 L68 67 L61 50 L71 32 L66 21Z', '#d9a8ff');
+      glint(ctx, 19, 40, 6, '#ffd5ab');
+      glint(ctx, 125, 61, 8, '#ffd5ab');
+    }
+    shape(ctx, 'M67 54 L51 46 L33 58 L24 86 L12 113 L33 109 L37 125 L57 120 L68 132 L85 124 L101 129 L109 110 L132 115 L119 93 L112 63 L91 47Z', stone, ink, 3.5);
+    shape(ctx, 'M24 111 L39 93 L48 94 L38 112 L40 122 M105 120 L107 111 L97 94 L105 92 L119 109', null, awakened ? '#ba8bff' : '#786696', 3);
+    shape(ctx, 'M33 87 L42 79 L53 84 L48 96 L35 97Z M92 84 L103 78 L113 89 L108 98 L96 95Z', gold, ink, 2.7);
+    shape(ctx, 'M40 81 Q36 59 47 45 Q59 33 72 35 Q90 32 99 47 Q109 61 104 81 Q100 96 87 101 L72 107 L57 101 Q43 97 40 81Z', stone, ink, 3.4);
+    shape(ctx, 'M47 74 Q48 58 61 53 Q70 50 77 56 Q85 53 95 60 Q101 68 96 85 Q90 96 78 98 Q60 100 51 88Z', skin, ink, 2.7);
+    face(ctx, 72, 76, ink, '#fffaee');
+    shape(ctx, 'M47 61 L36 43 L38 22 L57 34 L64 29 L58 46 L61 54Z M84 53 L88 43 L83 29 L91 34 L107 22 L109 44 L98 61Z', gold, ink, 3);
+    shape(ctx, 'M43 32 L46 43 L52 48 M101 32 L98 43 L92 48', null, '#fff1be', 2.2);
+    if (awakened) {
+      shape(ctx, 'M72 11 L83 29 L73 38 L63 30Z', '#f3bbff', '#683174', 2.3);
+      shape(ctx, 'M49 102 L60 90 L69 100 L61 113 L67 123 L48 119Z M94 102 L84 90 L75 100 L82 113 L77 123 L95 119Z', gold, ink, 2.8);
+      shape(ctx, 'M74 98 L69 110 L75 118 L71 129', null, '#fbdaff', 3);
+    } else {
+      shape(ctx, 'M72 32 L81 43 L73 53 L63 43Z', '#a890ef', '#62417f', 2.4);
+      shape(ctx, 'M72 94 L86 105 L72 124 L58 105Z', gold, ink, 2.8);
+      shape(ctx, 'M73 99 L68 107 L74 111 L70 118', null, '#6d476d', 2.4);
+    }
+  }
+
+  const painters = {frostity: paintFrostity, glacierity: paintGlacierity, ancientfrostlord: paintFrostLord};
 
   function paint(ctx, key, phase) {
-    const awakened = phase === 2;
-    const [light, color, shade, armor] = palettes[key];
-    const ink = '#101d3c';
-    ctx.translate(72, 72);
-
-    function oval(x, y, radiusX, radiusY, fill) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-
-    function polygon(points, fill, stroke = ink, width = 2.6) {
-      ctx.beginPath();
-      for (const [x, y] of points) ctx.lineTo(x, y);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      if (stroke) {
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = width;
-        ctx.strokeStyle = stroke;
-        ctx.stroke();
-      }
-    }
-
-    function ice(x, y, width, height, tilt) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(tilt);
-      const edge = width * .49;
-      polygon([[0, -height], [edge, -height * .38], [edge, height * .28], [0, height * .44], [-edge, height * .28], [-edge, -height * .38]], color);
-      polygon([[0, -height], [edge, -height * .38], [edge, height * .28], [0, height * .44]], shade, null);
-      polygon([[0, -height * .82], [-edge * .73, -height * .35], [0, -height * .18]], light, null);
-      ctx.restore();
-    }
-
-    function sparkle(x, y, radius) {
-      polygon([[x, y - radius], [x + 1.3, y - 1.3], [x + radius, y], [x + 1.3, y + 1.3],
-        [x, y + radius], [x - 1.3, y + 1.3], [x - radius, y], [x - 1.3, y - 1.3]], light, null);
-    }
-
-    oval(0, 56, 49, 5, '#101d3c66');
-    if (awakened) {
-      const halo = ctx.createRadialGradient(0, -8, 30, 0, -8, 69);
-      halo.addColorStop(0, shade);
-      halo.addColorStop(.63, color + '99');
-      halo.addColorStop(1, color + '00');
-      oval(0, -8, 70, 64, halo);
-      ctx.beginPath();
-      ctx.ellipse(0, 7, 61, 38, -.38, 0, Math.PI * 2);
-      ctx.strokeStyle = light;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      sparkle(-56, -24, 5);
-      sparkle(58, 19, 7);
-    }
-
-    if (key === 'frostity') {
-      polygon([[-41, 17], [-47, 37], [-30, 49], [25, 48], [44, 30], [37, 16]], armor);
-      ice(-34, -21, 17, awakened ? 36 : 25, -.40);
-      ice(32, -21, 18, awakened ? 32 : 23, .29);
-      ice(6, -30, 21, awakened ? 35 : 30, .18);
-    } else if (key === 'glacierity') {
-      polygon([[-45, 4], [-58, 24], [-44, 45], [-11, 48], [15, 48], [46, 44], [59, 24], [42, 4]], armor);
-      ice(-47, 14, 20, awakened ? 37 : 26, -.45);
-      ice(47, 14, 20, awakened ? 37 : 26, .45);
-      ice(-22, -28, 21, 27, -.3);
-      ice(17, -31, 24, awakened ? 39 : 31, .16);
-    } else {
-      polygon([[-39, 5], [-53, 33], [-42, 52], [-5, 43], [4, 52], [39, 55], [56, 33], [38, 5]], armor);
-      polygon([[-42, 27], [-32, 36], [0, 42], [31, 36], [40, 26], [47, 32], [33, 49], [0, 52], [-33, 49], [-49, 33]], color);
-      ice(-41, 12, 14, awakened ? 29 : 21, -.68);
-      ice(42, 12, 14, awakened ? 29 : 21, .68);
-    }
-
-    oval(0, 1, 44, 42, ink);
-    const surface = ctx.createRadialGradient(-14, -19, 4, 0, 3, 51);
-    surface.addColorStop(0, light);
-    surface.addColorStop(.42, color);
-    surface.addColorStop(1, shade);
-    oval(0, 0, 40, 38, surface);
-    ctx.beginPath();
-    ctx.arc(-2, 1, 34, 3.6, 4.72);
-    ctx.strokeStyle = light + 'a6';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    if (key === 'ancientfrostlord') {
-      polygon([[-35, -18], [-43, -45], [-25, -35], [-12, -52], [-1, -39],
-        [13, -55], [25, -36], [42, -46], [35, -18]], '#b39772');
-      polygon([[-32, -22], [-38, -38], [-22, -30], [-13, -45], [-2, -32],
-        [11, -46], [24, -30], [36, -38], [32, -22]], '#eee1ae', null);
-      ice(1, -28, 11, awakened ? 24 : 13, 0);
-      polygon([[-17, 21], [0, 28], [17, 21], [10, 32], [0, 38], [-10, 32]], light, null);
-    } else if (key === 'glacierity') {
-      polygon([[-39, -8], [-28, -24], [25, -24], [39, -9], [28, -13], [0, -16], [-27, -13]], armor);
-      ice(0, -18, 10, 16, 0);
-    }
-
-    for (const side of [-1, 1]) {
-      const x = side * 15;
-      oval(x, 0, awakened ? 5.8 : 4.7, awakened ? 7.3 : 6.4, ink);
-      oval(x - 1, -2, 1.6, 1.9, awakened ? light : '#fff');
-      oval(side * 25, 11, 4.3, 2.2, '#f8b3d0');
-    }
-    ctx.beginPath();
-    ctx.moveTo(-9, 14);
-    ctx.quadraticCurveTo(0, awakened ? 26 : 21, 9, 14);
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-
-    if (key === 'frostity') {
-      polygon([[-26, 26], [-9, 31], [15, 30], [33, 22], [26, 37], [12, 42], [-17, 41], [-33, 34]], armor);
-      polygon([[13, 37], [25, 32], [34, 48], [23, 45], [16, 52]], color);
-      sparkle(23, 37, 4.5);
-    } else {
-      sparkle(0, 46, 5);
-    }
+    oval(ctx, 72, 128, 52, 6, '#0f1d3955');
+    painters[key](ctx, phase === 2);
   }
 
   function register() {

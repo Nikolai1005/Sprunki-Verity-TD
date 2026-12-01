@@ -144,11 +144,14 @@
 .winter-hero[data-chapter="holiday"] .winter-dates {color:#ffdf9e}
 #winter-dashboard h2,.winter-hero h2 {margin:0;font:900 clamp(30px, 5vw, 55px)/.99 Nunito,system-ui,sans-serif;letter-spacing:-.045em;text-wrap:balance}
 .winter-hero-copy p:last-child {margin:10px 0 0;color:#e5f2fa;font-size:1rem;font-weight:700;text-wrap:pretty}
-.winter-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0;padding:9px clamp(12px,3vw,26px);border-bottom:1px solid var(--ws-border);background:var(--ws-background)}
+.winter-topline {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px clamp(12px,3vw,26px);border-bottom:1px solid var(--ws-border)}
+.winter-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:0 1 540px;min-width:0}
+.winter-topline:not([data-chapter="holiday"]) .winter-nav {grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:260px}
 #winter-dashboard .winter-nav button {display:flex;align-items:center;justify-content:center;gap:7px;padding-inline:5px}
+#winter-dashboard .winter-nav button[hidden] {display:none}
 .winter-nav button span {color:var(--ws-accent);line-height:1}
 #winter-dashboard .winter-nav button[aria-current] {border-color:var(--ws-accent);box-shadow:inset 0 -2px 0 var(--ws-accent);color:var(--ws-accent)}
-.winter-wallets {display:flex;justify-content:flex-end;margin:0;padding:9px clamp(12px,3vw,26px) 0}
+.winter-wallets {display:flex;justify-content:flex-end;flex:none}
 .winter-wallet {display:flex;gap:9px;align-items:baseline;padding:3px 10px;border:1px solid var(--ws-border);border-radius:20px;background:var(--ws-surface);color:var(--ws-muted);font-size:.875rem;font-weight:800}
 .winter-wallet b {color:var(--ws-accent);font-size:1.125rem}
 .winter-content {padding:10px clamp(12px,3vw,26px) 25px}
@@ -173,15 +176,17 @@
 }
 .winter-goal-symbol {display:grid;place-items:center;width:45px;height:45px;border:1px solid var(--ws-border);border-radius:13px;background:var(--ws-background);color:var(--ws-accent);font-size:24px}
 .winter-goal h3 {margin-bottom:5px;text-wrap:balance}
+.winter-goal .winter-goal-heading {margin-bottom:3px;color:var(--ws-accent);font-size:.875rem;font-weight:850}
 .winter-goal .winter-goal-reward {color:var(--ws-accent);font-size:.875rem}
 .winter-goal-progress {display:flex;align-items:center;gap:10px;margin-top:10px}
 .winter-goal-progress strong {white-space:nowrap;color:var(--ws-accent);font-size:.875rem}
 .winter-goal-actions {display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .winter-goal-extra {grid-column:2 / -1}
 .winter-goal-extra .winter-earn {margin:0;padding:0;border:0;background:transparent;font-size:.875rem}
-.winter-battle-options {display:grid;gap:8px;min-width:0;border-top:1px solid var(--ws-border);padding-top:9px}
+.winter-battle-options {display:grid;gap:6px;min-width:0;border-top:1px solid var(--ws-border);padding-top:8px}
 .winter-goal .winter-battle-reward {margin:0;color:var(--ws-accent);font-size:.875rem;font-weight:850}
-.winter-options summary {font-size:.875rem}
+.winter-options .winter-battle-reward {margin-top:7px}
+#winter-dashboard :is(.winter-options,.winter-earn) summary {min-height:44px;align-content:center;font-size:.875rem}
 .winter-choice-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .winter-choice-row label,.winter-friend-row label {display:grid;gap:3px;min-width:0;color:var(--ws-muted);font-size:.875rem}
 .winter-choice-row select,.winter-friend-row select {width:100%;padding:5px 8px}
@@ -195,6 +200,10 @@
 .winter-feature .winter-kicker {color:var(--ws-accent);font-size:.875rem;font-weight:850}
 .winter-feature small {display:block;margin-top:8px;color:var(--ws-muted)}
 .winter-feature-text button {margin-top:11px}
+#winter-dashboard[data-view="station"] .winter-hero {min-height:clamp(125px,20vw,165px)}
+#winter-dashboard[data-view="station"] .winter-goal {grid-template-columns:auto minmax(0,1fr);align-items:start}
+#winter-dashboard[data-view="station"] .winter-goal-actions {grid-column:2 / -1;flex-direction:row;flex-wrap:wrap}
+#winter-dashboard[data-view="station"] .winter-goal-actions .winter-action {min-width:184px}
 .winter-unit-guide {
   margin:0 0 16px;
   border:1px solid #6ca9ca;
@@ -220,6 +229,8 @@
 .winter-unit-guide[open] summary::after {transform:rotate(180deg)}
 .winter-unit-guide summary:focus-visible {outline:2px solid #ccf4ff;outline-offset:2px}
 .winter-unit-guide summary small {display:block;color:#b9daef;font-weight:750;font-size:.875rem}
+.winter-unit-guide summary strong {display:block;line-height:1.26}
+.winter-unit-guide summary .winter-guide-label {flex:none;color:#b0f1ff;font-size:.875rem;text-align:right}
 .winter-units-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 10px 10px}
 .winter-unit {
   display:flex;
@@ -235,7 +246,7 @@
 .winter-unit-name h4 {margin:0}
 .winter-unit-name span {color:var(--unit-accent);font-size:.875rem;font-weight:850}
 .winter-unit-phases {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.winter-unit figure {display:grid;justify-items:center;align-content:start;gap:6px;margin:0;padding:7px 5px;border:1px solid #507496;border-radius:8px;background:#0d1d30;text-align:center}
+.winter-unit figure {display:grid;justify-items:center;align-content:start;gap:6px;margin:0;padding:7px 5px;border:1px solid #507496;border-radius:8px;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--unit-accent) 15%,#0d1d30),#0d1d30 78%);text-align:center}
 .winter-unit figure img {display:block;max-width:100%;height:auto;margin-right:0!important}
 .winter-unit figcaption {min-width:0;color:#d9ebf7;font-size:.8125rem;line-height:1.35;overflow-wrap:anywhere}
 .winter-unit figcaption b {display:block;margin-bottom:4px;color:#eaf9ff}
@@ -302,6 +313,9 @@
   .winter-goal-actions {grid-column:1 / -1;flex-flow:row wrap}
   .winter-goal-actions button {flex:1 0 max-content}
   .winter-goal-extra {grid-column:1 / -1}
+  #winter-dashboard[data-view="station"] .winter-goal-actions {grid-column:1 / -1}
+  .winter-topline[data-chapter="holiday"] {align-items:stretch;flex-direction:column}
+  .winter-topline[data-chapter="holiday"] .winter-nav {flex-basis:auto}
 }
 @media (max-width:460px){
   #winter-dashboard {width:calc(100% - 12px);max-height:calc(100% - 12px);border-radius:13px}
@@ -312,13 +326,23 @@
   .winter-hero-copy p:last-child {font-size:.875rem}
   .winter-hero-art {object-position:62% center}
   .winter-hero::after {background:linear-gradient(90deg,#071222f3 0%,#0b192ac9 45%,#0a192c22 96%),linear-gradient(0deg,#061326b0,transparent 65%)}
-  .winter-nav {gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.32fr);padding-inline:7px}
+  .winter-topline {gap:6px;padding:6px 8px}
+  .winter-nav {gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .winter-wallets {max-width:44%}
+  .winter-topline[data-chapter="holiday"] .winter-wallets {max-width:none}
+  .winter-wallet {gap:5px;align-items:center;padding:3px 7px;font-size:.8125rem;line-height:1.15}
   #winter-dashboard .winter-nav button {min-width:0;padding:4px 2px;font-size:.8125rem}
   .winter-nav button span {display:none}
   .winter-goal {gap:8px;padding:11px}
   .winter-goal-symbol {width:34px;height:34px;font-size:19px}
   .winter-goal h3 {font-size:1.28rem}
   .winter-goal-copy p {font-size:.9375rem}
+  #winter-dashboard[data-view="station"] .winter-hero {min-height:105px;align-items:center}
+  #winter-dashboard[data-view="station"] .winter-hero-blurb {display:none}
+  #winter-dashboard[data-view="station"] .winter-hero-copy {max-width:80%}
+  #winter-dashboard[data-view="station"] .winter-goal-actions .winter-action {width:100%}
+  #winter-dashboard .winter-unit-guide summary {padding-inline:9px;gap:8px}
+  .winter-unit-guide summary .winter-guide-label {max-width:65px;font-size:.8125rem}
   .winter-feature {grid-template-columns:1fr}
   .winter-feature canvas {min-height:0;height:125px}
   .winter-feature .winter-feature-text {padding:12px 13px}
@@ -328,6 +352,10 @@
   .winter-hero {min-height:124px}
   .winter-hero-copy {max-width:95%}
   .winter-hero-copy p:last-child {margin-top:6px}
+  #winter-dashboard[data-view="station"] .winter-hero {min-height:86px;padding-block:8px}
+  #winter-dashboard[data-view="station"] .winter-hero h2 {font-size:clamp(22px,8.4vw,27px)}
+  #winter-dashboard[data-view="station"] .winter-goal {grid-template-columns:1fr}
+  #winter-dashboard[data-view="station"] .winter-goal-symbol {display:none}
   .winter-card-grid {grid-template-columns:1fr}
 }
 #winter-story {
