@@ -29,6 +29,7 @@
     const result = originalEnd.apply(this, arguments);
     if (outcome !== 2 || !match?.winterRound || match.tester || match.adminTest || match.guest ||
         match.wave !== ROUND_WAVES[match.key]) return result;
+    if (match.winterRound.chapter === 'winter' && window.IceExpeditionUI) return result;
 
     WinterProgress.recordVictory(match.winterRound).then(reward => {
       if (G !== match || cur !== 'game' || !reward?.message) return;

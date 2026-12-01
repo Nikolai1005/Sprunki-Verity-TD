@@ -6,9 +6,9 @@
     holiday: ['Сердце праздника', '15 декабря – 10 января', 'Золотая звезда на вершине ёлки ждёт, когда Верития зажжёт её вместе.'],
     closed: ['Зимний архив', '1 декабря – 10 января', 'Рассмотри находки, собранные за зимние главы.']
   };
-  const areas = {tree: 'Ёлка', workshop: 'Подарки', station: 'Станция', museum: 'Музей'};
+  const areas = {tree: 'Ёлка', workshop: 'Подарки', station: 'Станция', amber: 'Магазин янтаря', museum: 'Музей'};
   const returnLabels = {station:'Вернуться на станцию', tree:'Вернуться к ёлке', workshop:'Вернуться в мастерскую'};
-  const areaIcons = {station: '❄', museum: '◇', tree: '✦', workshop: '🎁'};
+  const areaIcons = {station: '❄', amber: '◆', museum: '◇', tree: '✦', workshop: '🎁'};
   const rarities = {common: '#a9edf6', rare: '#88a8ff', epic: '#c6adff', legendary: '#ffda8c', mythic: '#ff9fd4', secret: '#84edc7'};
   const artifactArt = ['coins', 'crown', 'staff', 'mechanism', 'heart', 'crystal'];
   const fieldNotes = {
@@ -542,7 +542,7 @@
   const stories = {
     winter:[
       ['Огонёк подо льдом', 'Админити: «Вчера здесь была обычная тропа. Сегодня под озером горит свет. Посмотри, кто оставил эти следы…»'],
-      ['Первая находка', 'Админити: «Подо льдом видно монету древних Верити. Победи Шумов в обычном бою и принеси осколки на станцию. С этой монеты начнём».']
+      ['Янтарный след', 'Админити: «На карте четыре области. Начни с Пещеры исследователей. За каждый пройденный этап получишь янтарь, а за финалы откроются новые Верити и находки для музея».']
     ],
     holiday:[
       ['Подо льдом', 'Админити бережно нагревает последний кристалл. Внутри, рядом с символом древних Верити, вспыхивает золотая звезда.'],
@@ -612,12 +612,14 @@
     const [heading,date]=labels[chapter];
     const state=api.getState();
     const found=ownedCount(state);
+    const expeditions=window.IceExpeditionsProgress?.state();
+    const cleared=Object.keys(expeditions?.completed||{}).length;
     for(const button of entryButtons) {
       button.dataset.chapter=chapter;
       button.hidden=!preview&&chapter==='closed'&&!found;
       button.querySelector('strong').textContent=heading;
       button.querySelector('small').textContent=chapter==='closed'?'Открыть зимний архив':chapter==='winter'?
-        (found?'Продолжить экспедицию · '+found+' / '+api.artifacts.length+' находок':'Открыть экспедицию · '+date):'Открыть зимний ивент · '+date;
+        (cleared?'Продолжить экспедицию · '+cleared+' из 12 этапов':'Открыть экспедиции · '+date):'Открыть зимний ивент · '+date;
       button.querySelector('.winter-entry-snow').textContent=chapter==='holiday'?'✦':'❄';
       const art=button.querySelector('canvas');
       if(art) {
@@ -633,11 +635,15 @@
 
   function render() {
     const api=window.WinterProgress, chapter=api.chapter(), state=api.getState();
+    const iceUI=window.IceExpeditionUI;
+    const isIce=Boolean(iceUI&&window.IceExpeditionsProgress)&&(chapter!=='holiday'||['station','museum','amber'].includes(tab));
+    const expeditionState=isIce?window.IceExpeditionsProgress.state():null;
     if(chapter!=='holiday'&&(tab==='tree'||tab==='workshop'))tab=routeForChapter(chapter);
-    const [title, dates, blurb]=labels[chapter];
-    const displayChapter=chapter==='holiday'?'holiday':'winter';
+    const [title, dates, blurb]=labels[isIce&&chapter==='holiday'?'winter':chapter];
+    const displayChapter=chapter==='holiday'&&!isIce?'holiday':'winter';
     const theme=tab==='tree'||tab==='workshop'||(tab==='museum'&&chapter==='holiday')?'holiday':'winter';
     dashboard.dataset.theme=theme;
+    dashboard.dataset.ice=String(isIce);
     dashboard.dataset.view=tab;
     dashboard.querySelector('.winter-hero').dataset.chapter=displayChapter;
     dashboard.querySelector('#winter-dashboard-title').textContent=title;
@@ -652,18 +658,23 @@
     const topline=dashboard.querySelector('.winter-topline');
     topline.dataset.chapter=chapter;
     topline.querySelectorAll('.winter-nav [data-winter-action="tab"]').forEach(button=>{
-      button.hidden=chapter!=='holiday'&&(button.dataset.id==='tree'||button.dataset.id==='workshop');
+      const {id}=button.dataset;
+      button.hidden=chapter!=='holiday'?(id==='tree'||id==='workshop'||id==='amber'&&!isIce):id==='amber'&&!window.IceExpeditionUI;
+      if(id==='station')button.lastChild.textContent=iceUI?'Экспедиции':'Станция';
       if(button.dataset.id===tab)button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     });
     dashboard.querySelectorAll('[data-winter-action="chapter"]').forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.id===chapterSelection));
     });
-    dashboard.querySelector('.winter-wallets').innerHTML=theme==='holiday'?
+    dashboard.querySelector('.winter-wallets').innerHTML=isIce?
+      '<div class="winter-wallet" data-currency="amber"><span>◆ Янтарь</span><b>'+fmt(expeditionState.amber)+'</b></div>'+
+      '<div class="winter-wallet" data-currency="crystal"><span>❅ Кристаллы</span><b>'+fmt(expeditionState.crystals)+'</b></div>':theme==='holiday'?
       '<div class="winter-wallet" data-currency="energy"><span>Энергия для подарков</span><b>'+fmt(state.energy)+'</b></div>':
       '<div class="winter-wallet"><span>Ледяные осколки</span><b>'+fmt(state.shards)+'</b></div>';
     const sections={station,museum,tree,workshop};
     const content=dashboard.querySelector('.winter-content');
+    window.IceExpeditionCave?.dispose();
     const openPanels=[...content.querySelectorAll('details[open][data-winter-panel]')].map(node=>node.dataset.winterPanel);
     const focused=content.contains(document.activeElement)?document.activeElement:null;
     const targetId=focused?.dataset?.id;
@@ -671,7 +682,10 @@
     const targetSelect=focused?.dataset?.winterSelect;
     const targetPanel=focused?.closest('details[data-winter-panel]')?.dataset.winterPanel;
     const sameView=content.dataset.view===chapter+'-'+tab;
-    content.innerHTML=sections[tab](state,chapter);
+    if(isIce) {
+      const legacy=()=>ownedCount(state)||state.shards?museum(state)+(state.shards?station(state,'legacy'):''):'';
+      content.innerHTML=tab==='station'?iceUI.expedition(expeditionState,chapter):tab==='amber'?iceUI.shop(expeditionState,chapter):iceUI.museum(expeditionState,legacy());
+    } else content.innerHTML=sections[tab](state,chapter);
     content.dataset.view=chapter+'-'+tab;
     if(sameView) {
       for(const panel of openPanels) {
@@ -687,6 +701,7 @@
       (match||content.querySelector('.winter-goal button'))?.focus({preventScroll:true});
     }
     drawArt(content);
+    if(isIce)iceUI.mountContent(content);
   }
 
   function open(wanted) {
@@ -722,6 +737,9 @@
       if(kind==='battleMap')battleMap=select.value;
       else battleMode=select.value;
       dashboard.querySelector('.winter-battle-reward').textContent=battlePayout(window.WinterProgress.chapter());
+    } else if(kind==='iceMuseum') {
+      window.IceExpeditionUI.visitMuseum(select.value);
+      render();
     } else if(kind==='museum') {
       museumOwner=select.value;
       render();
@@ -742,6 +760,11 @@
     const {winterAction:action,id}=button.dataset;
     if(action==='back')return dashboard.close();
     if(action==='chapter')return selectChapter(id);
+    if(action.startsWith('ice-')&&window.IceExpeditionUI) {
+      const content=dashboard.querySelector('.winter-content');
+      return window.IceExpeditionUI.perform(action.slice(4),id,content,{refresh:render,announce,intro:()=>openStory('winter'),
+        close:()=>dashboard.close(),reopen:()=>open('station')});
+    }
     if(action==='tab') {
       tab=id;
       announce('');
@@ -893,6 +916,7 @@
       picker.querySelector('summary').focus({preventScroll:true});
     });
     dashboard.addEventListener('close',()=>{
+      window.IceExpeditionCave?.dispose();
       if(cur==='menu'||cur==='lobby')entryButtons.find(button=>button.getClientRects().length)?.focus();
     });
     document.body.append(dashboard);
@@ -921,6 +945,14 @@
     window.addEventListener('winterchange',()=>{
       entries();
       if(dashboard.open&&!busy)render();
+    });
+    const updateIce=()=>{entries();if(dashboard.open&&!busy&&dashboard.dataset.ice==='true')render();};
+    window.IceExpeditionsProgress?.subscribe(updateIce);
+    window.IceExpeditionsBattle?.subscribe(updateIce);
+    window.IceExpeditionsBattle?.onReturn(data=>{
+      window.IceExpeditionUI?.setResult(data);
+      open('station');
+      if(data?.wantCave)window.IceExpeditionCave?.openScene(true);
     });
   }
 

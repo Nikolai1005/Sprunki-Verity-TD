@@ -710,6 +710,8 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 <link rel="stylesheet" href="winter-ui.css?v=5">
+<link rel="stylesheet" href="winter-expeditions.css?v=1">
+<link rel="stylesheet" href="winter-expeditions-cave.css?v=1">
 <link rel="stylesheet" href="winter-party.css?v=3">
 </head><body><div class="w">
 <header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">Зимний тест</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div class="row" style="margin:0"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
@@ -891,7 +893,7 @@ body.ap-arena #modal {z-index:500}
   <div id="past-archive" hidden></div>
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
-<script src="winter-units.js?v=3"></script>
+<script src="winter-units.js?v=4"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.80.3"></script>
 <script src="adminity-units.js?v=1.82"></script>
@@ -964,6 +966,7 @@ function save(){
      if(rewardHistoryChanged(snapshot,previous))return false;
      if(window.WinterProgress?.conflicts(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
+      window.IceExpeditionsProgress?.mergeRewards(M,snapshot);
    }
    var text=JSON.stringify(M);
    localStorage.setItem(winterPreviewKey('vtd'),text);
@@ -1128,7 +1131,7 @@ function upd(dt){
    if(G.sp<=0){
      G.sp=G.boss?1.4:.8;
      G.q--;
-     const boss=G.boss&&G.q===0;
+     const boss=G.iceExpedition?IceExpeditionsBattle.spawnBoss():G.boss&&G.q===0;
      G.en.push(createWaveEnemy(boss?'walker':pick(),boss));
    }
  }
@@ -1136,10 +1139,10 @@ function upd(dt){
  }
  if(G.past)PastMachine.tickTowers(dt);
  window.BossityBattle?.tick(dt);
- G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.k==='cashity')return;if(u.curse>0){u.curse-=dt;return}if(u.k=='lord'&&P2){u.it=(u.it||0)+dt;if(u.it>6){u.it=0;var os=G.units.filter(function(o){return o!==u&&Math.hypot(o.x-u.x,o.y-u.y)<160});if(os.length){var o=os[Math.floor(Math.random()*os.length)];if(Math.random()<.8)o.inf=8;else o.deb=5}}}u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
- if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.po||e.boss||inv(e))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
+ G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.iceLock>0||u.k==='cashity'||WinterUnits.canAttack?.(u)===false)return;if(u.curse>0){u.curse-=dt;return}if(u.k=='lord'&&P2){u.it=(u.it||0)+dt;if(u.it>6){u.it=0;var os=G.units.filter(function(o){return o!==u&&Math.hypot(o.x-u.x,o.y-u.y)<160});if(os.length){var o=os[Math.floor(Math.random()*os.length)];if(Math.random()<.8)o.inf=8;else o.deb=5}}}u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
+ if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.po||e.boss||inv(e)||(G.iceExpedition&&e.dead))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
-  G.en.forEach(function(e){if(e.po||(e.dead&&(u.k==='hacketurkity'||u.k==='futurity'||u.k==='1x1xty'||AdminityShop.units[u.k]||VAULT_TD_UNITS[u.k]||TicketLimitedUnits[u.k]||WinterUnits.units[u.k]))||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
+  G.en.forEach(function(e){if(e.po||(e.dead&&(G.iceExpedition||u.k==='hacketurkity'||u.k==='futurity'||u.k==='1x1xty'||AdminityShop.units[u.k]||VAULT_TD_UNITS[u.k]||TicketLimitedUnits[u.k]||WinterUnits.units[u.k]))||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
   G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){if(u.n%4==0)d*=2.5;if(P2)aoe(p[0],p[1],50,d);else hit(tg,d)}
   else if(u.k=='simonity')simonityAttack(u,tg,d,p,P2);
@@ -1175,16 +1178,16 @@ function upd(dt){
   else hit(tg,d);
   apElementAttack(u,p,d);
  });
- G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead&&(G.past||G.key==='harvest'||e.ty==='adminBoss'))return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
-  if(e.dead&&(G.key==='harvest'||e.ty==='adminBoss'))return;
+ G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead&&(G.iceExpedition||G.past||G.key==='harvest'||e.ty==='adminBoss'))return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
+  if(e.dead&&(G.iceExpedition||G.key==='harvest'||e.ty==='adminBoss'))return;
   var sk=e.ty==='adminBoss'?0:G.d.boss.sk;if(e.boss){if(e.thBoss)thBossThink(e);if(sk==4)king(e,dt);if((sk==1||sk==3)&&!(e.nul>0))e.hp=Math.min(e.max,e.hp+25*dt);e.bt+=dt;if(sk==3&&e.bt>5){e.bt=0;G.en.push(mk('runner',e.d),mk('runner',e.d))}}
   if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
   if(e.stun>0){e.stun-=dt;return}
-  var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;e.d+=e.v*WinterUnits.slow(e,G,Math.min(s,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt)))*rg*dt*thMoveFactor();if(e.d>=tot){e.dead=1;G.lives-=e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
+  var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;e.d+=e.v*WinterUnits.slow(e,G,Math.min(s,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt)))*rg*dt*thMoveFactor()*(G.iceExpedition?1+(e.iceHaste||0):1);if(e.d>=tot){e.dead=1;G.lives-=G.iceExpedition?IceExpeditionsBattle.leakDamage(e):e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
  G.en=G.en.filter(function(e){return!e.dead});G.shots=G.shots.filter(function(s){return(s.t-=dt)>0});
  if(G.past){PastMachine.update(dt);hud();return}
- if(G.god&&G.lives<1)G.lives=1;if(G.lives<=0){G.lives=0;if(G.key=='harvest'){thLose();hud();return}M.bank+=Math.floor(G.coins/2);return endGame(1,'База пала. Половина монет ушла в банк.')}
- if(G.run&&G.q==0&&!G.en.length&&!G.adminSpawns?.length){if(G.key=='harvest'){thClear();hud();return}G.run=false;G.next=6;G.coins+=60;AdminityShop.pay(G);M.seeds+=5;M.bank+=Math.round(80*G.d.bm)*(typeof prOn=='function'&&prOn()?2:1);if(G.key=='hw'){addCandy(10);bpTrack('waves',1);bpAdd(8)}if(G.key=='hk'&&G.wave<10)hkWave();if(G.key=='pr')prAdd(8,1);
+ if(G.god&&G.lives<1)G.lives=1;if(G.lives<=0){G.lives=0;if(G.iceExpedition)return IceExpeditionsBattle.finish(1);if(G.key=='harvest'){thLose();hud();return}M.bank+=Math.floor(G.coins/2);return endGame(1,'База пала. Половина монет ушла в банк.')}
+ if(G.run&&G.q==0&&!G.en.length&&!G.adminSpawns?.length){if(G.iceExpedition){IceExpeditionsBattle.waveCleared();hud();return}if(G.key=='harvest'){thClear();hud();return}G.run=false;G.next=6;G.coins+=60;AdminityShop.pay(G);M.seeds+=5;M.bank+=Math.round(80*G.d.bm)*(typeof prOn=='function'&&prOn()?2:1);if(G.key=='hw'){addCandy(10);bpTrack('waves',1);bpAdd(8)}if(G.key=='hk'&&G.wave<10)hkWave();if(G.key=='pr')prAdd(8,1);
   if(G.tester&&G.wave>=G.tester.waves)return endGame(2,'Тест пройден.');
   if(!G.tester&&G.wave>=battleWaveLimit()&&G.key!='inf'){M.done[G.key]=1;if(G.key=='hw'){addCandy(150);M.hq.wins++;bpAdd(100)}M.bank+=Math.floor(500*G.d.bm+G.coins);endGame(2,G.key=='hw'?'Тыквенный Король повержен! +150 🍬. Загляни во вкладку «Хэллоуин».':'Победа! Бонус в банк. Загляни в лобби за новыми Верити.')}else{save();say('Волна пройдена: +60 монет, +5 семечек.');if(G.key=='inf'&&!G.tester)infClear()}}
  hud()}
@@ -1278,7 +1281,7 @@ function simonityAttack(unit,target,damage,point,phaseTwo){
 }
 function face(u,p2,s){var c=u.x,y=u.y-s*.3;x.fillStyle='#111';x.beginPath();x.arc(c-s*.35,y-s*.2,s*.12,0,7);x.arc(c+s*.35,y-s*.2,s*.12,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.beginPath();
  if(p2){x.moveTo(c-s*.5,y+s*.35);x.lineTo(c-s*.25,y+s*.15);x.lineTo(c,y+s*.35);x.lineTo(c+s*.25,y+s*.15);x.lineTo(c+s*.5,y+s*.35)}else x.arc(c,y+s*.05,s*.45,.2,2.9);x.stroke()}
-function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.key=='harvest')thDrawBoard();else{for(var i=0;i<16;i++)for(var j=0;j<10;j++){x.fillStyle=G.key=='hw'?((i+j)%2?'#26402a':'#2b472e'):G.key=='inf'?((i+j)%2?'#2a0d0b':'#33110e'):G.key=='hk'?((i+j)%2?'#03120a':'#05180d'):G.key=='pr'?((i+j)%2?'#2a1238':'#321642'):(G.map&&MP[G.map]?MP[G.map].g[(i+j)%2]:((i+j)%2?'#5aa646':'#63b04e'));x.fillRect(i*C,j*C,C,C)}
+function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.iceExpedition)IceExpeditionsBattle.drawBoard(x);else if(G.key=='harvest')thDrawBoard();else{for(var i=0;i<16;i++)for(var j=0;j<10;j++){x.fillStyle=G.key=='hw'?((i+j)%2?'#26402a':'#2b472e'):G.key=='inf'?((i+j)%2?'#2a0d0b':'#33110e'):G.key=='hk'?((i+j)%2?'#03120a':'#05180d'):G.key=='pr'?((i+j)%2?'#2a1238':'#321642'):(G.map&&MP[G.map]?MP[G.map].g[(i+j)%2]:((i+j)%2?'#5aa646':'#63b04e'));x.fillRect(i*C,j*C,C,C)}
  if(G.key=='inf')infGround();if(G.map)mapGround();x.lineCap='square';x.lineJoin='miter';(G.key=='pr'?[[C+4,'rgba(255,138,31,.45)'],[C,'#1a0826'],[C-8,'#3a1a10']]:G.key=='hk'?[[C+6,'rgba(57,255,106,.35)'],[C,'#010805'],[C-8,'#0a2214']]:G.key=='inf'?[[C+6,'rgba(255,70,15,.55)'],[C,'#120404'],[C-8,'#2b120c']]:G.map&&MP[G.map]?MP[G.map].road:[[C-2,'#5b3b1f'],[C-8,'#9b6b3e']]).forEach(function(s){x.strokeStyle=s[1];x.lineWidth=s[0];x.beginPath();PT.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke()});if(G.key=='hw')hwDecor();if(G.key=='inf')infDecor();if(G.key=='hk')hkDecor();if(G.key=='pr')prDecor()}
  battleTutorial.draw();
  AdminityShop.draw(x);
@@ -1293,7 +1296,7 @@ function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.key=='harvest')thDr
   if(u.k==='cadentity')drawCadentityCharge(u,p2);
  });
  G.shots.forEach(function(s){x.strokeStyle=s.col;x.lineWidth=3;x.beginPath();x.moveTo(s.a,s.b-4);x.lineTo(s.c,s.e);x.stroke()});
- G.en.forEach(function(e){var p=pos(e.d);if(G.past&&PastMachine.drawEnemy(x,e,p))return;if(e.ty==='adminBoss'){drawAdminBoss(e,p);return}var T=ET[e.ty],r=e.boss?(G.d.boss.final?38:G.d.boss.mini?28:26):T.r;if(G.key=='hw'&&hwDrawE(e,p))return;if(G.key=='harvest'){thDrawEnemy(e,p);return}x.globalAlpha=inv(e)?.3:1;if(e.boss&&G.d.boss.final){var glow=x.createRadialGradient(p[0],p[1],r*.5,p[0],p[1],r+18);glow.addColorStop(0,G.d.boss.col);glow.addColorStop(1,'transparent');x.fillStyle=glow;x.beginPath();x.arc(p[0],p[1],r+18,0,7);x.fill()}x.fillStyle=e.po?'#6a1fc2':e.boss?G.d.boss.col:(e.burn>0?'#7a2a1a':T.c);x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();
+ G.en.forEach(function(e){var p=pos(e.d);if(G.iceExpedition&&IceExpeditionsBattle.drawEnemy(x,e,p))return;if(G.past&&PastMachine.drawEnemy(x,e,p))return;if(e.ty==='adminBoss'){drawAdminBoss(e,p);return}var T=ET[e.ty],r=e.boss?(G.d.boss.final?38:G.d.boss.mini?28:26):T.r;if(G.key=='hw'&&hwDrawE(e,p))return;if(G.key=='harvest'){thDrawEnemy(e,p);return}x.globalAlpha=inv(e)?.3:1;if(e.boss&&G.d.boss.final){var glow=x.createRadialGradient(p[0],p[1],r*.5,p[0],p[1],r+18);glow.addColorStop(0,G.d.boss.col);glow.addColorStop(1,'transparent');x.fillStyle=glow;x.beginPath();x.arc(p[0],p[1],r+18,0,7);x.fill()}x.fillStyle=e.po?'#6a1fc2':e.boss?G.d.boss.col:(e.burn>0?'#7a2a1a':T.c);x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();
   x.fillStyle='#fff';x.fillRect(p[0]-r*.5,p[1]-r*.25,r*.25,r*.25);x.fillRect(p[0]+r*.25,p[1]-r*.25,r*.25,r*.25);
   if(e.boss){x.fillStyle='#ffd21f';x.fillRect(p[0]-14,p[1]-r-10,28,8);if(G.d.boss.final){x.save();x.strokeStyle='#ffd978';x.lineWidth=3;x.beginPath();x.arc(p[0],p[1],r-4,0,7);x.stroke();x.fillStyle='#fff4d2';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(Math.ceil(e.hp)+' HP',p[0],p[1]+r+13);x.restore()}}
   x.fillStyle='#000';x.fillRect(p[0]-r,p[1]-r-8,r*2,4);x.fillStyle=e.po?'#c08cff':e.boss?'#ff5a5a':'#4cd04c';x.fillRect(p[0]-r,p[1]-r-8,r*2*Math.max(0,e.hp/e.max),4);x.globalAlpha=1});
@@ -3146,7 +3149,7 @@ async function coOpen(){if(!onOk()||!M.fb||!M.fb.nick||!M.coop||!G||!coOkMode(G.
  G.coop={g:null,gn:'',hm:null};G.gc=G.d.co;G.eid=0;CO.endT=0;CO.room=ON.uid;coChip('🤝 Комната открыта · ждём друга');clearInterval(CO.iv);CO.iv=setInterval(coHostTick,500);say('Комната открыта: друзья могут подключиться через «Друзья 👥».')}catch(e){say('Нет связи с сервером: комната не открыта.')}}
 async function coClose(){clearInterval(CO.iv);CO.iv=null;var r=CO.room;CO.room=null;coChip('');if(r)try{await db('rooms/'+r,{m:'DELETE'})}catch(e){}}
 function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():undefined,adminTest:!!G.adminTest,
- guest:G.over&&G.coop?{uid:G.coop.g,joinedAt:G.coop.joinedAt}:undefined,l:G.lives,lv:G.d.lv,f:Math.round(G.fear||0),c:Math.floor(G.coins),gc:Math.floor(G.gc||0),r:G.run?1:0,nx:Math.ceil(G.next||0),ov:G.over||0,p2:G.p2?1:0,cl:G.cool>0?1:0,hn:M.fb.nick,
+ guest:G.over&&G.coop?{uid:G.coop.g,joinedAt:G.coop.joinedAt}:undefined,l:G.lives,lv:G.d.lv,f:Math.round(G.fear||0),c:Math.floor(G.coins),gc:Math.floor(G.gc||0),r:G.run?1:0,nx:Math.ceil(G.next||0),ov:G.over||0,p2:G.p2?1:0,cl:G.cool>0?1:0,hn:M.fb?.nick||'Хозяин',
  u:G.units.map(function(u){
    const row=[u.k,u.cx,u.cy,u.og?1:0,Math.round(u.x),Math.round(u.y),u.upgradeLevel||1];
    const charged=TicketLimitedBattle.charged(u,G.ticketBattleTime);
@@ -4114,7 +4117,7 @@ var NV={
 (function(){var o0=okCell;okCell=function(cx,cy,ig){if(thTableCell(cx,cy))return false;if(G&&G.sel=='pressity'&&!ig&&cx>=0&&cy>=0&&cx<16&&cy<10&&road[cx+','+cy])return!G.units.some(function(u){return u.cx==cx&&u.cy==cy});return o0(cx,cy,ig)}})();
 /* механики */
 (function(){var u0=upd;upd=function(dt){u0(dt);if(!G||G.over||G.guest)return;G.units.forEach(function(u){
- if(u.k=='pressity'){var P2=!!G.p2;u.pt=(u.pt==null?1:u.pt)-dt;if(u.pa>0)u.pa-=dt;if(u.pt<=0){u.pt=P2?1.4:2;u.pa=.3;u.n=(u.n||0)+1;var dm=70*(P2?1.6:1),hitAny=0;G.en.forEach(function(e){if(e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=C*.85){hitAny=1;G.cu=u;hit(e,e.boss?dm*.7:dm);G.cu=null;if(!e.dead){e.stun=Math.max(e.stun||0,e.boss?.2:.5);if(P2){e.pzP=3;e.pzD=Math.max(e.pzD||0,dm*.35)}}}});if(hitAny){apElementAttack(u,[u.x,u.y],dm);if(SND)tone(90,.12,'square',.05,60)}}}
+ if(u.k=='pressity'&&!(u.iceLock>0)){var P2=!!G.p2;u.pt=(u.pt==null?1:u.pt)-dt;if(u.pa>0)u.pa-=dt;if(u.pt<=0){u.pt=P2?1.4:2;u.pa=.3;u.n=(u.n||0)+1;var dm=70*(P2?1.6:1),hitAny=0;G.en.forEach(function(e){if(e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=C*.85){hitAny=1;G.cu=u;hit(e,e.boss?dm*.7:dm);G.cu=null;if(!e.dead){e.stun=Math.max(e.stun||0,e.boss?.2:.5);if(P2){e.pzP=3;e.pzD=Math.max(e.pzD||0,dm*.35)}}}});if(hitAny){apElementAttack(u,[u.x,u.y],dm);if(SND)tone(90,.12,'square',.05,60)}}}
  });G.en.forEach(function(e){if(e.pzP>0&&!e.dead){e.pzP-=dt;hit(e,e.pzD*dt)}})}})();
 (function(){var d0=draw;draw=function(){d0();if(!G)return;G.units.forEach(function(u){if(u.k!='pressity')return;var k=u.pa>0?1-Math.abs(u.pa-.15)/.15:0,P2=!!G.p2;x.save();x.translate(u.x,u.y);var gap=C*.5*(1-k)+C*.06;['L','R'].forEach(function(sd){var d=sd=='L'?-1:1;x.fillStyle='#8a929e';x.strokeStyle='#2a3038';x.lineWidth=2;x.fillRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);x.strokeRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);if(P2){x.fillStyle='#e0e8f0';for(var j=0;j<3;j++){var yy=-C*.38+j*C*.3;x.beginPath();x.moveTo(d*gap,yy);x.lineTo(d*gap-d*C*.12,yy+C*.08);x.lineTo(d*gap,yy+C*.16);x.fill()}}});
   if(k>.8){x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(0,0,C*.6,0,7);x.fill()}x.restore()});
@@ -8695,6 +8698,11 @@ function lrSceneCage(c,t){
 <script src="timeline.js?v=1.83.1"></script>
 <script src="winter-progress.js?v=2"></script>
 <script src="winter-party.js?v=3"></script>
-<script src="winter-ui.js?v=5"></script>
-<script src="winter-battle.js?v=3"></script>
+<script src="winter-expeditions-data.js?v=1"></script>
+<script src="winter-expeditions-progress.js?v=1"></script>
+<script src="winter-expeditions-cave.js?v=1"></script>
+<script src="winter-expeditions-ui.js?v=1"></script>
+<script src="winter-ui.js?v=6"></script>
+<script src="winter-battle.js?v=4"></script>
+<script src="winter-expeditions-battle.js?v=1"></script>
 </body></html>

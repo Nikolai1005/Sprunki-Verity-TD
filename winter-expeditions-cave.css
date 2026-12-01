@@ -1,0 +1,77 @@
+.ice-cave {
+  --cave-gold:#ffda9d;
+  --cave-ice:#c8f1fb;
+  margin:16px 0;
+  padding:clamp(12px,2.4vw,22px);
+  border:1px solid #78acc7;
+  border-radius:17px;
+  background:linear-gradient(137deg,#244b686b,#101f34 58%,#4633499e),#142537;
+  color:#e7f6fe;
+  scroll-margin-block:72px 16px;
+}
+.ice-cave header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 7px}
+.ice-cave header h3 {margin:0;color:#eafaff}
+.ice-cave .ice-cave-kicker {margin:0 0 2px;color:var(--cave-gold);font-size:.875rem;font-weight:850}
+.ice-cave .ice-cave-task {margin:0 0 12px;color:#d7e9f2}
+.ice-cave-play {display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,175px);gap:10px;align-items:center}
+.ice-cave-play > canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  margin:0;
+  border:1px solid #527f9a;
+  border-radius:10px;
+  background:#101f33;
+  cursor:crosshair;
+  touch-action:none;
+}
+.ice-cave-play canvas:focus-visible {outline:3px solid #c8eff9;outline-offset:3px}
+.ice-cave-tools {min-width:0;padding:7px}
+.ice-cave-tools p {margin:0 0 9px;color:#d1e6f0;font-size:.875rem;line-height:1.35}
+.ice-cave-dpad {display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:164px}
+#winter-dashboard .ice-cave-dpad button {min-width:44px;min-height:44px;padding:3px 8px;font-size:1.25rem}
+.ice-cave-dpad button[data-ice-cave="up"] {grid-column:2;grid-row:1}
+.ice-cave-dpad button[data-ice-cave="left"] {grid-column:1;grid-row:2}
+.ice-cave-dpad button[data-ice-cave="down"] {grid-column:2;grid-row:2}
+.ice-cave-dpad button[data-ice-cave="right"] {grid-column:3;grid-row:2}
+.ice-cave .ice-cave-status {margin:9px 0 0;color:#f8deb4;font-weight:750}
+.ice-cave-status:empty {display:none}
+.ice-cave-actions {display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid #5b8299}
+.ice-cave-actions p {flex:1 1 270px;margin:0;color:#dceaf2}
+.ice-cave-actions p strong {color:#ffe7b5}
+.ice-cave-actions .ice-cave-shares {flex:1 1 100%;color:#e2f2fa;font-weight:800;font-variant-numeric:tabular-nums}
+.ice-cave-shares span {margin-inline-start:1rem}
+.ice-cave-timer strong {font-variant-numeric:tabular-nums}
+#ice-cave-story {
+  width:min(660px, calc(100% - 24px));
+  max-width:none;
+  max-height:calc(100% - 24px);
+  padding:0;
+  overflow:auto;
+  border:1px solid #80b4ce;
+  border-radius:17px;
+  background:#182d44;
+  color:#ecf9ff;
+  box-shadow:0 20px 70px #080f24e0;
+  font:700 1rem/1.45 Nunito,system-ui,sans-serif;
+}
+#ice-cave-story::backdrop {background:#0b1528b8}
+#ice-cave-story > canvas {display:block;width:100%;height:auto;margin:0;border:0;border-radius:0;background:#0d192f}
+.ice-cave-story-copy {padding:clamp(13px,3vw,24px)}
+.ice-cave-story-copy h3 {margin:4px 0 7px;color:#edfaff;font-size:clamp(22px,4vw,32px);line-height:1.12}
+.ice-cave-story-copy p {margin:0 0 10px;color:#d6eaf5}
+.ice-cave-story-copy p[data-ice-scene-step] {margin:0;color:#ffdd9e;font-size:.875rem}
+.ice-cave-story-copy > div {display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin:14px 0 0}
+.ice-cave-story-copy button {min-height:44px;padding:7px 12px;border:1px solid #83aabe;border-radius:9px;background:#24466b;color:#f6fafc;font:800 .90rem Nunito,system-ui,sans-serif;cursor:pointer}
+.ice-cave-story-copy button:focus-visible {outline:3px solid #d5faff;outline-offset:2px}
+.ice-cave-story-copy button[data-ice-scene="next"] {border-color:#f7d8a2;background:#ffd795;color:#31233b}
+@media (max-width:650px) {
+  .ice-cave-play {grid-template-columns:minmax(0,1fr)}
+  .ice-cave-tools {display:flex;align-items:center;justify-content:space-between;gap:9px;padding:2px 0}
+  .ice-cave-tools p {margin:0}
+  #ice-cave-story > canvas {max-height:46dvh;object-fit:cover}
+}
+@media (max-width:350px) {
+  .ice-cave-tools {display:grid}
+  .ice-cave-dpad {justify-self:center}
+}

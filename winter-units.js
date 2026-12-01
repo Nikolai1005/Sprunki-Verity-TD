@@ -20,6 +20,11 @@
     time: [1.4, 1.7]
   };
   const shatter = { cooldown: 4.8, power: .70, bossPower: .50, stagger: .42 };
+  const mammoth = {
+    deploy: 9, recover: 20, guard: 7, walkSpeed: 115, roadRange: 110,
+    strikeRange: 30, health: [240, 300], blockRange: 23, blockLimit: 3
+  };
+  const mammothKey = 'ancientmamontity';
 
   const pct = value => Math.round(value * 100) + '%';
   const seconds = value => value.toLocaleString('ru-RU') + ' с';
@@ -35,6 +40,10 @@
     ancientfrostlord: {
       n: 'Ancient Frost Lord', rar: 'Mythic', limited: true, unique: true, cost: 510, dmg: 23, rate: 1.15, rng: 121, col: '#b7c6ff',
       d: `Раскалывает цель под действием Frostity или Glacierity. Такой выстрел наносит на ${pct(shatter.power)} больше урона обычному врагу и на ${pct(shatter.bossPower)} больше боссу, не чаще раза в ${seconds(shatter.cooldown)} на цель. Во второй фазе раскол ненадолго оглушает обычного врага. Один на команду.`
+    },
+    [mammothKey]: {
+      n: 'Ancient Mamontity', rar: 'Relic', limited: true, unique: true, cost: 665, dmg: 31, rate: 1.25, rng: mammoth.strikeRange, col: '#c4f7ff',
+      d: `Поставь рядом с дорогой (до ${mammoth.roadRange} ед.). Когда приближаются Шумы, мамонт выходит на дорогу на ${seconds(mammoth.guard)}, держит до ${mammoth.blockLimit} врагов и бьёт ледяным мечом. Боссы и летающие враги проходят. Прочность: ${mammoth.health[0]}, во второй фазе — ${mammoth.health[1]}. Если мамонт падёт, на восстановление уйдёт ${seconds(mammoth.recover)}. После обычного отхода он готов выйти через ${seconds(mammoth.deploy)}. Один на команду.`
     }
   });
 
@@ -148,7 +157,43 @@
     face(ctx, awakened, ink, {expression: 'stern', eyeColor: awakened ? '#ffdaec' : ink, teeth: '#f2defe'});
   }
 
-  const painters = {frostity: paintFrostity, glacierity: paintGlacierity, ancientfrostlord: paintFrostLord};
+  function paintMammoth(ctx, awakened) {
+    const ink = '#122746';
+    const fur = ctx.createLinearGradient(46, 45, 98, 134);
+    fur.addColorStop(0, awakened ? '#f5ffff' : '#f1faff');
+    fur.addColorStop(.52, awakened ? '#90e8fa' : '#b6dfef');
+    fur.addColorStop(1, awakened ? '#348acf' : '#699fc6');
+    const ice = awakened ? '#b5fcff' : '#d6f6ff';
+    if (awakened) {
+      oval(ctx, 71, 83, 67, 51, '#63bbef56');
+      shape(ctx, 'M12 101 L18 84 L24 97 L28 76 L37 101 M111 103 L124 80 L127 101 L132 88 L137 102', '#7edcf2', '#b8f3ff', 2.4);
+    }
+    shape(ctx, 'M19 93 Q15 72 29 60 Q49 42 79 53 Q109 47 126 78 L126 106 Q123 122 109 126 L96 126 L91 120 Q74 129 55 125 L49 132 L32 132 L27 125 L21 125 L17 118Z', fur, ink, 4.4);
+    shape(ctx, 'M20 88 L13 103 L15 116 L25 111 L31 119 L38 106 L43 113 L50 99 M104 87 L111 111 L117 103 L124 111 L131 99 L125 83', '#67aed2', ink, 3);
+    shape(ctx, 'M29 81 Q39 62 61 60 L69 64 L76 59 L87 63 L96 58 L104 64 L115 82', null, ice, 4);
+    shape(ctx, 'M36 67 L38 84 L44 71 L47 86 L54 68 M105 62 L108 82 L113 72 L118 80 L119 65', ice, '#529ec8', 2);
+    shape(ctx, 'M37 99 Q37 75 55 68 Q71 62 88 71 Q105 75 106 98 Q102 122 73 125 Q43 124 37 99Z', fur, ink, 3.8);
+    for (const x of [55, 91]) oval(ctx, x, 91, awakened ? 5.2 : 4.6, awakened ? 8.5 : 6, awakened ? '#2658a3' : ink);
+    shape(ctx, 'M45 103 C34 113 20 112 18 98 C16 121 32 128 47 114 L53 106Z M101 102 C115 112 127 111 130 96 C134 118 115 126 100 113 L94 107Z', '#fff4d8', ink, 3.3);
+    shape(ctx, 'M64 98 Q73 94 82 101 L81 114 Q80 129 63 130 Q54 128 52 122 Q51 115 56 113 Q62 111 64 116 L68 115Z', '#77b8dc', ink, 3.4);
+    shape(ctx, 'M70 101 L74 103 L72 113 M63 123 L58 120', null, '#dff6ff', 2.8);
+
+    shape(ctx, 'M42 54 Q38 42 48 33 Q65 25 86 43 L99 49 L96 66 L87 62 L81 75 L68 66 L57 72 L51 64 L41 69Z', '#624444', ink, 3.4);
+    shape(ctx, 'M45 52 L48 61 L56 57 L62 64 L67 57 L76 63 L80 54 L89 59 L91 52', null, '#c69775', 4);
+    ctx.save();
+    ctx.translate(64, 34);
+    ctx.scale(.42, .42);
+    ctx.translate(-72, -73);
+    disk(ctx, '#fff0d6', awakened ? '#d79757' : '#e5b478', ink);
+    face(ctx, awakened, ink, {expression:'stern'});
+    ctx.restore();
+    shape(ctx, 'M42 25 Q44 12 55 11 L58 6 L65 11 L71 7 L74 12 Q85 14 88 25 L79 22 L75 26 L65 22 L59 26 L51 23Z', '#926448', ink, 2.6);
+    shape(ctx, 'M46 51 Q49 53 53 51 Q59 58 66 55 Q72 58 77 51 L82 49 L83 55 L76 66 L71 62 L64 72 L58 65 L52 66 L47 58Z', '#e4f2ee', ink, 2.2);
+    shape(ctx, awakened ? 'M93 49 L113 16 L131 5 L132 26 L102 55Z' : 'M92 48 L110 19 L125 11 L124 26 L100 54Z', ice, '#215d88', 3.7);
+    shape(ctx, 'M99 48 L119 21 M91 46 L103 55 M94 52 L87 62', null, awakened ? '#f3fcff' : '#3a82b0', 3);
+  }
+
+  const painters = {frostity: paintFrostity, glacierity: paintGlacierity, ancientfrostlord: paintFrostLord, [mammothKey]:paintMammoth};
 
   function paint(ctx, key, phase) {
     painters[key](ctx, phase === 2);
@@ -177,10 +222,111 @@
     return battle.winterTime || 0;
   }
 
+  function mammothRoad(unit) {
+    let nearest = null, range = mammoth.roadRange;
+    for (let distance = 48; distance <= tot - 50; distance += 8) {
+      const [x,y] = pos(distance);
+      const gap = Math.hypot(unit.x - x, unit.y - y);
+      if (gap < range) {
+        range = gap;
+        nearest = distance;
+      }
+    }
+    return nearest;
+  }
+
+  function canBlock(enemy) {
+    return !enemy.dead && !enemy.po && !enemy.boss && enemy.ty !== 'bat' && !inv(enemy);
+  }
+
+  function beginMammothReturn(battle, unit, state, broken) {
+    state.mode = 'return';
+    state.broken = broken;
+    battle.winterMammothWall = null;
+    battle.winterMammothWait = broken ? mammoth.recover : mammoth.deploy;
+    if (broken) pulse([unit.x,unit.y], '#bbf5ff', 39);
+  }
+
+  function moveMammoth(unit, x, y, dt) {
+    const gap = Math.hypot(x - unit.x, y - unit.y);
+    if (gap <= mammoth.walkSpeed * dt) {
+      unit.x = x;
+      unit.y = y;
+      return true;
+    }
+    const fraction = mammoth.walkSpeed * dt / gap;
+    unit.x += (x - unit.x) * fraction;
+    unit.y += (y - unit.y) * fraction;
+    return false;
+  }
+
+  function stepMammoth(battle, dt) {
+    if (battle.futurity?.frozen > 0 || battle.past?.frozen > 0) return;
+    battle.winterMammothWall = null;
+    if (battle.winterMammothWait > 0) {
+      const remainder = battle.winterMammothWait - dt;
+      battle.winterMammothWait = remainder > 1e-8 ? remainder : 0;
+    }
+    const unit = battle.units.find(candidate => candidate.k === mammothKey);
+    if (!unit) return;
+    const homeX = (unit.cx + .5) * C, homeY = (unit.cy + .5) * C;
+    let state = unit.winterMammoth;
+    if (!state || unit.cx !== state.cx || unit.cy !== state.cy) {
+      if (!state) battle.winterMammothWait = Math.max(3, battle.winterMammothWait || 0);
+      else if (state.mode !== 'home' && state.mode !== 'return') {
+        battle.winterMammothWait = Math.max(battle.winterMammothWait || 0, mammoth.deploy);
+      }
+      state = unit.winterMammoth = {mode:'home', start:mammothRoad(unit), cx:unit.cx, cy:unit.cy};
+    }
+    if (state.slash > 0) state.slash = Math.max(0, state.slash - dt);
+    const locked = battle.cool > 0 || unit.curse > 0 || unit.pastLock > 0 || unit.iceLock > 0;
+
+    if (state.mode === 'home') {
+      if (battle.winterMammothWait > 0 || locked || state.start == null) return;
+      if (!battle.en.some(enemy => !enemy.dead && !enemy.po && enemy.d >= state.start - 145 && enemy.d <= state.start - 22)) return;
+      state.mode = 'walk';
+      state.d = state.start;
+      state.goal = Math.max(40, state.start - 30);
+      state.broken = false;
+    }
+    if (state.mode === 'walk') {
+      if (locked) return;
+      if (!moveMammoth(unit, ...pos(state.d), dt)) return;
+      if (state.d > state.goal) {
+        state.d = Math.max(state.goal, state.d - mammoth.walkSpeed * dt);
+        return;
+      }
+      state.mode = 'wall';
+      state.left = mammoth.guard;
+      state.max = mammoth.health[Number(Boolean(battle.p2 || unit.inf > 0))];
+      state.hp = state.max;
+      pulse([unit.x,unit.y], '#a4e8fb', 35);
+    }
+    if (state.mode === 'wall') {
+      state.left -= dt;
+      const contact = battle.en.filter(enemy => !enemy.dead && !enemy.po &&
+        enemy.d >= state.d - mammoth.blockRange && enemy.d < state.d + 4);
+      contact.sort((left,right) => right.d - left.d);
+      const blocked = contact.filter(canBlock).slice(0, mammoth.blockLimit);
+      const pressure = blocked.reduce((damage, enemy) => damage + (enemy.ty === 'tank' ? 45 : 28) + Math.min(20, (enemy.max || 0) * .035), 0);
+      state.hp -= (pressure + contact.filter(enemy => enemy.boss).length * 75) * dt;
+      if (state.hp <= 0 || state.left <= 0) {
+        beginMammothReturn(battle, unit, state, state.hp <= 0);
+        return;
+      }
+      battle.winterMammothWall = {blocked, unit};
+      return;
+    }
+    if (state.mode === 'return' && moveMammoth(unit, homeX, homeY, dt)) state.mode = 'home';
+  }
+
   function step(battle, dt) {
-    if (battle.winterTime == null) return;
-    battle.winterTime += dt;
-    if (battle.winterField?.until <= battle.winterTime) battle.winterField = null;
+    if (battle.over || battle.guest) return;
+    if (battle.winterTime != null) {
+      battle.winterTime += dt;
+      if (battle.winterField?.until <= battle.winterTime) battle.winterField = null;
+    }
+    stepMammoth(battle,dt);
   }
 
   function chill(enemy, intensity, duration) {
@@ -229,6 +375,8 @@
 
   function slow(enemy, battle, speed = 1) {
     if (enemy.ty === 'bat') return speed;
+    const wall = battle.winterMammothWall;
+    if (wall && battle.units.includes(wall.unit) && wall.blocked.includes(enemy) && canBlock(enemy)) return 0;
     if (chilled(enemy, battle)) speed = Math.min(speed, 1 - enemy.winterChill.intensity);
     const zone = field(enemy, battle);
     if (!zone) return speed;
@@ -240,6 +388,13 @@
 
   function attack(unit, target, damage, point, phaseTwo) {
     const phase = Number(Boolean(phaseTwo));
+    if (unit.k === mammothKey) {
+      if (!canAttack(unit)) return;
+      hit(target, damage);
+      unit.winterMammoth.slash = .2;
+      unit.winterMammoth.angle = Math.atan2(point[1] - unit.y, point[0] - unit.x);
+      return;
+    }
     if (unit.k === 'ancientfrostlord') {
       const now = clock(G);
       const ready = (target.winterShatterReady ?? 0) <= now && (chilled(target, G) || field(target, G));
@@ -259,7 +414,45 @@
     }
   }
 
+  function canAttack(unit) {
+    return unit.k !== mammothKey || (unit.winterMammoth?.mode === 'wall' &&
+      !(unit.iceLock > 0) && !(G.futurity?.frozen > 0) && !(G.past?.frozen > 0));
+  }
+
+  function drawMammoth(ctx, battle) {
+    const unit = battle.units.find(candidate => candidate.k === mammothKey);
+    const state = unit?.winterMammoth;
+    if (!state) return;
+    ctx.save();
+    if (state.mode === 'wall') {
+      ctx.fillStyle = '#122746';
+      ctx.fillRect(unit.x - 19, unit.y - 30, 38, 5);
+      ctx.fillStyle = '#8ef0fa';
+      ctx.fillRect(unit.x - 17, unit.y - 29, 34 * Math.max(0,state.hp) / state.max, 3);
+    } else if (state.broken && battle.winterMammothWait > 0) {
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#172745';
+      ctx.fillStyle = '#d7f7ff';
+      const label = '❄ '+Math.ceil(battle.winterMammothWait)+' с';
+      const labelY = Math.max(12,unit.y-31);
+      ctx.strokeText(label,unit.x,labelY);
+      ctx.fillText(label,unit.x,labelY);
+    }
+    if (state.slash > 0 && state.mode === 'wall') {
+      ctx.strokeStyle = '#c6f7ff';
+      ctx.globalAlpha = state.slash / .2;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(unit.x,unit.y,25,state.angle - .74,state.angle + .74);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function draw(ctx, battle) {
+    drawMammoth(ctx,battle);
     const zone = battle.winterField;
     if (!zone) return;
     ctx.save();
@@ -274,5 +467,5 @@
     ctx.restore();
   }
 
-  window.WinterUnits = {units, register, attack, step, slow, draw};
+  window.WinterUnits = {units, register, canAttack, attack, step, slow, draw};
 })();
