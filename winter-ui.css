@@ -194,6 +194,56 @@
 .winter-feature canvas {height:100%;min-height:148px;width:100%;object-fit:cover;border:0;border-radius:0;background:#23435e}
 .winter-feature .winter-kicker {color:var(--ws-accent);font-size:.875rem;font-weight:850}
 .winter-feature small {display:block;margin-top:8px;color:var(--ws-muted)}
+.winter-feature-text button {margin-top:11px}
+.winter-unit-guide {
+  margin:0 0 16px;
+  border:1px solid #6ca9ca;
+  border-radius:14px;
+  background:linear-gradient(115deg,#244766,#152940 70%);
+}
+#winter-dashboard .winter-unit-guide summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:54px;
+  padding:9px 14px;
+  list-style:none;
+  border-radius:12px;
+  color:#e4faff;
+  font-size:1.04rem;
+}
+.winter-unit-guide summary > img {flex:none;margin-right:0!important}
+.winter-unit-guide summary > span {flex:1;min-width:0}
+.winter-unit-guide summary::-webkit-details-marker {display:none}
+.winter-unit-guide summary::after {content:"▾";font-size:1.15rem;color:#b0f1ff}
+.winter-unit-guide[open] summary::after {transform:rotate(180deg)}
+.winter-unit-guide summary:focus-visible {outline:2px solid #ccf4ff;outline-offset:2px}
+.winter-unit-guide summary small {display:block;color:#b9daef;font-weight:750;font-size:.875rem}
+.winter-units-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 10px 10px}
+.winter-unit {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--unit-accent);
+  border-radius:11px;
+  background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--unit-accent) 20%,transparent),transparent 80%),#102137;
+}
+.winter-unit-name {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+.winter-unit-name h4 {margin:0}
+.winter-unit-name span {color:var(--unit-accent);font-size:.875rem;font-weight:850}
+.winter-unit-phases {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.winter-unit figure {display:grid;justify-items:center;align-content:start;gap:6px;margin:0;padding:7px 5px;border:1px solid #507496;border-radius:8px;background:#0d1d30;text-align:center}
+.winter-unit figure img {display:block;max-width:100%;height:auto;margin-right:0!important}
+.winter-unit figcaption {min-width:0;color:#d9ebf7;font-size:.8125rem;line-height:1.35;overflow-wrap:anywhere}
+.winter-unit figcaption b {display:block;margin-bottom:4px;color:#eaf9ff}
+.winter-unit p {font-size:.875rem}
+.winter-unit .winter-unit-tip {color:#dcf4ff}
+.winter-unit .winter-unit-source {margin-top:auto;padding-top:5px}
+.winter-unit .winter-unit-status {margin-top:0;color:var(--unit-accent);font-weight:850}
+.winter-unit .winter-unit-status[data-owned="true"] {color:#a7f3cf}
 .winter-feature-text p:last-child {margin-top:8px}
 .winter-subheading {margin:20px 0 9px !important}
 .winter-card-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -239,8 +289,15 @@
 #winter-loadout-plan {margin:8px 0;padding:10px;border:1px solid #527a9d;border-radius:10px;background:#172e45;color:#dcf7ff}
 #winter-loadout-plan:focus {outline:2px solid #a9edff;outline-offset:2px}
 #winter-match-return:not([hidden]) {border-color:#abe9f9;background:#abe9f9;color:#102d40;font-weight:900}
+.winter-status.winter-unlock {display:flex;align-items:center;gap:8px;min-height:44px;background:linear-gradient(100deg,#244d64,#182945)}
+.winter-status.winter-unlock img {flex:none}
+#end[data-expedition] {gap:6px;padding:8px}
+#end[data-expedition] .row {justify-content:center;margin:0;gap:6px}
+#end[data-expedition] button {min-height:42px;padding:6px 9px}
+#end[data-expedition] #winter-match-reward {margin:0;max-width:360px;color:#d9f9ff;font-size:.9rem;line-height:1.25}
 @media (max-width:690px){
   .winter-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .winter-units-grid {grid-template-columns:1fr}
   .winter-goal {grid-template-columns:auto minmax(0,1fr)}
   .winter-goal-actions {grid-column:1 / -1;flex-flow:row wrap}
   .winter-goal-actions button {flex:1 0 max-content}
@@ -295,5 +352,7 @@
 .winter-scene-copy > div {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .winter-scene-copy button {min-height:44px;border:1px solid #84a7be;background:#244564;color:#fff}
 .winter-scene-copy button[data-scene-next] {background:#f9d78e;border-color:#ffe8ba;color:#302619}
+#winter-story[data-chapter="winter"] .winter-scene-progress {color:#b0f1ff}
+#winter-story[data-chapter="winter"] button[data-scene-next] {background:#b0f1ff;border-color:#d6faff;color:#102d40}
 .nc-winter_glow {color:#9ee9ff!important;text-shadow:0 1px 1px #173850,0 0 5px #46c5dc}
 .av.fr-winter_star {border:2px solid #ffd78c!important;box-shadow:0 0 0 2px #a9754080,0 0 10px #ffd683a6}
