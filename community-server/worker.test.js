@@ -3,11 +3,12 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {test} from 'node:test';
 import {weekAt} from './poll.js';
-import worker, {drainMail} from './worker.js';
+import worker from './worker.js';
 import {saveVote} from './db.js';
 
 const origin = 'https://nikolai1005.github.io';
 const project = 'svtd-community-test';
+const database = 'https://community-fixture.firebaseio.com';
 
 function d1() {
   const sqlite = new DatabaseSync(':memory:');
@@ -58,28 +59,33 @@ test('each Moscow voting week closes on Monday at 00:00', () => {
   assert.equal(weekAt(boundary).weekId, '2026-12-07');
 });
 
-test('verified API, weekly total, message retries and provider idempotency', async (t) => {
+test('shared voting and admin-only game mailbox', async (t) => {
   const {api, sqlite} = d1();
   t.after(() => sqlite.close());
   const {jwk, token} = await identities();
-  const tokens = [await token('user-one'), await token('user-two'), await token('someone-else','another-project')];
-  let failOnce = true;
-  const mails = [];
-  t.mock.method(globalThis, 'fetch', async (url, init) => {
-    if (new URL(url).hostname === 'www.googleapis.com') {
+  const tokens = [await token('user-one'), await token('user-two'), await token('someone-else','another-project'), await token('owner')];
+  let role = true;
+  let roleChecks = 0;
+  t.mock.method(globalThis, 'fetch', async (input, init) => {
+    const url = new URL(input);
+    if (url.hostname === 'www.googleapis.com') {
       return Response.json({keys: [jwk]}, {headers:{'cache-control':'max-age=300'}});
     }
-    assert.equal(url, 'https://api.resend.com/emails');
-    mails.push({key: init.headers['idempotency-key'], payload: JSON.parse(init.body)});
-    if (failOnce) {
-      failOnce = false;
-      return new Response(null,{status:503});
+    assert.equal(url.origin, database);
+    assert.ok(!init.method || init.method === 'GET');
+    assert.equal(init.redirect, 'error');
+    roleChecks++;
+    if (url.pathname === '/admins/owner.json') {
+      assert.equal(url.searchParams.get('auth'), tokens[3]);
+      return Response.json(role);
     }
-    return Response.json({id:'simulated-delivery'});
+    assert.equal(url.pathname, '/admins/user-one.json');
+    assert.equal(url.searchParams.get('auth'), tokens[0]);
+    return Response.json(null);
   });
   const env = {
-    DB: api, ALLOWED_ORIGINS: origin, FIREBASE_PROJECT_ID: project, ACCOUNT_HASH_KEY: 'test'.repeat(12),
-    MAIL_API_KEY: 'test-key', MAIL_FROM: 'from@example.test', ADMIN_EMAIL: 'admin@example.test'
+    DB: api, ALLOWED_ORIGINS: origin, FIREBASE_PROJECT_ID: project,
+    FIREBASE_DATABASE_URL: database, ACCOUNT_HASH_KEY: 'test'.repeat(12)
   };
   const ctx = {work:[], waitUntil(promise) { this.work.push(promise); }};
   async function request(path, {method = 'GET', uid = 0, body, requestOrigin = origin, credentials = true} = {}) {
@@ -110,32 +116,38 @@ test('verified API, weekly total, message retries and provider idempotency', asy
   const feedback = {id:crypto.randomUUID(),type:'bug',title:'Ошибка',body:'После клика окно пропало.'};
   const post = (body) => request('feedback',{method:'POST',body});
   assert.equal((await post({...feedback,body:'ы'.repeat(3000)})).status,400);
-  assert.equal((await post(feedback)).status,202);
-  await Promise.all(ctx.work.splice(0));
-  assert.equal(mails.length,1);
-  assert.equal(mails[0].payload.to[0],'admin@example.test');
-  assert.match(mails[0].payload.text,/окно пропало/);
-  assert.equal((await post(feedback)).status,202);
+  const accepted = await post(feedback);
+  assert.equal(accepted.status,201);
+  assert.deepEqual(await accepted.json(),{ok:true,id:feedback.id,status:'received'});
+  assert.equal((await post(feedback)).status,201);
   assert.equal((await post({...feedback, title:'Подмена'})).status,409);
-  await Promise.all(ctx.work.splice(0));
-  assert.equal(mails.length,1);
-  await drainMail(env, Date.now()+120_000);
-  assert.equal(mails.length,2);
-  assert.equal(mails[0].key,mails[1].key);
-  assert.equal(sqlite.prepare("SELECT state FROM community_mail WHERE kind = 'feedback'").get().state,'sent');
-  assert.equal(sqlite.prepare("SELECT payload FROM community_mail WHERE kind = 'feedback'").get().payload,null);
+  assert.equal((await request('inbox',{credentials:false})).status,401);
+  assert.equal(roleChecks,0);
+  assert.equal((await request('inbox')).status,403);
+  const readInbox = (query = '') => request('inbox'+query,{uid:3});
+  const result = await readInbox();
+  assert.equal(result.status,200);
+  assert.equal(result.headers.get('cache-control'),'no-store');
+  const first = await result.json();
+  assert.deepEqual(first.entries.map(entry=>entry.kind),['feedback']);
+  assert.deepEqual(Object.keys(first.entries[0]).sort(),['createdAt','id','kind','payload']);
+  assert.equal(first.entries[0].payload.body,feedback.body);
+  assert.equal((await readInbox('?before=0')).status,400);
 
   const closed = weekAt(Date.now()-7*86_400_000);
   assert.equal(await saveVote(env.DB, closed, 'filtered', 'trading'),null);
   sqlite.prepare('INSERT INTO community_votes (week_id,uid_hash,option_id) VALUES (?,?,?)').run(closed.weekId,'seed','new-bosses');
   env.WEEKLY_START_WEEK = closed.weekId;
-  worker.scheduled({},env,ctx);
-  await Promise.all(ctx.work.splice(0));
-  worker.scheduled({},env,ctx);
-  await Promise.all(ctx.work.splice(0));
-  assert.equal(mails.length,3);
-  assert.match(mails[2].key,/^svtd\/weekly\//);
-  assert.match(mails[2].payload.text,/Всего голосов: 1/);
-  assert.match(mails[2].payload.text,/Новые боссы — 1/);
-  assert.equal(sqlite.prepare("SELECT state FROM community_mail WHERE kind = 'weekly'").get().state,'sent');
+  // Opening the mailbox recovers a closed result even if the cron has not run yet.
+  const second = await (await readInbox()).json();
+  assert.deepEqual(second.entries.map(entry=>entry.kind),['weekly','feedback']);
+  assert.equal(second.entries[0].payload.totals['new-bosses'],1);
+  assert.equal(second.entries[0].payload.total,1);
+  for(let i=0;i<2;i++){
+    worker.scheduled({},env,ctx);
+    await Promise.all(ctx.work.splice(0));
+  }
+  assert.equal((await (await readInbox()).json()).entries.length,2);
+  role = false;
+  assert.equal((await readInbox()).status,403);
 });

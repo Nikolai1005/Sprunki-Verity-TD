@@ -1,6 +1,5 @@
-import {verifyFirebaseToken} from './auth.js';
-import {finishMail, pollSnapshot, prune, queueFeedback, queueWeekly, retryMail, saveVote, takeMail} from './db.js';
-import {mailConfigured, sendMail} from './mail.js';
+import {isGameAdmin, verifyFirebaseToken} from './auth.js';
+import {listInbox, pollSnapshot, prune, queueFeedback, queueWeekly, saveVote} from './db.js';
 import {POLL_OPTIONS, weekAt} from './poll.js';
 
 const day = 86_400_000;
@@ -59,28 +58,19 @@ function feedbackFields(body) {
   return {id: body.id.toLowerCase(), type: body.type, title, body: text};
 }
 
-export async function drainMail(env, now = Date.now(), fetcher = fetch) {
-  if (!mailConfigured(env)) return;
-  const jobs = await takeMail(env.DB, now);
-  const runs = await Promise.allSettled(jobs.map(async job => {
-    let outcome;
-    try {
-      outcome = await sendMail(env, job, fetcher);
-    } catch {
-      outcome = 'retry';
-    }
-    const updatedAt = Date.now();
-    if (outcome === 'sent') await finishMail(env.DB, job, updatedAt);
-    else await retryMail(env.DB, job, updatedAt, {permanent: outcome === 'failed'});
-  }));
-  if (runs.some(result => result.status === 'rejected')) throw new Error('Community outbox update failed');
+async function settleWeekly(env, now) {
+  const closed = weekAt(now - 7 * day);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(env.WEEKLY_START_WEEK || '') && closed.weekId >= env.WEEKLY_START_WEEK) {
+    await queueWeekly(env.DB, closed, now);
+  }
 }
 
-async function handle(request, env, ctx) {
+async function handle(request, env) {
   const origin = request.headers.get('origin');
   if (!allowedOrigin(origin, env.ALLOWED_ORIGINS)) return json({error: 'origin'}, 403);
-  const path = new URL(request.url).pathname;
-  const method = {'/v1/poll': 'GET', '/v1/vote': 'PUT', '/v1/feedback': 'POST'}[path];
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = {'/v1/poll': 'GET', '/v1/vote': 'PUT', '/v1/feedback': 'POST', '/v1/inbox': 'GET'}[path];
   if (!method || typeof method !== 'string') return json({error: 'not_found'}, 404, origin);
   if (request.method === 'OPTIONS') return new Response(null, {
     status: 204,
@@ -101,8 +91,20 @@ async function handle(request, env, ctx) {
     const token = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_.-]{1,8192})$/i)?.[1];
     const account = token && await verifyFirebaseToken(token, env.FIREBASE_PROJECT_ID);
     if (!account) return reply({error: 'login_required', message: 'Подключись к игровому аккаунту и попробуй снова.'}, 401);
+    if (path === '/v1/inbox') {
+      if (!await isGameAdmin(token, account.uid, env.FIREBASE_DATABASE_URL)) {
+        return reply({error: 'admin_required', message: 'Раздел доступен администраторам игры.'}, 403);
+      }
+      const cursor = url.searchParams.get('before');
+      const before = cursor === null ? null : Number(cursor);
+      if (before !== null && (!/^\d+$/.test(cursor) || !Number.isSafeInteger(before) || before < 1)) {
+        return reply({error: 'invalid_cursor', message: 'Не удалось открыть следующую страницу.'}, 400);
+      }
+      await settleWeekly(env, Date.now());
+      return reply(await listInbox(env.DB, {before}));
+    }
     const uidHash = await accountHash(account.uid, env.ACCOUNT_HASH_KEY);
-    if (method === 'GET') return reply(await pollSnapshot(env.DB, weekAt(Date.now()), uidHash));
+    if (path === '/v1/poll') return reply(await pollSnapshot(env.DB, weekAt(Date.now()), uidHash));
 
     const body = await bodyOf(request);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -117,15 +119,10 @@ async function handle(request, env, ctx) {
       return state ? reply(state) : reply({error: 'week_closed', message: 'Уже началось новое голосование.'}, 409);
     }
 
-    if (!mailConfigured(env)) return unavailable();
     const fields = feedbackFields(body);
     if (!fields) return reply({error: 'invalid_feedback', message: 'Проверь заголовок и описание жалобы или идеи.'}, 400);
     const result = await queueFeedback(env.DB, {...fields, uidHash, now});
-    if (result.ok) {
-      ctx.waitUntil(drainMail(env).catch(() => console.error('Community feedback delivery deferred')));
-      return reply(result, 202);
-    }
-    return reply({error: result.error, message: result.message}, result.status);
+    return result.ok ? reply(result, 201) : reply({error: result.error, message: result.message}, result.status);
   } catch {
     console.error('Community request failed');
     return unavailable();
@@ -133,12 +130,7 @@ async function handle(request, env, ctx) {
 }
 
 async function scheduled(env, now = Date.now()) {
-  if (!env.DB || !mailConfigured(env)) return;
-  const closed = weekAt(now - 7 * day);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(env.WEEKLY_START_WEEK || '') && closed.weekId >= env.WEEKLY_START_WEEK) {
-    await queueWeekly(env.DB, closed, now);
-  }
-  await drainMail(env, now);
+  await settleWeekly(env, now);
   await prune(env.DB, now);
 }
 

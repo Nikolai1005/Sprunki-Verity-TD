@@ -109,3 +109,20 @@ export async function verifyFirebaseToken(token, projectId, {fetcher = fetch, no
   const valid = await crypto.subtle.verify(rsa, key, signature, signingInput);
   return valid ? {uid: claims.sub} : null;
 }
+
+export async function isGameAdmin(token, uid, databaseUrl, fetcher = fetch) {
+  if (typeof databaseUrl !== 'string' || !databaseUrl) throw new Error('Game role provider is missing');
+  const url = new URL(databaseUrl);
+  const firebaseHost = /\.(firebaseio\.com|firebasedatabase\.app)$/i;
+  if (url.protocol !== 'https:' || !firebaseHost.test(url.hostname) || url.port || url.username ||
+      url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('Invalid game role provider');
+  }
+  // Existing game mail already checks this field with the signed-in user's ID token.
+  url.pathname = '/admins/' + encodeURIComponent(uid) + '.json';
+  url.searchParams.set('auth', token);
+  const result = await fetcher(url.href, {redirect:'error', signal:AbortSignal.timeout(6000)});
+  if (result.status === 401 || result.status === 403) return false;
+  if (!result.ok) throw new Error('Game admin role unavailable');
+  return await result.json() === true;
+}

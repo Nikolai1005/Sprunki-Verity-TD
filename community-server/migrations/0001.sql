@@ -5,27 +5,17 @@ CREATE TABLE community_votes (
   PRIMARY KEY (week_id, uid_hash)
 ) WITHOUT ROWID;
 
-CREATE TABLE community_mail (
-  mail_key TEXT PRIMARY KEY NOT NULL,
+CREATE TABLE community_inbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entry_key TEXT NOT NULL UNIQUE,
   kind TEXT NOT NULL CHECK (kind IN ('feedback', 'weekly')),
   uid_hash TEXT,
   fingerprint TEXT,
-  payload TEXT CHECK (payload IS NULL OR json_valid(payload)),
-  state TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'sent', 'failed')),
-  created_at INTEGER NOT NULL,
-  next_at INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL,
-  attempts INTEGER NOT NULL DEFAULT 0,
-  lease TEXT,
-  lease_until INTEGER,
-  finished_at INTEGER
+  payload TEXT NOT NULL CHECK (json_valid(payload)),
+  created_at INTEGER NOT NULL
 );
 
-CREATE INDEX community_feedback_account ON community_mail (uid_hash, created_at)
+CREATE INDEX community_feedback_account ON community_inbox (uid_hash, created_at)
   WHERE kind = 'feedback';
-CREATE INDEX community_feedback_created ON community_mail (created_at)
+CREATE INDEX community_feedback_created ON community_inbox (created_at)
   WHERE kind = 'feedback';
-CREATE INDEX community_mail_ready ON community_mail (next_at)
-  WHERE state = 'pending';
-CREATE INDEX community_mail_expiring ON community_mail (expires_at)
-  WHERE state = 'pending';

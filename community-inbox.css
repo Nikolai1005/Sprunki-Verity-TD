@@ -1,0 +1,34 @@
+#community-inbox[hidden],
+#community-inbox [hidden] { display: none; }
+
+.ci-pane > summary {
+  padding: 6px 0;
+  color: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ci-status:empty { display: none; }
+.ci-status, .ci-message p, .ci-message h3 { margin: 0; }
+.ci-status, .ci-messages, .ci-controls { margin-top: 8px; }
+.ci-messages { display: grid; gap: 8px; }
+.ci-message {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surf2);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ci-message h3 { margin: 2px 0 5px; font-size: 15px; }
+.ci-meta { color: var(--mute); font-size: 13px; }
+.ci-feedback { white-space: pre-wrap; }
+
+.ci-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 6px 0 0;
+}
+.ci-counts dd { margin: 0; text-align: right; }

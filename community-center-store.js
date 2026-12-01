@@ -179,6 +179,12 @@
     return pendingPoll;
   }
 
+  function readInbox(before) {
+    if (!endpoint) return Promise.resolve(fail('Почта сообщества недоступна.'));
+    const query = Number.isSafeInteger(before) && before > 0 ? '?before=' + before : '';
+    return request('/v1/inbox' + query);
+  }
+
   async function change(key, update) {
     if (!profile) return fail('Для сохранения нужен действующий тестовый профиль.');
     try {
@@ -261,20 +267,20 @@
     try { submission = loadSubmissions().find(entry => entry.id === id); }
     catch { return fail('Браузер не смог открыть черновик.'); }
     if (!submission) return fail('Черновик уже удалён.');
-    if (submission.delivery === 'queued') return {ok: true, queued: true};
+    if (['received', 'queued'].includes(submission.delivery)) return {ok: true, received: true};
     const {type,title,body} = submission;
     const requestId = feedbackId(id);
     const response = await request('/v1/feedback', 'POST', {id:requestId,type,title,body});
     if (!response.ok) return response;
-    if (response.data?.ok !== true || response.data.id !== requestId || response.data.status !== 'queued') {
+    if (response.data?.ok !== true || response.data.id !== requestId || response.data.status !== 'received') {
       return fail('Ответ об отправке повреждён. Попробуй ещё раз.');
     }
     const local = await change(outboxKey, () => {
-      const entries = loadSubmissions().map(entry => entry.id === id ? {...entry, delivery: 'queued'} : entry);
+      const entries = loadSubmissions().map(entry => entry.id === id ? {...entry, delivery: 'received'} : entry);
       if (entries.length) localStorage.setItem(outboxKey, JSON.stringify(entries));
       return {ok: true};
     });
-    return {ok: true, queued: true, local: local.ok};
+    return {ok: true, received: true, local: local.ok};
   }
 
   function exportSubmissions(id) {
@@ -297,6 +303,6 @@
   });
 
   window.CommunityCenterStore = Object.freeze({
-    poll, limits, online: Boolean(endpoint), getState, refresh, vote, submit, send, remove, exportSubmissions, subscribe
+    poll, limits, online: Boolean(endpoint), getState, refresh, vote, submit, send, remove, exportSubmissions, subscribe, readInbox
   });
 })();

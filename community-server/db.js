@@ -1,10 +1,7 @@
 import {POLL_OPTIONS, weekAt} from './poll.js';
 
-const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
+const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-const SEND_WINDOW = 23 * HOUR;
-const LEASE_TIME = 5 * MINUTE;
 const ACCOUNT_LIMIT = 3;
 const GLOBAL_LIMIT = 50;
 const OPTION_IDS = POLL_OPTIONS.map(({id}) => id);
@@ -31,12 +28,12 @@ export async function pollSnapshot(db, week, uidHash) {
 
 export async function saveVote(db, week, uidHash, optionId) {
   // Use database time in the same write as the ballot. An earlier request can
-  // otherwise finish after the deadline and disagree with the mailed result.
+  // otherwise finish after the deadline and disagree with the closed result.
   const row = await db.prepare(`
     INSERT INTO community_votes (week_id, uid_hash, option_id)
     SELECT ?, ?, ?
     WHERE ${databaseTime} < ?
-      AND NOT EXISTS (SELECT 1 FROM community_mail WHERE mail_key = ?)
+      AND NOT EXISTS (SELECT 1 FROM community_inbox WHERE entry_key = ?)
     ON CONFLICT (week_id, uid_hash) DO UPDATE SET option_id = excluded.option_id
     RETURNING option_id
   `).bind(week.weekId, uidHash, optionId, week.endsAt, 'weekly/' + week.weekId).first();
@@ -55,20 +52,20 @@ export async function queueFeedback(db, {uidHash, id, type, title, body, now}) {
   const payload = JSON.stringify({id, type, title, body, createdAt: now});
   const cutoff = now - HOUR;
   const inserted = await db.prepare(`
-    INSERT INTO community_mail (mail_key, kind, uid_hash, fingerprint, payload, created_at, next_at, expires_at)
-    SELECT ?, 'feedback', ?, ?, ?, ?, ?, ?
-    WHERE (SELECT COUNT(*) FROM community_mail
+    INSERT INTO community_inbox (entry_key, kind, uid_hash, fingerprint, payload, created_at)
+    SELECT ?, 'feedback', ?, ?, ?, ?
+    WHERE (SELECT COUNT(*) FROM community_inbox
            WHERE kind = 'feedback' AND uid_hash = ? AND created_at > ?) < ?
-      AND (SELECT COUNT(*) FROM community_mail
+      AND (SELECT COUNT(*) FROM community_inbox
            WHERE kind = 'feedback' AND created_at > ?) < ?
-    ON CONFLICT (mail_key) DO NOTHING
-    RETURNING mail_key
-  `).bind(key, uidHash, fingerprint, payload, now, now, now + SEND_WINDOW,
+    ON CONFLICT (entry_key) DO NOTHING
+    RETURNING entry_key
+  `).bind(key, uidHash, fingerprint, payload, now,
     uidHash, cutoff, ACCOUNT_LIMIT, cutoff, GLOBAL_LIMIT).first();
-  if (inserted) return {ok: true, id, status: 'queued'};
+  if (inserted) return {ok: true, id, status: 'received'};
 
-  const previous = await db.prepare('SELECT fingerprint FROM community_mail WHERE mail_key = ?').bind(key).first();
-  if (previous?.fingerprint === fingerprint) return {ok: true, id, status: 'queued'};
+  const previous = await db.prepare('SELECT fingerprint FROM community_inbox WHERE entry_key = ?').bind(key).first();
+  if (previous?.fingerprint === fingerprint) return {ok: true, id, status: 'received'};
   if (previous) return {ok: false, status: 409, error: 'id_conflict',
     message: 'Эта запись уже принята. Для другого сообщения создай новый черновик.'};
   return {ok: false, status: 429, error: 'feedback_limit',
@@ -76,8 +73,7 @@ export async function queueFeedback(db, {uidHash, id, type, title, body, now}) {
 }
 
 export async function queueWeekly(db, week, now) {
-  // Freeze the complete result and its delivery receipt in one transaction.
-  // Empty elections still generate a single email with zero votes.
+  // Freeze one aggregate for the closed week, even when nobody voted.
   const options = OPTION_IDS.map(() => '(?)').join(', ');
   const row = await db.prepare(`
     WITH options(id) AS (VALUES ${options}),
@@ -87,75 +83,40 @@ export async function queueWeekly(db, week, now) {
       LEFT JOIN community_votes AS v ON v.week_id = ? AND v.option_id = options.id
       GROUP BY options.id
     )
-    INSERT INTO community_mail (mail_key, kind, payload, created_at, next_at, expires_at)
+    INSERT INTO community_inbox (entry_key, kind, payload, created_at)
     SELECT ?, 'weekly', json_object(
       'weekId', ?, 'endsAt', ?,
       'total', (SELECT SUM(count) FROM totals),
       'totals', json((SELECT json_group_object(id, count) FROM totals))
-    ), ?, ?, ?
+    ), ?
     WHERE ${databaseTime} >= ?
-    ON CONFLICT (mail_key) DO NOTHING
-    RETURNING mail_key
+    ON CONFLICT (entry_key) DO NOTHING
+    RETURNING entry_key
   `).bind(...OPTION_IDS, week.weekId, 'weekly/' + week.weekId, week.weekId, week.endsAt,
-    now, now, now + SEND_WINDOW, week.endsAt).first();
+    now, week.endsAt).first();
   return {queued: Boolean(row)};
 }
 
-export async function takeMail(db, now, {limit = 10} = {}) {
-  const lease = crypto.randomUUID();
-  const {results} = await db.prepare(`
-    UPDATE community_mail
-    SET lease = ?, lease_until = ?, attempts = attempts + 1
-    WHERE mail_key IN (
-      SELECT mail_key FROM community_mail
-      WHERE state = 'pending' AND next_at <= ? AND expires_at > ?
-        AND (lease_until IS NULL OR lease_until <= ?)
-      ORDER BY next_at, mail_key
-      LIMIT ?
-    )
-    RETURNING mail_key AS key, lease, kind, payload, attempts AS attempt, expires_at AS expiresAt
-  `).bind(lease, now + LEASE_TIME, now, now, now, Math.min(20, Math.max(0, limit))).all();
-  return results.map(job => ({...job, payload: JSON.parse(job.payload)}));
-}
-
-export async function finishMail(db, job, now) {
-  await db.prepare(`
-    UPDATE community_mail
-    SET state = 'sent', payload = NULL, lease = NULL, lease_until = NULL, finished_at = ?
-    WHERE mail_key = ? AND lease = ? AND state = 'pending'
-  `).bind(now, job.key, job.lease).run();
-}
-
-export async function retryMail(db, job, now, {permanent = false} = {}) {
-  const delay = Math.min(HOUR, 2 ** Math.min(10, Math.max(0, job.attempt - 1)) * MINUTE);
-  const nextAt = now + delay;
-  const failed = permanent || nextAt >= job.expiresAt;
-  await db.prepare(`
-    UPDATE community_mail
-    SET state = ?, lease = NULL, lease_until = NULL, next_at = ?, finished_at = ?
-    WHERE mail_key = ? AND lease = ? AND state = 'pending'
-  `).bind(failed ? 'failed' : 'pending', nextAt, failed ? now : null, job.key, job.lease).run();
+export async function listInbox(db, {before = null, limit = 20} = {}) {
+  const size = Number.isSafeInteger(limit) ? Math.min(50, Math.max(1, limit)) : 20;
+  const cursor = Number.isSafeInteger(before) && before > 0 ? before : null;
+  const select = 'SELECT id, kind, created_at AS createdAt, payload FROM community_inbox';
+  const page = cursor === null
+    ? db.prepare(select + ' ORDER BY id DESC LIMIT ?').bind(size + 1)
+    : db.prepare(select + ' WHERE id < ? ORDER BY id DESC LIMIT ?').bind(cursor, size + 1);
+  const {results} = await page.all();
+  const entries = results.slice(0, size).map(entry => ({...entry, payload: JSON.parse(entry.payload)}));
+  return {entries, nextBefore: results.length > size ? entries.at(-1).id : null};
 }
 
 export async function prune(db, now) {
+  // Retain weekly aggregates for history without keeping individual old ballots
+  // or user-written feedback indefinitely.
   await db.batch([
     db.prepare(`
-      UPDATE community_mail SET state = 'failed', lease = NULL, lease_until = NULL, finished_at = ?
-      WHERE mail_key IN (
-        SELECT mail_key FROM community_mail WHERE state = 'pending' AND expires_at <= ?
-        AND (lease_until IS NULL OR lease_until <= ?) ORDER BY expires_at LIMIT 100
-      )
-    `).bind(now, now, now),
-    db.prepare(`
-      DELETE FROM community_mail WHERE mail_key IN (
-        SELECT mail_key FROM community_mail WHERE kind = 'feedback' AND created_at < ? AND state != 'pending'
+      DELETE FROM community_inbox WHERE id IN (
+        SELECT id FROM community_inbox WHERE kind = 'feedback' AND created_at < ?
         ORDER BY created_at LIMIT 100
-      )
-    `).bind(now - 30 * DAY),
-    db.prepare(`
-      UPDATE community_mail SET payload = NULL WHERE mail_key IN (
-        SELECT mail_key FROM community_mail WHERE kind = 'weekly' AND created_at < ?
-          AND state = 'failed' AND payload IS NOT NULL ORDER BY created_at LIMIT 100
       )
     `).bind(now - 30 * DAY),
     db.prepare(`

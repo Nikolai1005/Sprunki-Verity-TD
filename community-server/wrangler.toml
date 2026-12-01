@@ -4,6 +4,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 FIREBASE_PROJECT_ID = "sprunki-verity-td"
+FIREBASE_DATABASE_URL = "https://sprunki-verity-td-default-rtdb.europe-west1.firebasedatabase.app"
 ALLOWED_ORIGINS = "https://nikolai1005.github.io"
 
 [triggers]

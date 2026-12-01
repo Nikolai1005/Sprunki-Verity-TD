@@ -45,7 +45,7 @@
         <section class="cc-card cc-community" aria-labelledby="cc-community-title">
           <h3 id="cc-community-title">Связь с разработкой</h3>
           <p class="cc-local">${online
-            ? 'Голос учитывается в общем опросе. Идеи и сообщения об ошибках можно отправить администратору прямо из игры. Личные данные не нужны.'
+            ? 'Голос учитывается в общем опросе. Идеи и сообщения об ошибках приходят администратору в игровую почту. Личные данные не нужны.'
             : 'Голос и черновики сохраняются в этом браузере. Идеи и сообщения об ошибках можно скачать одним файлом.'}</p>
           <div class="cc-actions">
             <button type="button" class="cc-action cc-idea" data-cc-form="idea" aria-controls="cc-feedback" aria-expanded="false"><span aria-hidden="true"></span>${types.idea.action}</button>
@@ -136,7 +136,8 @@
     for (const entry of submissions) {
       const row = document.createElement('article');
       const heading = Object.assign(document.createElement('h4'), { textContent: entry.title });
-      const delivery = entry.delivery === 'queued' ? 'Принято к отправке' : 'Черновик';
+      const sent = entry.delivery === 'received' || entry.delivery === 'queued';
+      const delivery = sent ? 'Доставлено в игровую почту' : 'Черновик';
       const meta = Object.assign(document.createElement('p'), {
         textContent: types[entry.type].label + ' · ' + date.format(entry.createdAt) + (online ? ' · ' + delivery : ''),
         className: 'cc-hint'
@@ -154,7 +155,7 @@
         else saved.querySelector('summary').focus();
       });
       row.append(heading, meta, body);
-      if (online && entry.delivery !== 'queued') {
+      if (online && !sent) {
         const retry = button('Отправить администратору', 'cc-remove');
         retry.setAttribute('aria-label', 'Отправить сообщение «' + entry.title + '»');
         retry.addEventListener('click', async () => {
@@ -261,7 +262,7 @@
     sending = false;
     render();
     setStatus(feedbackStatus, response.ok
-      ? 'Сообщение принято к отправке администратору.'
+      ? 'Доставлено в игровую почту администратора.'
       : response.message + ' Черновик доступен в «Мои сообщения».', !response.ok);
     return response;
   }
