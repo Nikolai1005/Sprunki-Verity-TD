@@ -1,3 +1,19 @@
+#classic-tools > #community-open {
+  border-color: transparent;
+  color: #fff6fb;
+  background:
+    linear-gradient(110deg, #332050, #22374e 39%, #502d47 70%, #332050) padding-box,
+    linear-gradient(110deg, #bb91ff, #78ebd7 36%, #ffd080 67%, #f48fd5 84%, #bb91ff) border-box;
+  background-size: 220% 100%;
+  animation: cc-shimmer 6s ease-in-out infinite alternate;
+  text-shadow: 0 1px 2px #160c26;
+}
+
+@keyframes cc-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
 #community-center {
   --cc-deep: #141322;
   --cc-card: #201e32;
@@ -265,8 +281,20 @@ body:has(#community-center[open]) { overflow: hidden; }
 #community-center summary { min-height: 42px; box-sizing: border-box; padding: 10px 0 5px; cursor: pointer; color: var(--cc-gold); font-weight: 800; }
 #community-center .cc-results summary { color: var(--cc-ice); }
 #community-center details ul { list-style: none; margin: 0; padding: 0; }
-.cc-roadmap li { display: grid; gap: 3px; padding: 6px 0 8px; font-size: .92rem; }
+.cc-roadmap ol { display: grid; gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+.cc-roadmap li {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px;
+  border-inline-start: 2px solid var(--cc-line);
+  border-radius: 0 8px 8px 0;
+  background: #191627;
+  font-size: .92rem;
+}
+.cc-roadmap li:first-child { border-inline-start-color: var(--cc-ice); }
 .cc-roadmap li strong { color: var(--cc-text); }
+.cc-roadmap small { color: var(--cc-gold); font-size: .81rem; font-weight: 800; }
+.cc-roadmap li:first-child small { color: var(--cc-ice); }
 .cc-results li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: .92rem; }
 .cc-results li strong { color: var(--cc-text); }
 .cc-submissions { display: grid; gap: 8px; margin: 0 0 9px; }
@@ -280,6 +308,7 @@ body:has(#community-center[open]) { overflow: hidden; }
   .cc-card :is(summary, button, input, textarea, label) { scroll-margin-block: 92px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #classic-tools > #community-open { animation: none; }
   #community-center[open] { animation: none; }
   #community-center *, #community-center *::before, #community-center *::after { transition: none; }
 }
