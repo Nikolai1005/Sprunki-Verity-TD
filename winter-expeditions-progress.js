@@ -22,7 +22,7 @@
   let thawTimer, database, currentData;
 
   const products = [
-    {id:'frostity',name:'Frostity',amber:28,crystals:0,stage:'1-3',unit:'frostity',description:'Замедляет группы Шумов ледяной волной.'},
+    {id:'frostity',name:'Frostity',amber:28,crystals:0,stage:'1-3',unit:'frostity',description:'Отталкивает и замедляет обычных Шумов ледяной волной.'},
     {id:'glacierity',name:'Glacierity',amber:48,crystals:0,stage:'2-3',unit:'glacierity',description:'Создаёт ледяное поле, которое усиливает замедление внутри.'},
     {id:'ancientfrostlord',name:'Ancient Frost Lord',amber:0,crystals:3,stage:'3-3',unit:'ancientfrostlord',description:'Раскалывает цели, которые уже замедлили Frostity или Glacierity.'},
     {id:'winter_glow',name:'Северное сияние',amber:18,crystals:0,cosmetic:'winter_glow',type:'nc',description:'Голубой цвет ника.'},

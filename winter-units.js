@@ -7,6 +7,8 @@
     slow: [.20, .28],
     bossSlow: [.08, .12],
     time: [1.25, 1.55],
+    rewind: [12, 18],
+    rewindDelay: 1.35,
     splash: .30,
     sideTargets: 3
   };
@@ -25,13 +27,17 @@
     strikeRange: 30, health: [240, 300], blockRange: 23, blockLimit: 3
   };
   const mammothKey = 'ancientmamontity';
+  const effectDuration = {needle:.32, sweep:.74, glint:.32, rise:.60, crystal:.42, shatter:.72,
+    brace:.55, sword:.56, collapse:.86, return:.62};
+  const effectLimit = 32;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const pct = value => Math.round(value * 100) + '%';
   const seconds = value => value.toLocaleString('ru-RU') + ' с';
   const units = Object.freeze({
     frostity: {
       n: 'Frostity', rar: 'Epic', limited: true, cost: 245, dmg: 13, rate: .95, rng: 103, col: '#91ddff',
-      d: `Каждый ${frost.shots[0]}-й выстрел выпускает ледяную волну. Она замедляет цель и до ${frost.sideTargets} соседей на ${pct(frost.slow[0])} на ${seconds(frost.time[0])}. Соседи получают ${pct(frost.splash)} урона выстрела. Во второй фазе волна идёт каждый ${frost.shots[1]}-й выстрел, шире и замедляет на ${pct(frost.slow[1])}. Боссы замедляются слабее.`
+      d: `Каждый ${frost.shots[0]}-й выстрел выпускает ледяную волну. Она замедляет цель и до ${frost.sideTargets} соседей на ${pct(frost.slow[0])} на ${seconds(frost.time[0])}. Соседи получают ${pct(frost.splash)} урона выстрела. Волна отбрасывает обычных Шумов на ${frost.rewind[0]} ед. Во второй фазе она идёт каждый ${frost.shots[1]}-й выстрел, шире, отбрасывает на ${frost.rewind[1]} ед. и замедляет на ${pct(frost.slow[1])}. Одного врага можно оттолкнуть раз в ${seconds(frost.rewindDelay)}. Боссы замедляются слабее и не отбрасываются.`
     },
     glacierity: {
       n: 'Glacierity', rar: 'Legendary', limited: true, unique: true, cost: 365, dmg: 16, rate: 1.10, rng: 108, col: '#9dffe8',
@@ -222,6 +228,15 @@
     return battle.winterTime || 0;
   }
 
+  function effect(battle, type, [x, y], phase, angle = 0, distance = 0) {
+    battle.winterTime ??= 0;
+    const list = battle.winterEffects ||= [];
+    const id = (battle.winterEffectId || 0) + 1;
+    battle.winterEffectId = id;
+    list.push({id, type, x, y, phase, angle, distance, at:clock(battle)});
+    if (list.length > effectLimit) list.shift();
+  }
+
   function mammothRoad(unit) {
     let nearest = null, range = mammoth.roadRange;
     for (let distance = 48; distance <= tot - 50; distance += 8) {
@@ -244,7 +259,7 @@
     state.broken = broken;
     battle.winterMammothWall = null;
     battle.winterMammothWait = broken ? mammoth.recover : mammoth.deploy;
-    if (broken) pulse([unit.x,unit.y], '#bbf5ff', 39);
+    if (broken) effect(battle, 'collapse', [unit.x, unit.y], state.phase);
   }
 
   function moveMammoth(unit, x, y, dt) {
@@ -278,7 +293,10 @@
       }
       state = unit.winterMammoth = {mode:'home', start:mammothRoad(unit), cx:unit.cx, cy:unit.cy};
     }
-    if (state.slash > 0) state.slash = Math.max(0, state.slash - dt);
+    if (state.broken && !battle.winterMammothWait && state.mode === 'home') {
+      state.broken = false;
+      effect(battle, 'return', [unit.x, unit.y], state.phase);
+    }
     const locked = battle.cool > 0 || unit.curse > 0 || unit.pastLock > 0 || unit.iceLock > 0;
 
     if (state.mode === 'home') {
@@ -298,9 +316,10 @@
       }
       state.mode = 'wall';
       state.left = mammoth.guard;
-      state.max = mammoth.health[Number(Boolean(battle.p2 || unit.inf > 0))];
+      state.phase = Number(Boolean(battle.p2 || unit.inf > 0));
+      state.max = mammoth.health[state.phase];
       state.hp = state.max;
-      pulse([unit.x,unit.y], '#a4e8fb', 35);
+      effect(battle, 'brace', [unit.x, unit.y], state.phase);
     }
     if (state.mode === 'wall') {
       state.left -= dt;
@@ -325,6 +344,8 @@
     if (battle.winterTime != null) {
       battle.winterTime += dt;
       if (battle.winterField?.until <= battle.winterTime) battle.winterField = null;
+      const effects = battle.winterEffects;
+      while (effects?.length && battle.winterTime - effects[0].at > 2.2) effects.shift();
     }
     stepMammoth(battle,dt);
   }
@@ -337,15 +358,17 @@
     enemy.winterChill = {intensity, until: now + duration};
   }
 
-  function pulse(point, color, radius) {
-    (G.waves ||= []).push({x:point[0], y:point[1], t:0, c:color, radius});
+  function rewind(enemy, phase) {
+    const now = clock(G);
+    if (!canBlock(enemy) || enemy.d <= 0 || (enemy.winterRewindReady ?? 0) > now) return;
+    enemy.d = Math.max(0, enemy.d - frost.rewind[phase]);
+    enemy.winterRewindReady = now + frost.rewindDelay;
+    enemy.winterRewindRevision = (enemy.winterRewindRevision || 0) + 1;
   }
 
   function wave(unit, target, damage, point, phase) {
     if (unit.n % frost.shots[phase]) return;
     const intensity = enemy => (enemy.boss ? frost.bossSlow : frost.slow)[phase];
-    chill(target, intensity(target), frost.time[phase]);
-
     const nearby = [];
     const distanceSquared = frost.radius[phase] ** 2;
     for (const enemy of G.en) {
@@ -355,11 +378,13 @@
       if (distance <= distanceSquared) nearby.push({enemy, distance});
     }
     nearby.sort((a, b) => a.distance - b.distance || b.enemy.d - a.enemy.d);
+    chill(target, intensity(target), frost.time[phase]);
+    rewind(target, phase);
     for (const {enemy} of nearby.slice(0, frost.sideTargets)) {
       hit(enemy, damage * frost.splash);
       chill(enemy, intensity(enemy), frost.time[phase]);
+      rewind(enemy, phase);
     }
-    pulse(point, '#9aeaff', frost.radius[phase]);
   }
 
   function field(enemy, battle) {
@@ -388,11 +413,12 @@
 
   function attack(unit, target, damage, point, phaseTwo) {
     const phase = Number(Boolean(phaseTwo));
+    const dx = point[0] - (unit.x ?? point[0]), dy = point[1] - (unit.y ?? point[1]);
+    const angle = Math.atan2(dy, dx), distance = Math.hypot(dx, dy);
     if (unit.k === mammothKey) {
       if (!canAttack(unit)) return;
       hit(target, damage);
-      unit.winterMammoth.slash = .2;
-      unit.winterMammoth.angle = Math.atan2(point[1] - unit.y, point[0] - unit.x);
+      effect(G, 'sword', [unit.x, unit.y], phase, angle);
       return;
     }
     if (unit.k === 'ancientfrostlord') {
@@ -402,16 +428,20 @@
       if (ready) {
         target.winterShatterReady = now + shatter.cooldown;
         if (phaseTwo && !target.boss && !target.dead) target.stun = Math.max(target.stun || 0, shatter.stagger);
-        pulse(point, '#e6daff', 30);
       }
+      effect(G, ready ? 'shatter' : 'crystal', point, phase, angle, distance);
       return;
     }
     hit(target, damage);
-    if (unit.k === 'frostity') wave(unit, target, damage, point, phase);
-    if (unit.k === 'glacierity' && unit.n % glacier.shots[phase] === 0) {
+    if (unit.k === 'frostity') {
+      const special = unit.n % frost.shots[phase] === 0;
+      if (special) wave(unit, target, damage, point, phase);
+      effect(G, special ? 'sweep' : 'needle', point, phase, angle, distance);
+    } else if (unit.n % glacier.shots[phase] === 0) {
       const now = G.winterTime ??= 0;
-      G.winterField = {x:point[0], y:point[1], radius:glacier.radius[phase], phase, until:now + glacier.time[phase]};
-    }
+      G.winterField = {x:point[0], y:point[1], radius:glacier.radius[phase], phase, at:now, until:now + glacier.time[phase]};
+      effect(G, 'rise', point, phase, angle);
+    } else effect(G, 'glint', point, phase, angle, distance);
   }
 
   function canAttack(unit) {
@@ -419,53 +449,243 @@
       !(unit.iceLock > 0) && !(G.futurity?.frozen > 0) && !(G.past?.frozen > 0));
   }
 
-  function drawMammoth(ctx, battle) {
+  function visualSnapshot(battle) {
     const unit = battle.units.find(candidate => candidate.k === mammothKey);
     const state = unit?.winterMammoth;
-    if (!state) return;
+    const field = battle.winterField;
+    if (!field && !state && !battle.winterEffects?.length) return null;
+    const paused = battle.over || battle.iceExpedition?.waiting || battle.past?.paused;
+    return {clock:clock(battle), rate:paused ? 0 : (battle.spd || 1), events:battle.winterEffects || [], field,
+      mammoth:state ? {mode:state.mode, hp:state.hp || 0, max:state.max || 0, broken:Boolean(state.broken), wait:battle.winterMammothWait || 0} : null};
+  }
+
+  function applyVisualSnapshot(battle, values) {
+    if (!values || !Array.isArray(values.events) || !Number.isFinite(values.clock)) {
+      battle.winterVisual = null;
+      return;
+    }
+    const previous = battle.winterVisual?.events || [];
+    const events = values.events.slice(-effectLimit).filter(event => event && Object.hasOwn(effectDuration,event.type) &&
+      [event.at,event.x,event.y,event.angle,event.distance].every(Number.isFinite)).map(event => {
+      const observed = previous.find(candidate => candidate.id === event.id);
+      const duration = effectDuration[event.type];
+      const age = values.clock - event.at;
+      // A late first snapshot can still show the impact once, without restarting it on subsequent snapshots.
+      return {...event, at:observed?.at ?? (age > duration && age < 1.65 ? values.clock - duration * .36 : event.at)};
+    });
+    battle.winterVisual = {events, field:values.field, mammoth:values.mammoth, clock:values.clock,
+      rate:Math.max(0,Math.min(3,Number(values.rate ?? 1)||0)), receivedAt:Date.now()};
+  }
+
+  function renderTime(battle) {
+    const visual = battle.guest && battle.winterVisual;
+    if (!visual) return clock(battle);
+    return visual.clock + Math.max(0,Date.now() - visual.receivedAt) * visual.rate / 1000;
+  }
+
+  function drawMammoth(ctx, battle, now) {
+    const unit = battle.units.find(candidate => candidate.k === mammothKey);
+    const visual = battle.guest && battle.winterVisual;
+    const state = visual ? visual.mammoth : unit?.winterMammoth;
+    if (!unit || !state) return;
+    const wait = visual ? Math.max(0,state.wait - (now - visual.clock)) : battle.winterMammothWait;
     ctx.save();
-    if (state.mode === 'wall') {
+    if (state.mode === 'wall' && state.max > 0) {
       ctx.fillStyle = '#122746';
       ctx.fillRect(unit.x - 19, unit.y - 30, 38, 5);
       ctx.fillStyle = '#8ef0fa';
       ctx.fillRect(unit.x - 17, unit.y - 29, 34 * Math.max(0,state.hp) / state.max, 3);
-    } else if (state.broken && battle.winterMammothWait > 0) {
+    } else if (state.broken && wait > 0) {
+      ctx.strokeStyle = '#a4eaffb0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(unit.x,unit.y-3,21,-Math.PI/2,-Math.PI/2 + Math.PI*2*(1-wait/mammoth.recover));
+      ctx.stroke();
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.4;
       ctx.strokeStyle = '#172745';
       ctx.fillStyle = '#d7f7ff';
-      const label = '❄ '+Math.ceil(battle.winterMammothWait)+' с';
+      const label = '❄ '+Math.ceil(wait)+' с';
       const labelY = Math.max(12,unit.y-31);
       ctx.strokeText(label,unit.x,labelY);
       ctx.fillText(label,unit.x,labelY);
     }
-    if (state.slash > 0 && state.mode === 'wall') {
-      ctx.strokeStyle = '#c6f7ff';
-      ctx.globalAlpha = state.slash / .2;
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(unit.x,unit.y,25,state.angle - .74,state.angle + .74);
+    ctx.restore();
+  }
+
+  function hexagon(ctx, x, y, radius, rotation = 0) {
+    ctx.beginPath();
+    for (let side = 0; side < 6; side++) {
+      const angle = side * Math.PI / 3 + rotation;
+      const px = x + Math.cos(angle) * radius, py = y + Math.sin(angle) * radius;
+      if (side === 0) ctx.moveTo(px,py);
+      else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+
+  function draw(ctx, battle) {
+    const now = renderTime(battle);
+    drawMammoth(ctx,battle,now);
+    const zone = battle.guest ? battle.winterVisual?.field : battle.winterField;
+    if (!zone || zone.until <= now) return;
+    const opening = reduceMotion.matches ? 1 : Math.max(.45,Math.min(1,(now - zone.at) / .16));
+    ctx.save();
+    ctx.globalAlpha = Math.min(1,(zone.until-now)/.28);
+    const fieldShade = ctx.createRadialGradient(zone.x,zone.y,0,zone.x,zone.y,zone.radius);
+    fieldShade.addColorStop(0,zone.phase ? '#67ceec34' : '#8beac637');
+    fieldShade.addColorStop(1,zone.phase ? '#198bb769' : '#287d8273');
+    ctx.fillStyle = fieldShade;
+    ctx.beginPath();
+    ctx.arc(zone.x,zone.y,zone.radius*opening,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = zone.phase ? '#92edfa99' : '#a1ffe073';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    hexagon(ctx,zone.x,zone.y,zone.radius*opening,Math.PI/6);
+    ctx.strokeStyle = zone.phase ? '#c1f3ffd9' : '#a2f9dab3';
+    ctx.lineWidth = zone.phase ? 2 : 1.4;
+    ctx.stroke();
+    if (zone.phase) {
+      hexagon(ctx,zone.x,zone.y,zone.radius*opening*.78);
+      ctx.strokeStyle = '#d7faff76';
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  function draw(ctx, battle) {
-    drawMammoth(ctx,battle);
-    const zone = battle.winterField;
-    if (!zone) return;
+  function iceShard(ctx, x, y, angle, length, width, tint) {
     ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.fillStyle = tint;
     ctx.beginPath();
-    ctx.arc(zone.x, zone.y, zone.radius, 0, Math.PI * 2);
-    ctx.fillStyle = zone.phase ? '#5dd8ff34' : '#a1ffdf26';
-    ctx.strokeStyle = zone.phase ? '#baf3ffc0' : '#b2ffdda6';
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash([5, 4]);
+    ctx.moveTo(length,0);
+    ctx.lineTo(-length*.55,-width);
+    ctx.lineTo(-length*.28,0);
+    ctx.lineTo(-length*.62,width*.8);
+    ctx.closePath();
     ctx.fill();
-    ctx.stroke();
+    ctx.fillStyle = '#e9fcff';
+    ctx.beginPath();
+    ctx.moveTo(length,0);
+    ctx.lineTo(-length*.55,-width);
+    ctx.lineTo(-length*.28,0);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
-  window.WinterUnits = {units, register, canAttack, attack, step, slow, draw};
+  function shot(ctx, event, progress, tint, radius) {
+    const travel = (1 - Math.min(1,progress * 2.4)) * Math.min(event.distance,66);
+    const px = Math.cos(event.angle)*(8+travel), py = Math.sin(event.angle)*(8+travel);
+    iceShard(ctx,-px,-py,event.angle,radius,radius*.32,tint);
+    if (progress>.38) iceShard(ctx,0,0,event.angle+Math.PI*.56,radius*.65,radius*.3,tint);
+  }
+
+  function sweep(ctx, phase, progress, angle) {
+    ctx.rotate(angle + Math.PI/2);
+    const radius = frost.radius[phase] * (.33 + .80*progress);
+    const gradient = ctx.createLinearGradient(-radius,0,radius,0);
+    gradient.addColorStop(0,'#d7f7ff0c');
+    gradient.addColorStop(.52,phase ? '#b3f5ff' : '#a3e6ff');
+    gradient.addColorStop(1,'#73bcf621');
+    ctx.strokeStyle = gradient;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = phase ? 7 : 5;
+    ctx.beginPath();
+    ctx.ellipse(0,0,radius,radius*.56,0,.03,Math.PI*1.04);
+    ctx.stroke();
+    if (phase) {
+      ctx.lineWidth = 2.1;
+      ctx.strokeStyle = '#dcfcff';
+      ctx.beginPath();
+      ctx.ellipse(0,-6,radius*.84,radius*.42,0,.21,Math.PI*.88);
+      ctx.stroke();
+    }
+    for (let i=0;i<5;i++) {
+      const a = i * .58 + .36;
+      iceShard(ctx,Math.cos(a)*radius*.97,Math.sin(a)*radius*.53,a+Math.PI/6,(phase?7:5)*(1-progress*.55),1.9,'#94d4ff');
+    }
+  }
+
+  function rise(ctx, phase, progress) {
+    const radius = glacier.radius[phase] * (.55 + progress*.43);
+    for (let i=0;i<6;i++) {
+      const angle = i * Math.PI/3 + Math.PI/6;
+      const px = radius*Math.cos(angle), py = radius*Math.sin(angle);
+      const height = 8 + Math.sin(progress*Math.PI) * (phase ? 18 : 12);
+      iceShard(ctx,px,py-height*.38,-Math.PI/2,height,phase ? 4.4 : 3.6,'#6cc7d6');
+    }
+  }
+
+  function fragments(ctx, phase, progress, type) {
+    const shatter = type==='shatter';
+    const recovering = type==='return';
+    const radius = shatter ? (phase?46:32) : type==='collapse' ? 42 : 34;
+    const tint = shatter ? (phase?'#d989ff':'#a895ff') : '#9ee8ff';
+    if (shatter && phase) {
+      ctx.strokeStyle = '#eed7ff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-18*progress,-23*progress);
+      ctx.lineTo(-3*progress,-12*progress);
+      ctx.lineTo(-10*progress,-4*progress);
+      ctx.lineTo(7*progress,4*progress);
+      ctx.lineTo(1*progress,12*progress);
+      ctx.lineTo(16*progress,23*progress);
+      ctx.stroke();
+    }
+    const offset = (recovering ? 1 - progress : progress);
+    const count = shatter && phase ? 7 : 5;
+    for (let i=0;i<count;i++) {
+      const angle = (i * Math.PI*2 / count) + .36;
+      const distance = radius * (.15 + offset*.87) * (i%2?.79:1);
+      iceShard(ctx,Math.cos(angle)*distance,Math.sin(angle)*distance,angle+.6,(phase?9:6)*(1-progress*.42),phase?3:2,tint);
+    }
+    if (!shatter) {
+      hexagon(ctx,0,0,radius*(.20+offset*.76),Math.PI/6);
+      ctx.strokeStyle = '#afebffb3';
+      ctx.lineWidth = 1.35;
+      ctx.stroke();
+    }
+  }
+
+  function sword(ctx, phase, progress, angle) {
+    ctx.rotate(angle - .85 + progress*1.7);
+    ctx.strokeStyle = phase ? '#8af0ff91' : '#8fcefc77';
+    ctx.lineWidth = phase ? 7 : 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0,0,phase ? 32 : 26,-1.05,.50);
+    ctx.stroke();
+    iceShard(ctx,phase ? 26 : 20,0,.21,phase ? 13 : 10,phase ? 4 : 3,'#66c7fb');
+  }
+
+  function drawEffects(ctx, battle) {
+    const now = renderTime(battle);
+    const events = battle.guest ? battle.winterVisual?.events : battle.winterEffects;
+    if (!events) return;
+    for (const event of events) {
+      const {x,y,type,angle,phase,at} = event;
+      const time = (now-at)/effectDuration[type];
+      if (time<0 || time>=1) continue;
+      const progress = reduceMotion.matches ? .56 : time;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.globalAlpha = (1 - time) ** .72;
+      if (type==='sweep') sweep(ctx,phase,progress,angle);
+      else if (type==='rise') rise(ctx,phase,progress);
+      else if (type==='sword') sword(ctx,phase,progress,angle);
+      else if (type==='shatter' || type==='brace' || type==='collapse' || type==='return') fragments(ctx,phase,progress,type);
+      else if (type==='glint') shot(ctx,event,progress,'#7cdbbf',8);
+      else if (type==='needle') shot(ctx,event,progress,'#72bdfc',9);
+      else shot(ctx,event,progress,'#b59dff',11);
+      ctx.restore();
+    }
+  }
+
+  window.WinterUnits = {units, register, canAttack, attack, step, slow, draw, drawEffects, visualSnapshot, applyVisualSnapshot};
 })();

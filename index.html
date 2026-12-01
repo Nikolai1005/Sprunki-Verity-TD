@@ -893,7 +893,7 @@ body.ap-arena #modal {z-index:500}
   <div id="past-archive" hidden></div>
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
-<script src="winter-units.js?v=4"></script>
+<script src="winter-units.js?v=5"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.80.3"></script>
 <script src="adminity-units.js?v=1.82"></script>
@@ -1143,7 +1143,7 @@ function upd(dt){
  if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.po||e.boss||inv(e)||(G.iceExpedition&&e.dead))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
   G.en.forEach(function(e){if(e.po||(e.dead&&(G.iceExpedition||u.k==='hacketurkity'||u.k==='futurity'||u.k==='1x1xty'||AdminityShop.units[u.k]||VAULT_TD_UNITS[u.k]||TicketLimitedUnits[u.k]||WinterUnits.units[u.k]))||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
-  G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
+  G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(!WinterUnits.units[u.k]&&(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1))G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){if(u.n%4==0)d*=2.5;if(P2)aoe(p[0],p[1],50,d);else hit(tg,d)}
   else if(u.k=='simonity')simonityAttack(u,tg,d,p,P2);
   else if(u.k==='orbity')orbityAttack(u,tg,d,p,P2);
@@ -1300,7 +1300,7 @@ function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.iceExpedition)IceEx
   x.fillStyle='#fff';x.fillRect(p[0]-r*.5,p[1]-r*.25,r*.25,r*.25);x.fillRect(p[0]+r*.25,p[1]-r*.25,r*.25,r*.25);
   if(e.boss){x.fillStyle='#ffd21f';x.fillRect(p[0]-14,p[1]-r-10,28,8);if(G.d.boss.final){x.save();x.strokeStyle='#ffd978';x.lineWidth=3;x.beginPath();x.arc(p[0],p[1],r-4,0,7);x.stroke();x.fillStyle='#fff4d2';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(Math.ceil(e.hp)+' HP',p[0],p[1]+r+13);x.restore()}}
   x.fillStyle='#000';x.fillRect(p[0]-r,p[1]-r-8,r*2,4);x.fillStyle=e.po?'#c08cff':e.boss?'#ff5a5a':'#4cd04c';x.fillRect(p[0]-r,p[1]-r-8,r*2*Math.max(0,e.hp/e.max),4);x.globalAlpha=1});
- if(G.past)PastMachine.drawEffects(x);drawOrbityMarks();TicketLimitedBattle.drawEffects(x,G);drawHackeTurkity();RiftReward.drawEffects(x);phDraw();bpUnitsDraw();meleeDraw();if(G.key=='hw')hwFog();if(G.key=='inf')infFx();if(G.key=='hk')hkFx();if(G.key=='pr')prFx();apFireDraw();drawUI();if(G.key=='harvest'){thDrawDrops();thDrawBattleNotice()}if(G.p2&&G.cool<=0){x.fillStyle='rgba(180,0,0,.14)';x.fillRect(0,0,640,400)}}
+ WinterUnits.drawEffects?.(x,G);if(G.past)PastMachine.drawEffects(x);drawOrbityMarks();TicketLimitedBattle.drawEffects(x,G);drawHackeTurkity();RiftReward.drawEffects(x);phDraw();bpUnitsDraw();meleeDraw();if(G.key=='hw')hwFog();if(G.key=='inf')infFx();if(G.key=='hk')hkFx();if(G.key=='pr')prFx();apFireDraw();drawUI();if(G.key=='harvest'){thDrawDrops();thDrawBattleNotice()}if(G.p2&&G.cool<=0){x.fillStyle='rgba(180,0,0,.14)';x.fillRect(0,0,640,400)}}
 function drawAdminBoss(enemy,[px,py]){
   const time=thReducedMotion()?0:enemy.t;
   const radius=ET.adminBoss.r;
@@ -3149,6 +3149,7 @@ async function coOpen(){if(!onOk()||!M.fb||!M.fb.nick||!M.coop||!G||!coOkMode(G.
  G.coop={g:null,gn:'',hm:null};G.gc=G.d.co;G.eid=0;CO.endT=0;CO.room=ON.uid;coChip('🤝 Комната открыта · ждём друга');clearInterval(CO.iv);CO.iv=setInterval(coHostTick,500);say('Комната открыта: друзья могут подключиться через «Друзья 👥».')}catch(e){say('Нет связи с сервером: комната не открыта.')}}
 async function coClose(){clearInterval(CO.iv);CO.iv=null;var r=CO.room;CO.room=null;coChip('');if(r)try{await db('rooms/'+r,{m:'DELETE'})}catch(e){}}
 function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():undefined,adminTest:!!G.adminTest,
+ winterVisual:WinterUnits.visualSnapshot?.(G)||undefined,
  guest:G.over&&G.coop?{uid:G.coop.g,joinedAt:G.coop.joinedAt}:undefined,l:G.lives,lv:G.d.lv,f:Math.round(G.fear||0),c:Math.floor(G.coins),gc:Math.floor(G.gc||0),r:G.run?1:0,nx:Math.ceil(G.next||0),ov:G.over||0,p2:G.p2?1:0,cl:G.cool>0?1:0,hn:M.fb?.nick||'Хозяин',
  u:G.units.map(function(u){
    const row=[u.k,u.cx,u.cy,u.og?1:0,Math.round(u.x),Math.round(u.y),u.upgradeLevel||1];
@@ -3161,8 +3162,9 @@ function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():und
    if(!e.id)e.id=++G.eid;
    const row=[e.id,e.ty,Math.round(e.d),Math.round(e.hp),Math.round(e.max),e.boss?1:0,e.sh>0?1:0,e.hackEffects?.length?1:0];
    const marked=TicketLimitedBattle.marked(e,G.ticketBattleTime);
-   if(e.orbitMark||e.orbitRevision||marked)row.push(e.orbitMark?1:0,e.orbitRevision||0);
-   if(marked)row.push(1);
+   if(e.orbitMark||e.orbitRevision||marked||e.winterRewindRevision)row.push(e.orbitMark?1:0,e.orbitRevision||0);
+   if(marked||e.winterRewindRevision)row.push(marked?1:0);
+   if(e.winterRewindRevision)row.push(e.winterRewindRevision);
    return row;
  }),
  gt:(G.glitchTurkeys||[]).map(turkey=>[turkey.id,Math.round(turkey.d)]),
@@ -3287,18 +3289,20 @@ function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/100
  var em={};G.en.forEach(function(e){em[e.id]=e});
  G.en=s.e.map(function(a){
    const e=em[a[0]]||{id:a[0],d:a[2],vv:0,t:0,v:0};
-   const revision=a[9]||0, rewound=revision!==(e.orbitRevision||0);
+   const revision=a[9]||0, winterRewind=a[11]||0;
+   const rewound=revision!==(e.orbitRevision||0)||winterRewind!==(e.winterRewindRevision||0);
    const gap=a[2]-e.d;
    e.vv=rewound?0:Math.max(0,gap/dtS);
    if(rewound||Math.abs(gap)>60)e.d=a[2];
    e.ty=ET[a[1]]?a[1]:'walker';
    if(e.ty==='time_rift_giant'){e.d=a[2];e.vv=0}
    e.hp=a[3];e.max=a[4];e.boss=a[5]==1;e.sh=a[6]?1:0;e.hackVisual=Boolean(a[7]);
-   e.orbitVisual=Boolean(a[8]);e.orbitRevision=revision;
+   e.orbitVisual=Boolean(a[8]);e.orbitRevision=revision;e.winterRewindRevision=winterRewind;
    e.ticketPoleVisual=a[10]===1;
    G.hasTicketEffects||=e.ticketPoleVisual;
    return e;
  });
+ WinterUnits.applyVisualSnapshot?.(G,s.winterVisual);
  const previousTurkeys=new Map((G.glitchTurkeys||[]).map(turkey=>[turkey.id,turkey.d]));
  G.glitchTurkeys=(s.gt||[]).map(([id,d])=>({id,d:previousTurkeys.get(id)??d,target:d}));
  (s.s||[]).forEach(function(q){G.shots.push({a:q[0],b:q[1],c:q[2],e:q[3],t:.12,col:q[4]||undefined})});if(G.shots.length>60)G.shots.splice(0,G.shots.length-60);
@@ -8699,10 +8703,10 @@ function lrSceneCage(c,t){
 <script src="winter-progress.js?v=2"></script>
 <script src="winter-party.js?v=3"></script>
 <script src="winter-expeditions-data.js?v=1"></script>
-<script src="winter-expeditions-progress.js?v=1"></script>
+<script src="winter-expeditions-progress.js?v=2"></script>
 <script src="winter-expeditions-cave.js?v=1"></script>
-<script src="winter-expeditions-ui.js?v=1"></script>
-<script src="winter-ui.js?v=6"></script>
+<script src="winter-expeditions-ui.js?v=2"></script>
+<script src="winter-ui.js?v=7"></script>
 <script src="winter-battle.js?v=4"></script>
 <script src="winter-expeditions-battle.js?v=1"></script>
 </body></html>
