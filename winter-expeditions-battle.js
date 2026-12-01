@@ -729,7 +729,6 @@
     hit = function(enemy,damage) {
       const ice = match();
       if (ice && enemy.dead) return;
-      if (ice && enemy.boss && G.cu?.k==='demonity') damage = Math.min(damage,enemy.max*.04,175);
       const result = priorHit.call(this,enemy,damage);
       if (ice && enemy.boss && enemy.dead && bosses[enemy.ty]) ice.bossDefeated = true;
       return result;
@@ -754,7 +753,11 @@
         if (!unit.mine) return say('Этого Верити поставил напарник.');
         const level = unit.upgradeLevel || 1;
         const options = [['Продать',()=>{mClose();guestAction({type:'sell',cx,cy});}],['Закрыть',mClose]];
-        if (level<3 && TY[unit.k]?.dmg>0 && unit.k!=='pressity') options.unshift(['Улучшить',()=>{mClose();guestAction({type:'upgrade',cx,cy,level});}]);
+        if (level<3 && TY[unit.k]?.dmg>0) {
+          const price=unit.k==='pressity' ? window.RoundUpgrades?.price?.(unit) : 0;
+          const label=price ? 'Улучшить · '+price+' 🪙' : 'Улучшить';
+          options.unshift([label,()=>{mClose();guestAction({type:'upgrade',cx,cy,level});}]);
+        }
         mOpen(TY[unit.k].n,'<p>Уровень '+level+' / 3</p>',options);
       } else guestAction({type:'place',key:G.sel,cx,cy});
     };

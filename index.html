@@ -914,15 +914,15 @@ lovity:{n:'Lovity',cost:120,dmg:5,rate:.8,rng:95,col:'#ff7ac8',d:'Замедля
 cruelity:{n:'Cruelity',cost:200,dmg:30,rate:1,rng:85,col:'#e6261f',d:'Каждый 4-й удар крит'},
 pumpkinity:{n:'Pumpkinity',cost:250,dmg:10,rate:.9,rng:100,col:'#ff8a1f',d:'Поджог и взрывы'},
 sadity:{n:'Sadity',cost:130,dmg:6,rate:.9,rng:95,col:'#8a3fd0',d:'+25% урона по цели. Фаза 2: +50%'},
-moggity:{n:'Moggity',cost:140,dmg:8,rate:1.1,rng:90,col:'#f2b705',d:'Оглушает. Фаза 2: массовое оглушение'},
-falsity:{n:'Falsity',cost:180,dmg:10,rate:.8,rng:100,col:'#2f6fe0',d:'Отбрасывает назад. Фаза 2: копии взрываются'},
-galaxity:{n:'Galaxity',cost:300,dmg:22,rate:1.6,rng:110,col:'#3b2a8a',d:'Метеориты. Фаза 2: чёрная дыра'},
-demonity:{n:'Demonity',cost:320,dmg:16,rate:1,rng:105,col:'#222',d:'Убивает любого за 6 ударов (% HP), видит призраков. Фаза 2: вселяется во врага (x2 урон и HP)'},
+moggity:{n:'Moggity',cost:140,dmg:8,rate:1.1,rng:95,col:'#f2b705',d:'Оглушает на 0,6 с. Фаза 2: оглушает Шумов вокруг цели на 1,2 с. В кампании и экспедициях босс оглушается на 0,25 с. С Falsity действует общий откат на боссе — 2 с.'},
+falsity:{n:'Falsity',cost:180,dmg:10,rate:.8,rng:100,col:'#2f6fe0',d:'Отбрасывает цель по дороге. Фаза 2: отбрасывает дальше и наносит дополнительный урон по области. В кампании и экспедициях босс отступает на 0,2 клетки. С Moggity действует общий откат на боссе — 2 с.'},
+galaxity:{n:'Galaxity',cost:300,dmg:28,rate:1.4,rng:110,col:'#3b2a8a',d:'Метеорит поражает группу вокруг цели. Во второй фазе чёрная дыра стягивает обычных Шумов и взрыв охватывает большую область.'},
+demonity:{n:'Demonity',cost:320,dmg:16,rate:1,rng:105,col:'#222',d:'Видит призраков. Удар снимает около ⅙ максимального HP обычного Шума. Базовый урон по боссам кампании и экспедиций — 4% макс. HP, до 160 / 192 / 232 по уровню. Фаза 2: вселяется в обычного Шума.'},
 batv:{n:'Bat Verity',cost:90,dmg:6,rate:.3,rng:90,col:'#5b3a8a',d:'Хэллоуин. Очень быстрые выстрелы-мыши. Фаза 2: бьёт сразу 3 цели'},
 ghostv:{n:'Ghost Verity',cost:150,dmg:9,rate:.8,rng:100,col:'#d8e0ff',d:'Хэллоуин. Видит призраков. Фаза 2: пугает врагов рядом с целью, они бегут назад'},
 vamp:{n:'Vampire Verity',cost:240,dmg:20,rate:1,rng:95,col:'#9b1b30',d:'Хэллоуин. Каждый 8-й удар лечит базу. Фаза 2: раз в 6 с выпивает 5% HP босса'},
 jack:{n:"Jack-o'-Lantern Verity",cost:650,dmg:50,rate:.7,rng:105,col:'#ff7a1a',d:'Хэллоуин, Mythic. Огненная тыква взрывается: поджигает цель и бьёт врагов рядом. Фаза 2: раз за волну взрывы по всей карте. Только один на карте'},
-phonk:{n:'Phonkity',cost:380,dmg:20,rate:.6,rng:105,col:'#7a3cff',d:'Secret. Говорит фонком: каждый 6-й удар делает «Фонк-дроп», басовую волну, которая бьёт и замедляет всех врагов рядом. Фаза 2: дроп каждые 4 удара, башни рядом стреляют на 30% быстрее, а враги после удара не лечатся 4 с'},
+phonk:{n:'Phonkity',cost:380,dmg:20,rate:.6,rng:105,col:'#7a3cff',d:'Secret. Каждый 6-й удар выпускает «Фонк-дроп»: бас замедляет врагов рядом, а его базовый урон растёт до 20-й волны. Фаза 2: дроп каждые 4 удара, башни рядом стреляют на 30% быстрее, а враги после удара не лечатся 4 с'},
 skel:{n:'Skeletonity',cost:300,dmg:40,rate:.6,rng:105,col:'#e8e2cf',d:'Хэллоуин, награда пропуска. Кость-бумеранг бьёт цель и врага за ней. Фаза 2: раз в 8 с костяная стена оглушает врагов рядом с целью на 1,5 с'},
 reaper:{n:'Reaperity',cost:700,dmg:55,rate:.9,rng:66,col:'#2a1838',d:'Ближний бой: взмах косой. Хэллоуин, Mythic, финальная награда пропуска. Взмах косы бьёт всех рядом с целью и добивает обычных врагов ниже 15% HP. Фаза 2: собирает души, на 15 душах «Жатва» бьёт всех врагов на карте. Только один на карте'}};
 var RA={bossity:'Mythic',simonity:'Epic',verity:'Common',lovity:'Rare',sadity:'Rare',moggity:'Rare',cruelity:'Epic',falsity:'Epic',galaxity:'Legendary',demonity:'Legendary',pumpkinity:'Event',lord:'Mythic',monster:'Legendary',batv:'Common',ghostv:'Rare',vamp:'Epic',jack:'Mythic',phonk:'Secret',skel:'Legendary',reaper:'Mythic'};var RC={Common:'#9aa7b4',Rare:'#33c3ff',Epic:'#b45cff',Legendary:'#ffae1a',Mythic:'#ff2a3d',Event:'#ff8a1f',Secret:'#b48cff'};
@@ -1069,8 +1069,8 @@ $('sk').onclick=function(){if(!G.run&&!G.tutorial?.waiting)G.next=0};
 $('sp').onclick=function(){G.spd=G.spd==1?2:1;hud()};
 $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.p2=true}else say('Страх ещё не накопился.');battleTutorial.phaseActivated();hud()};
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
-function hit(e,d){if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
-function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.po)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
+function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
+function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.dead||e.po)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
 function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(w>=5)l.push('healer');if(w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
 function lordN(u){return u.k!='lord'&&G.units.some(function(l){return l.k=='lord'&&Math.hypot(l.x-u.x,l.y-u.y)<170})}
 function inv(e){return e.ty=='ghost'&&e.t%3>1.5}
@@ -1112,6 +1112,22 @@ function tickAdminSpawns(dt){
   G.adminSpawnDelay=.4;
 }
 function endGame(w,t){if(w===2&&simonityQuestWin())t+=' Квест «Сигнал в метели» выполнен.';G.over=w;$('et').textContent=w==2?'ПОБЕДА':'ПОРАЖЕНИЕ';$('end').className='';say(t);save()}
+function legacyBattleBoss(enemy){
+  return Boolean(enemy.boss&&(ROUND_WAVES[G.key]&&enemy.ty==='walker'||enemy.ty===G.iceExpedition?.stage.parameters.boss.type));
+}
+function legacyBossControl(enemy){
+  if((enemy.legacyControlReady||0)>enemy.t)return false;
+  enemy.legacyControlReady=enemy.t+2;
+  return true;
+}
+function moggityStun(enemy,duration){
+  if(enemy.dead)return;
+  if(legacyBattleBoss(enemy)){
+    if(!legacyBossControl(enemy))return;
+    duration=.25;
+  }
+  enemy.stun=Math.max(enemy.stun||0,duration);
+}
 function upd(dt){
  if(G.past?.paused)return;
  if(G.key=='harvest'&&!thOn()){thExpire();return}
@@ -1139,11 +1155,11 @@ function upd(dt){
  }
  if(G.past)PastMachine.tickTowers(dt);
  window.BossityBattle?.tick(dt);
- G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.iceLock>0||u.k==='cashity'||WinterUnits.canAttack?.(u)===false)return;if(u.curse>0){u.curse-=dt;return}if(u.k=='lord'&&P2){u.it=(u.it||0)+dt;if(u.it>6){u.it=0;var os=G.units.filter(function(o){return o!==u&&Math.hypot(o.x-u.x,o.y-u.y)<160});if(os.length){var o=os[Math.floor(Math.random()*os.length)];if(Math.random()<.8)o.inf=8;else o.deb=5}}}u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
- if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.po||e.boss||inv(e)||(G.iceExpedition&&e.dead))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
+ G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.iceLock>0||u.k==='cashity'||WinterUnits.canAttack?.(u)===false)return;if(u.curse>0){u.curse-=dt;return}if(u.k==='pressity')return;if(u.k=='lord'&&P2){u.it=(u.it||0)+dt;if(u.it>6){u.it=0;var os=G.units.filter(function(o){return o!==u&&Math.hypot(o.x-u.x,o.y-u.y)<160});if(os.length){var o=os[Math.floor(Math.random()*os.length)];if(Math.random()<.8)o.inf=8;else o.deb=5}}}u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
+ if(u.k=='demonity'&&P2){var c2=null;G.en.forEach(function(e){if(e.dead||e.po||e.boss||inv(e))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=140&&(!c2||e.max>c2.max))c2=e});if(c2){c2.po=1;c2.pt=0;c2.hp*=2;c2.max*=2;u.po=c2;say('Demonity вселился во врага!');return}}
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
-  G.en.forEach(function(e){if(e.po||(e.dead&&(G.iceExpedition||u.k==='hacketurkity'||u.k==='futurity'||u.k==='1x1xty'||AdminityShop.units[u.k]||VAULT_TD_UNITS[u.k]||TicketLimitedUnits[u.k]||WinterUnits.units[u.k]))||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
-  G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(!WinterUnits.units[u.k]&&(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1))G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
+  G.en.forEach(function(e){if(e.dead||e.po||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
+  G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();if(!WinterUnits.units[u.k]&&!(u.k==='batv'&&P2)&&(u.k!=='1x1xty'||RiftReward.phase(u,P2)===1))G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){if(u.n%4==0)d*=2.5;if(P2)aoe(p[0],p[1],50,d);else hit(tg,d)}
   else if(u.k=='simonity')simonityAttack(u,tg,d,p,P2);
   else if(u.k==='orbity')orbityAttack(u,tg,d,p,P2);
@@ -1158,15 +1174,65 @@ function upd(dt){
   else if(u.k=='lovity'){tg.sl=1.5;tg.slp=P2?.8:.5;if(P2&&!tg.boss)tg.d=Math.max(0,tg.d-70);else if(u.n%12==0&&G.lives<G.d.lv)G.lives++;hit(tg,d)}
   else if(u.k=='pumpkinity'){if(P2)aoe(p[0],p[1],70,d*1.4);else{tg.burn=3;hit(tg,d)}}
   else if(u.k=='sadity'){tg.vul=3;tg.vm=P2?1.5:1.25;hit(tg,d)}
-  else if(u.k=='moggity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&Math.hypot(q[0]-p[0],q[1]-p[1])<70)o.stun=1.2})}else tg.stun=.6;hit(tg,d)}
-  else if(u.k=='falsity'){if(P2)aoe(p[0],p[1],50,d);tg.d=Math.max(0,tg.d-(P2?60:25));hit(tg,d)}
-  else if(u.k=='galaxity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<90)o.d+=(tg.d-o.d)*.5})}aoe(p[0],p[1],P2?85:55,d)}
-  else if(u.k=='demonity'){hit(tg,tg.ty==='time_archon'?Math.min(tg.max/6+.5,d*2):tg.max/6+.5)}
+  else if(u.k=='moggity'){
+    if(P2)G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&Math.hypot(q[0]-p[0],q[1]-p[1])<70)moggityStun(o,1.2)});
+    else moggityStun(tg,.6);
+    hit(tg,d);
+  }
+  else if(u.k=='falsity'){
+    if(P2)aoe(p[0],p[1],50,d);
+    if(!tg.dead){
+      if(!legacyBattleBoss(tg))tg.d=Math.max(0,tg.d-(P2?60:25));
+      else if(tg.d>0&&legacyBossControl(tg)){tg.d=Math.max(0,tg.d-8);tg.orbitRevision=(tg.orbitRevision||0)+1;}
+    }
+    hit(tg,d);
+  }
+  else if(u.k=='galaxity'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.dead&&!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<90)o.d+=(tg.d-o.d)*.5})}aoe(p[0],p[1],P2?85:55,d)}
+  else if(u.k=='demonity'){
+    const fraction=tg.max/6+.5;
+    if(legacyBattleBoss(tg)){
+      const baseCap=Math.min(tg.max*.04,160*(window.RoundUpgrades?.damage(u)||1));
+      // Abyssity's fusion attack applies its multiplier in hit().
+      hit(tg,baseCap/(u.hb||1));
+    }else hit(tg,tg.ty==='time_archon'?Math.min(fraction,d*2):fraction);
+  }
   else if(u.k=='monster'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(62,Math.hypot(p[0]-u.x,p[1]-u.y))};if(u.n%5==0)tg.stun=P2?1.5:1;if(P2&&!tg.boss&&tg.hp<tg.max*.25)tg.hp=0;hit(tg,d)}
-  else if(u.k=='skel'){hit(tg,d);var bk=null;G.en.forEach(function(o){if(o===tg||o.po||inv(o)||o.d>=tg.d)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&(!bk||o.d>bk.d))bk=o});if(bk){var q2=pos(bk.d);G.shots.push({a:p[0],b:p[1],c:q2[0],e:q2[1],t:.12,col:'#fff6dc'});hit(bk,d*.7)}if(P2&&!(u.wl>0)){u.wl=8;G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1.5});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#f2ead2'});say('Skeletonity: костяная стена!')}}
+  else if(u.k=='skel'){hit(tg,d);var bk=null;G.en.forEach(function(o){if(o===tg||o.dead||o.po||inv(o)||o.d>=tg.d)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&(!bk||o.d>bk.d))bk=o});if(bk){var q2=pos(bk.d);G.shots.push({a:p[0],b:p[1],c:q2[0],e:q2[1],t:.12,col:'#fff6dc'});hit(bk,d*.7)}if(P2&&!(u.wl>0)){u.wl=8;G.en.forEach(function(o){var q=pos(o.d);if(!o.dead&&!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1.5});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#f2ead2'});say('Skeletonity: костяная стена!')}}
   else if(u.k=='reaper'){u.atk={t0:Date.now(),a:Math.atan2(p[1]-u.y,p[0]-u.x),d:Math.min(66,Math.hypot(p[0]-u.x,p[1]-u.y))};var dead0=G.en.filter(function(o){return o.dead}).length;G.en.forEach(function(o){if(o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=55){hit(o,d);if(!o.boss&&!o.dead&&o.hp<o.max*.15)hit(o,o.hp+1)}});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:.25,c:'#c9b8ff'});if(P2){u.souls=(u.souls||0)+G.en.filter(function(o){return o.dead}).length-dead0;if(u.souls>=15){u.souls=0;G.boom=.8;G.en.forEach(function(o){if(!o.po)hit(o,o.boss?o.max*.03:o.max*.08+60)});(G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,c:'#ff3a5a'});say('Reaperity: «Жатва!»');fxScream()}}}
-  else if(u.k=='phonk'){hit(tg,d);if(P2)tg.nul=4;if(u.n%(P2?4:6)==0){G.en.forEach(function(o){if(o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=110){hit(o,(35+G.wave*7)*(P2?1.3:1));o.sl=2;o.slp=.4;if(P2)o.nul=4}});(G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,p:P2});fxPhonk(P2);say(spick(['Phonkity: «бит пошёл»','Phonkity: «дроп!»','Phonkity: «низы на максимум»','Phonkity: «качаем»']))}}
-  else if(u.k=='batv'){if(P2){G.en.filter(function(o){if(o.po||inv(o))return false;var q=pos(o.d);return Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng}).sort(function(a,b){return b.d-a.d}).slice(0,3).forEach(function(o){var q=pos(o.d);G.shots.push({a:u.x,b:u.y,c:q[0],e:q[1],t:.1,col:t.col});hit(o,t.dmg*1.6)})}else hit(tg,d)}
+  else if(u.k=='phonk'){
+    hit(tg,d);
+    if(P2)tg.nul=4;
+    if(u.n%(P2?4:6)===0){
+      const drop=(35+Math.min(G.wave,20)*7)*(P2?1.3:1);
+      for(const enemy of G.en.slice()){
+        if(enemy.dead||enemy.po)continue;
+        const [ex,ey]=pos(enemy.d);
+        if(Math.hypot(ex-u.x,ey-u.y)>110)continue;
+        hit(enemy,drop);
+        if(enemy.dead)continue;
+        enemy.sl=2;
+        enemy.slp=.4;
+        if(P2)enemy.nul=4;
+      }
+      (G.waves=G.waves||[]).push({x:u.x,y:u.y,t:0,p:P2});
+      fxPhonk(P2);
+      say(spick(['Phonkity: «бит пошёл»','Phonkity: «дроп!»','Phonkity: «низы на максимум»','Phonkity: «качаем»']));
+    }
+  }
+  else if(u.k=='batv'){
+    if(P2){
+      const volley=G.en.filter(enemy=>{
+        if(enemy.dead||enemy.po||inv(enemy))return false;
+        const [ex,ey]=pos(enemy.d);
+        return Math.hypot(ex-u.x,ey-u.y)<=targetRange;
+      }).sort((a,b)=>b.d-a.d).slice(0,3);
+      for(const enemy of volley){
+        const [ex,ey]=pos(enemy.d);
+        G.shots.push({a:u.x,b:u.y,c:ex,e:ey,t:.1,col:t.col});
+        hit(enemy,d/m*1.6);
+      }
+    }else hit(tg,d);
+  }
   else if(u.k=='ghostv'){if(P2){G.en.forEach(function(o){var q=pos(o.d);if(!o.po&&!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<60)o.d=Math.max(0,o.d-30)})}hit(tg,d)}
   else if(u.k=='vamp'){if(u.n%8==0&&G.lives<G.d.lv)G.lives++;if(P2&&tg.boss&&!(u.dr>0)){u.dr=6;hit(tg,tg.max*.05)}hit(tg,d)}
   else if(u.k=='jack'){tg.burn=3;hit(tg,d);G.en.forEach(function(o){if(o===tg||o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<40){hit(o,d*.5);o.burn=2}});if(P2&&u.apw!==G.wave){u.apw=G.wave;G.boom=1;G.en.forEach(function(o){if(!o.po)hit(o,o.boss?o.max*.04:150)});say('Тыквенный апокалипсис!')}}
@@ -1178,12 +1244,24 @@ function upd(dt){
   else hit(tg,d);
   apElementAttack(u,p,d);
  });
- G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);G.en.forEach(function(e){if(frozen||G.past?.frozen>0||e.dead&&(G.iceExpedition||G.past||G.key==='harvest'||e.ty==='adminBoss'))return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}if(e.sleep>0){e.sleep-=dt;return}
-  if(e.dead&&(G.iceExpedition||G.key==='harvest'||e.ty==='adminBoss'))return;
+ G.cu=null;RiftReward.tick(dt);tickHackeTurkity(dt);
+ const hackerEffects=hkEffectsEnabled(G);
+ const firewalls=hackerEffects?G.units.filter(unit=>unit.k==='fwall'):[];
+ G.en.forEach(function(e){if(e.dead||frozen||G.past?.frozen>0)return;if(G.past)PastMachine.enemyTick(e,dt);if(e.orbitLock>0)tickOrbity(e,dt);e.t+=dt;if(e.po){e.pt+=dt;e.d=Math.max(0,e.d-45*dt);var pp=pos(e.d);G.en.forEach(function(o){if(o===e||o.po||o.dead)return;var q=pos(o.d);if(Math.hypot(q[0]-pp[0],q[1]-pp[1])<34){hit(o,80*dt);e.hp-=(o.boss?30:12)*dt}});if(e.hp<=0){e.dead=1;if(G.past)PastMachine.enemyKilled(e)}else if(e.pt>15)e.dead=1;return}if(e.vul>0)e.vul-=dt;if(e.nul>0)e.nul-=dt;if(e.burn>0){e.burn-=dt;hit(e,15*dt)}
+  if(e.dead)return;
+  const reverseTime=hackerEffects?tickHackerEnemy(e,dt,firewalls):0;
+  if(e.dead)return;
+  if(e.sleep>0){e.sleep-=dt;return}
   var sk=e.ty==='adminBoss'?0:G.d.boss.sk;if(e.boss){if(e.thBoss)thBossThink(e);if(sk==4)king(e,dt);if((sk==1||sk==3)&&!(e.nul>0))e.hp=Math.min(e.max,e.hp+25*dt);e.bt+=dt;if(sk==3&&e.bt>5){e.bt=0;G.en.push(mk('runner',e.d),mk('runner',e.d))}}
-  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&Math.abs(o.d-e.d)<70)if(!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
+  if(e.ty=='healer')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<70&&!(o.nul>0))o.hp=Math.min(o.max,o.hp+5*dt)});
   if(e.stun>0){e.stun-=dt;return}
-  var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;e.d+=e.v*WinterUnits.slow(e,G,Math.min(s,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt)))*rg*dt*thMoveFactor()*(G.iceExpedition?1+(e.iceHaste||0):1);if(e.d>=tot){e.dead=1;G.lives-=G.iceExpedition?IceExpeditionsBattle.leakDamage(e):e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
+  var s=e.sl>0&&e.ty!='bat'?(e.sl-=dt,1-(e.slp||0)):1,rg=e.boss&&sk>=2&&sk<4&&e.hp<e.max*.5?1.8:1;
+  const speed=WinterUnits.slow(e,G,Math.min(s,e.firewallSlow ? .7 : 1,TicketLimitedBattle.slow(e,G),AdminityShop.slow(e,dt)))*rg*thMoveFactor()*(G.iceExpedition?1+(e.iceHaste||0):1);
+  const next=reverseTime?e.d+e.v*(e.boss?speed*dt-.6*reverseTime:speed*(dt-reverseTime)-.8*reverseTime):e.d+e.v*speed*dt;
+  // The shared co-op position correction also carries Hackerity's backward movement.
+  if(reverseTime&&next<e.d&&e.d>0)e.orbitRevision=(e.orbitRevision||0)+1;
+  e.d=Math.max(0,next);
+  if(e.d>=tot){e.dead=1;G.lives-=G.iceExpedition?IceExpeditionsBattle.leakDamage(e):e.ty==='time_archon'?G.lives:e.boss?10:1;if(G.key=='harvest')thOnLeak(e)}});
  G.en=G.en.filter(function(e){return!e.dead});G.shots=G.shots.filter(function(s){return(s.t-=dt)>0});
  if(G.past){PastMachine.update(dt);hud();return}
  if(G.god&&G.lives<1)G.lives=1;if(G.lives<=0){G.lives=0;if(G.iceExpedition)return IceExpeditionsBattle.finish(1);if(G.key=='harvest'){thLose();hud();return}M.bank+=Math.floor(G.coins/2);return endGame(1,'База пала. Половина монет ушла в банк.')}
@@ -1323,24 +1401,24 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'1/6 HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
+function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'% макс. HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
-function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy))return say('Сюда ставить нельзя.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.');battleTutorial.placed()}
-function mv(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.');battleTutorial.placed()}
-function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,rr=Math.round((u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
- b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'1/6 HP цели':t.dmg)+' · Скорость: '+t.rate+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
+function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy,null,k))return say('Сюда ставить нельзя.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.');battleTutorial.placed()}
+function movePlacedVerity(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.');battleTutorial.placed()}
+function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,press=u.k==='pressity'?pressityStats(u,ph):null,rr=Math.round(press?.range??(u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
+ b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'% макс. HP цели':press?press.damage.toLocaleString('ru-RU',{maximumFractionDigits:1}):t.dmg)+' · Скорость: '+(press?press.interval.toLocaleString('ru-RU',{maximumFractionDigits:2}):t.rate)+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
  $('ub1').onclick=function(){G.coins+=Math.floor(t.cost*.7);G.units=G.units.filter(function(o){return o!==u});G.selU=null;showU();hud();say('Продан: '+t.n);battleTutorial.placed()};
  $('ub2').onclick=function(){G.mvu=u;say('Нажми на новую клетку.')};
  $('ub3').onclick=function(){u.sr=!u.sr;showU()}}
 cv.onclick=function(e){if(!G||G.over)return;var c=cell(cvPos(e)),u=G.units.filter(function(o){return o.cx==c[0]&&o.cy==c[1]})[0];
- if(G.mvu){var m=G.mvu;G.mvu=null;if(okCell(c[0],c[1],m))mv(m,c);else say('Сюда нельзя поставить.');return}
+ if(G.mvu){var m=G.mvu;G.mvu=null;if(okCell(c[0],c[1],m))movePlacedVerity(m,c);else say('Сюда нельзя поставить.');return}
  if(u){G.selU=u;showU();return}
  G.selU=null;showU();tryPlace(G.sel,c[0],c[1])};
 function ring(x0,y0,r,c){x.beginPath();x.arc(x0,y0,r,0,7);x.globalAlpha=.16;x.fillStyle=c;x.fill();x.globalAlpha=1;x.strokeStyle=c;x.lineWidth=2;x.setLineDash([6,4]);x.stroke();x.setLineDash([])}
 function drawUI(){G.units.forEach(function(u){if(G.selU===u){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(u.cx*C+2,u.cy*C+2,C-4,C-4)}
-  if(u.sr){ring(u.x,u.y-4,(u.k==='1x1xty'?RiftReward.range(u,(G.p2&&G.cool<=0)||u.inf>0):TY[u.k].rng)*(lordN(u)?1.15:1)*xR(u),'#ffffff');if(u.k=='lord')ring(u.x,u.y-4,170,'#ff2a3d')}})}
+  if(u.sr){const press=u.k==='pressity';ring(u.x,press?u.y:u.y-4,press?pressityStats(u).range:(u.k==='1x1xty'?RiftReward.range(u,(G.p2&&G.cool<=0)||u.inf>0):TY[u.k].rng)*(lordN(u)?1.15:1)*xR(u),'#ffffff');if(u.k=='lord')ring(u.x,u.y-4,170,'#ff2a3d')}})}
 function chkc(u,id){var h=7,q=u+id;for(var i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))%1679616;var r=h.toString(36).toUpperCase();while(r.length<4)r='0'+r;return r}
 function tm(t){$('tmsg').textContent=t}
 function trd(){var h='';for(var k in TY)if(M.own[k]&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty'&&!WinterUnits.units[k])h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('')}
@@ -2917,9 +2995,9 @@ function hkPre(){return Date.now()<HKS&&!M.hkPrev}
 function hkLeft(){var n=Date.now(),q=hkPre()?HKS-n:HKE-n;if(q<0)q=0;var d=Math.floor(q/864e5),h=Math.floor(q%864e5/36e5),m=Math.floor(q%36e5/6e4),s=Math.floor(q%6e4/1e3);return(d?d+' д ':'')+h+' ч '+m+' мин'+(d?'':' '+s+' с')}
 var HKU=['glitch','fwall','virusv','hacker'];
 TY.glitch={n:'Glitchity',cost:300,dmg:22,rate:.6,rng:105,col:'#c86aff',d:'Хакер-ивент, Epic. Глючит цель: отбрасывает назад, иногда замораживает на миг. Фаза 2: отброс сильнее и заморозка чаще'};
-TY.fwall={n:'Firewallity',cost:280,dmg:14,rate:.5,rng:95,col:'#e8501a',d:'Хакер-ивент, Epic. Огненная стена: все враги в зоне медленнее на 30%. Фаза 2: каждый 4-й удар оглушает врагов рядом с целью'};
-TY.virusv={n:'Virusity',cost:380,dmg:26,rate:.8,rng:110,col:'#5ac81a',d:'Хакер-ивент, Legendary. Заражает цель ядом. Когда заражённый погибает, вирус перескакивает на соседа. Фаза 2: яд сильнее и прыгает на двоих'};
-TY.hacker={n:'Hackerity',cost:650,dmg:72,rate:.6,rng:135,col:'#39ff6a',d:'Хакер-ивент, Mythic. Взламывает цель: она 2 с идёт назад и получает +30% урона от всех. Каждый 5-й выстрел — «Системный сбой»: взламывает всех врагов вокруг цели. Фаза 2: взлом цепочкой перескакивает ещё на 4 врагов, а сбой каждый 3-й выстрел. Только один на карте. Только с рынка или за цепочку заданий'};
+TY.fwall={n:'Firewallity',cost:280,dmg:14,rate:.5,rng:95,col:'#e8501a',d:'Хакер-ивент, Epic. Огненная стена замедляет обычных наземных врагов в зоне на 30%. Фаза 2: каждый 4-й удар оглушает обычных врагов рядом с целью'};
+TY.virusv={n:'Virusity',cost:380,dmg:26,rate:.8,rng:110,col:'#5ac81a',d:'Хакер-ивент, Legendary. Яд действует 4 с. Когда заражённый погибает, вирус перескакивает на соседа. Фаза 2: яд сильнее и перескакивает на двоих'};
+TY.hacker={n:'Hackerity',cost:650,dmg:62,rate:.6,rng:135,col:'#39ff6a',d:'Хакер-ивент, Mythic. Взлом повышает входящий урон на 30%. В обычных боях Шум отступает до 0,7 с с паузой 2 с между разворотами. Бой с боссом сохраняет эффект уязвимости. Каждый 5-й выстрел — «Системный сбой» задевает до 4 соседей. Во второй фазе взлом идёт цепью, а сбой срабатывает на каждом 3-м выстреле. Один на карте. Награда за цепочку заданий или покупка на рынке'};
 RA.glitch='Epic';RA.fwall='Epic';RA.virusv='Legendary';RA.hacker='Mythic';MKNS.hacker='награда ивента';
 (function(){HKU.forEach(function(k){[1,2].forEach(function(n){var o=document.createElement('canvas');o.width=o.height=128;hkUnitPaint(o.getContext('2d'),k,128,n==2);IMG[k+n]=o.toDataURL();var im=new Image();im.src=IMG[k+n];IM[k+n]=im})})})();
 var HKCR=(function(){var o=document.createElement('canvas');o.width=o.height=160;hkCratePaint(o.getContext('2d'),160);return o.toDataURL()})();
@@ -2945,18 +3023,81 @@ function hkSetup(){G.mx=[];for(var i=0;i<32;i++)G.mx.push({x:i*20+5,y:Math.rando
  if(G.run&&G.en.length){G.glT-=dt;if(G.glT<=0){G.glT=18+Math.random()*12;G.glf=1.6;G.cool=Math.max(G.cool,1.6);say('⚡ ГЛЮК! Башни зависли на секунду…');tone(90,.3,'sawtooth',.06,60);hkT('gl')}}
  (G.mx||[]).forEach(function(m){m.y+=m.v*dt;if(m.y>420){m.y=-10;m.c=String.fromCharCode(48+Math.floor(Math.random()*42))}});
  G.en.forEach(function(e){if(!e.hki){e.hki=1;if(e.ty=='fw')e.sh=e.max*.6}
-  if(e.ty=='virus')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<60&&!(o.nul>0))o.hp=Math.min(o.max,o.hp+6*dt)});
-  if(e.poi&&e.poi.t>0){e.poi.t-=dt;hit(e,e.poi.dps*dt)}
-  if(e.rev>0){e.rev-=dt;e.d=Math.max(0,e.d-e.v*(e.boss?.6:1.8)*dt)}});
- G.units.forEach(function(u){if(u.k!='fwall')return;var t=TY.fwall;G.en.forEach(function(e){if(e.boss)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=t.rng&&!(e.sl>0)){e.sl=.2;e.slp=.3}})})}})();
-(function(){var h0=hit;hit=function(e,d){d=TicketLimitedBattle.modifyDamage(G,e,d);if(e.sh>0){var a=Math.min(e.sh,d);e.sh-=a;d-=a;if(e.sh<=0){hkT('fw');if(G)(G.waves=G.waves||[]).push({x:pos(e.d)[0],y:pos(e.d)[1],t:0,c:'#ff6a2a'})}if(d<=0)return}var w=e.dead;h0(e,d);
+  if(e.ty=='virus')G.en.forEach(function(o){if(o!==e&&!o.dead&&Math.abs(o.d-e.d)<60&&!(o.nul>0))o.hp=Math.min(o.max,o.hp+6*dt)})});
+ }})();
+
+function hkEffectsEnabled(battle){
+  return Boolean(ROUND_WAVES[battle.key]||battle.key==='inf'||battle.key==='hk'||battle.iceExpedition);
+}
+
+function tickHackerEnemy(enemy,dt,firewalls){
+  const poison=enemy.poi;
+  if(poison?.t>0){
+    const time=Math.min(dt,poison.t);
+    hit(enemy,poison.dps*time);
+    poison.t-=time;
+    if(enemy.dead)return 0;
+  }
+  enemy.firewallSlow=false;
+  if(firewalls.length&&!enemy.boss&&enemy.ty!=='bat'){
+    const [ex,ey]=pos(enemy.d);
+    enemy.firewallSlow=firewalls.some(unit=>(unit.x-ex)**2+(unit.y-ey)**2<=TY.fwall.rng**2);
+  }
+  if(enemy.hackerResist>0)enemy.hackerResist=Math.max(0,enemy.hackerResist-dt);
+  const reverseTime=Math.min(dt,enemy.rev||0);
+  if(reverseTime>0)enemy.rev-=reverseTime;
+  return reverseTime;
+}
+(function(){var h0=hit;hit=function(e,d){if(e.dead)return;d=TicketLimitedBattle.modifyDamage(G,e,d);if(e.sh>0){var a=Math.min(e.sh,d);e.sh-=a;d-=a;if(e.sh<=0){hkT('fw');if(G)(G.waves=G.waves||[]).push({x:pos(e.d)[0],y:pos(e.d)[1],t:0,c:'#ff6a2a'})}if(d<=0)return}var w=e.dead;h0(e,d);
  if(!w&&e.dead&&G){if(e.ty=='bug'&&G.key=='hk'){G.en.push(mk('mini',e.d),mk('mini',e.d));hkT('bug')}if(e.ty=='virus')hkT('vir');
-  if(e.poi&&e.poi.t>0){var sp=e.poi.n||1,p=pos(e.d);G.en.filter(function(o){return!o.dead&&o!==e&&!(o.poi&&o.poi.t>0)}).map(function(o){var q=pos(o.d);return[o,Math.hypot(q[0]-p[0],q[1]-p[1])]}).filter(function(a){return a[1]<90}).sort(function(a,b){return a[1]-b[1]}).slice(0,sp).forEach(function(a){a[0].poi={t:3,dps:e.poi.dps*.8,n:sp};G.shots.push({a:p[0],b:p[1],c:pos(a[0].d)[0],e:pos(a[0].d)[1],t:.15,col:'#7dff2a'})})}}}})();
+  if(e.poi&&e.poi.t>0){var sp=e.poi.n||1,p=pos(e.d);G.en.filter(function(o){return!o.dead&&!o.po&&o!==e&&!(o.poi&&o.poi.t>0)}).map(function(o){var q=pos(o.d);return[o,Math.hypot(q[0]-p[0],q[1]-p[1])]}).filter(function(a){return a[1]<90}).sort(function(a,b){return a[1]-b[1]}).slice(0,sp).forEach(function(a){a[0].poi={t:3,dps:e.poi.dps*.8,n:sp};G.shots.push({a:p[0],b:p[1],c:pos(a[0].d)[0],e:pos(a[0].d)[1],t:.15,col:'#7dff2a'})})}}}})();
 function hkAtk(u,tg,d,p,P2){
  if(u.k=='glitch'){hit(tg,d);if(!tg.boss)tg.d=Math.max(0,tg.d-(P2?55:28));if(Math.random()<(P2?.35:.18))tg.stun=P2?1.1:.7;G.shots.push({a:u.x+3,b:u.y,c:p[0]+3,e:p[1],t:.1,col:'#2af0ff'})}
- else if(u.k=='fwall'){hit(tg,d);if(P2&&u.n%4==0){G.en.forEach(function(o){var q=pos(o.d);if(!o.boss&&Math.hypot(q[0]-p[0],q[1]-p[1])<55)o.stun=1})}}
- else if(u.k=='virusv'){hit(tg,d);if(!tg.dead)tg.poi={t:4,dps:d*(P2?.75:.5),n:P2?2:1}}
- else if(u.k=='hacker'){var hk1=function(o,k,tm){o.vul=Math.max(o.vul||0,tm+.5);o.vm=Math.max(o.vm||1,1.3);hit(o,d*k);if(!o.dead)o.rev=Math.max(o.rev||0,o.boss?1:tm)};hk1(tg,1,2);if(P2){G.en.filter(function(o){return o!==tg&&!o.dead&&!o.po}).map(function(o){var q=pos(o.d);return[o,Math.hypot(q[0]-p[0],q[1]-p[1])]}).filter(function(a){return a[1]<110}).sort(function(a,b){return a[1]-b[1]}).slice(0,4).forEach(function(a){hk1(a[0],.8,1.5);var q=pos(a[0].d);G.shots.push({a:p[0],b:p[1],c:q[0],e:q[1],t:.14,col:'#39ff6a'})})}if(u.n%(P2?3:5)==0){G.en.forEach(function(o){if(o.dead||o.po)return;var q=pos(o.d);if(Math.hypot(q[0]-p[0],q[1]-p[1])<=90)hk1(o,.9,1.2)});(G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#39ff6a'});G.glf=.25}}}
+ else if(u.k=='fwall'){
+   hit(tg,d);
+   if(P2&&u.n%4===0)G.en.forEach(enemy=>{
+     if(enemy.dead||enemy.po||enemy.boss)return;
+     const [ex,ey]=pos(enemy.d);
+     if(Math.hypot(ex-p[0],ey-p[1])<55)enemy.stun=Math.max(enemy.stun||0,1);
+   });
+ }
+ else if(u.k=='virusv'){
+   hit(tg,d);
+   const dps=d*(P2?.75:.5);
+   if(!tg.dead&&(!(tg.poi?.t>0)||tg.poi.dps<=dps))tg.poi={t:4,dps,n:P2?2:1};
+ }
+ else if(u.k=='hacker'){
+   const hack=(enemy,factor,duration)=>{
+     if(enemy.dead)return;
+     enemy.vul=Math.max(enemy.vul||0,duration+.5);
+     enemy.vm=Math.max(enemy.vm||1,1.3);
+     hit(enemy,d*factor);
+     if(enemy.dead||enemy.ty==='bat')return;
+     if(G.key==='hk')enemy.rev=Math.max(enemy.rev||0,enemy.boss?1:duration);
+     else if(hkEffectsEnabled(G)&&!enemy.boss&&!(enemy.hackerResist>0)){
+       enemy.rev=.7;
+       enemy.hackerResist=2;
+     }
+   };
+   hack(tg,1,2);
+   const pulse=u.n%(P2?3:5)===0;
+   if(!P2&&!pulse)return;
+   const radius=P2?110:90;
+   const neighbors=G.en.filter(enemy=>enemy!==tg&&!enemy.dead&&!enemy.po&&!inv(enemy)).map(enemy=>{
+     const [x,y]=pos(enemy.d);
+     return {enemy,x,y,distance:(x-p[0])**2+(y-p[1])**2};
+   }).filter(neighbor=>neighbor.distance<=radius**2).sort((a,b)=>a.distance-b.distance).slice(0,4);
+   for(const neighbor of neighbors){
+     const inPulse=pulse&&neighbor.distance<=90**2;
+     hack(neighbor.enemy,inPulse?.7:.6,inPulse?1.2:1.5);
+     if(P2)G.shots.push({a:p[0],b:p[1],c:neighbor.x,e:neighbor.y,t:.14,col:'#39ff6a'});
+   }
+   if(pulse){
+     (G.waves=G.waves||[]).push({x:p[0],y:p[1],t:0,c:'#39ff6a',radius:90});
+     if(G.key==='hk')G.glf=.25;
+   }
+ }
+}
 function hkDecor(){var t=performance.now()/1000;x.save();x.strokeStyle='rgba(57,255,106,.18)';x.lineWidth=2;(G.cir||[]).forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]);x.lineTo(c[2],c[3]);x.lineTo(c[4],c[5]);x.stroke();x.fillStyle='rgba(57,255,106,.35)';x.fillRect(c[4]-3,c[5]-3,6,6)});
  x.strokeStyle='rgba(57,255,106,.75)';x.lineWidth=3;x.setLineDash([4,22]);x.lineDashOffset=-t*60;x.beginPath();PT.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();x.restore()}
 function hkFx(){var t=performance.now()/1000;x.save();x.font='14px monospace';(G.mx||[]).forEach(function(m){x.fillStyle='rgba(57,255,106,.22)';x.fillText(m.c,m.x,m.y);x.fillStyle='rgba(57,255,106,.08)';x.fillText(m.c,m.x,m.y-16)});
@@ -3212,7 +3353,7 @@ async function coHostTick(){
   }catch(e){}finally{CO.busy=0}
 }
 function coApply(a){if(!G||G.over)return;if(G.past&&a.ty==='m'&&a.m===6){PastMachine.freeze(G);return}var nm=G.coop.gn||'Друг';
- if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y)){var t=TY[a.k];if((a.k=='lord'||a.k=='jack'||a.k=='reaper'||a.k=='hacker'||a.k=='manip'||a.k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==a.k}))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
+ if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y,null,a.k)){var t=TY[a.k];if((a.k=='lord'||a.k=='jack'||a.k=='reaper'||a.k=='hacker'||a.k=='manip'||a.k==='chronosity'||a.k==='pressity'||t.unique)&&G.units.some(function(u){return u.k==a.k}))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
  else if(a.ty=='s'){var u=G.units.filter(function(o){return o.og&&o.cx==a.x&&o.cy==a.y})[0];if(u){G.units.splice(G.units.indexOf(u),1);G.gc+=Math.floor(TY[u.k].cost*.7);if(G.selU===u){G.selU=null;showU()}}}
  else if(a.ty=='m'&&COPH[a.m]){frToast(onAv(nm)+'<b>'+esc(nm)+':</b> '+esc(COPH[a.m]));say(nm+': '+COPH[a.m])}}
 (function(){var sn=startNow;startNow=function(k){coClose();sn(k);if(M.coop&&coOkMode(k)&&!CO.joining)coOpen();coBar()}})();
@@ -4100,7 +4241,7 @@ function vHead(c,s,o,p2){var m=s/2,R=s*.36;c.save();c.clearRect(0,0,s,s);
   c.strokeStyle='#14081e';c.lineWidth=s*.03;c.beginPath();if(p2){c.moveTo(m-R*.3,m+R*.45);c.lineTo(m+R*.3,m+R*.45)}else c.arc(m,m+R*.28,R*.28,.25,Math.PI-.25);c.stroke()}
  if(o.post)o.post(c,s,m,R,p2);c.restore()}
 var NV={
- pressity:{n:'Pressity',ra:'Mythic',cost:700,dmg:70,rate:2,rng:1,col:'#c0c8d4',d:'Mythic из Мифического кейса. Ставится ПРЯМО НА ДОРОГУ. Это Верити, разрезанный пополам: две половины — пресс, который сжимается раз в 2 с и плющит всех врагов под собой (большой урон + оглушение на 0.5 с). Фаза 2: на плитах вырастают шипы, пресс бьёт чаще и отравляет врагов. Только один на карте. 📜 Говорят, его разрезал пополам сам Хакерити — но Прессити обратил это в силу.',
+ pressity:{n:'Pressity',ra:'Mythic',cost:700,dmg:70,rate:2,rng:34,col:'#c0c8d4',d:'Mythic из Мифического кейса. Ставится ПРЯМО НА ДОРОГУ. Это Верити, разрезанный пополам: две половины — пресс, который сжимается раз в 2 с и плющит всех врагов под собой (большой урон + оглушение на 0.5 с). Фаза 2: на плитах вырастают шипы, пресс бьёт чаще и отравляет врагов. Улучшения в бою усиливают удар и яд, увеличивают область и сокращают интервал. Только один на карте. 📜 Говорят, его разрезал пополам сам Хакерити — но Прессити обратил это в силу.',
   a:{bg:'#20242c',c1:'#ffe36a',c2:'#e0a10a',noHead:1,noFace:1,post:function(c,s,m,R,p2){var gap=s*.06+Math.sin(performance.now()/300)*0;['L','R'].forEach(function(sd){var d=sd=='L'?-1:1;c.save();c.beginPath();c.rect(sd=='L'?0:m+gap/2,0,m-gap/2,s);c.clip();c.translate(d*gap/2,0);var g=c.createRadialGradient(m-R*.3,m-R*.35,R*.1,m,m,R*1.1);g.addColorStop(0,'#ffe36a');g.addColorStop(1,'#e0a10a');c.fillStyle=g;c.beginPath();c.arc(m,m+s*.04,R,0,7);c.fill();c.strokeStyle='#14081e';c.lineWidth=s*.035;c.stroke();
     var ex=m+d*R*.4;c.fillStyle='#fff';c.beginPath();c.ellipse(ex,m-R*.05,R*.2,R*.24,0,0,7);c.fill();c.fillStyle=p2?'#7aff3a':'#14081e';c.beginPath();c.arc(ex,m,R*.1,0,7);c.fill();c.strokeStyle='#14081e';c.lineWidth=s*.03;c.beginPath();c.moveTo(m+d*R*.05,m+R*.45);c.lineTo(m+d*R*.45,m+R*(p2?.45:.32));c.stroke();c.restore();
     var px=sd=='L'?s*.04:s*.82;c.fillStyle='#8a929e';c.fillRect(px,m-R*.95,s*.14,R*1.95);c.strokeStyle='#3a404a';c.lineWidth=s*.02;c.strokeRect(px,m-R*.95,s*.14,R*1.95);c.fillStyle='#c8d0dc';for(var i=0;i<3;i++){c.beginPath();c.arc(px+s*.07,m-R*.6+i*R*.6,s*.018,0,7);c.fill()}
@@ -4117,13 +4258,66 @@ var NV={
 (function(){for(var k in NV){var v=NV[k];TY[k]={n:v.n,cost:v.cost,dmg:v.dmg,rate:v.rate,rng:v.rng,col:v.col,d:v.d};RA[k]=v.ra;if(typeof MKNS!='undefined')MKNS[k]='из Мифического кейса'}
  function art(){for(var k in NV)[1,2].forEach(function(n){var o=document.createElement('canvas');o.width=o.height=128;vHead(o.getContext('2d'),128,NV[k].a,n==2);IMG[k+n]=o.toDataURL();var im=new Image();im.src=IMG[k+n];IM[k+n]=im})}art()})();
 /* размещение Прессити на дороге */
-(function(){var tp=tryPlace;tryPlace=function(k,cx,cy){if(thTableCell(cx,cy))return say('Оставь место для стола.');if(k!='pressity')return tp(k,cx,cy);var t=TY[k];if(!(cx>=0&&cy>=0&&cx<16&&cy<10)||!road[cx+','+cy])return say('Прессити ставится только на дорогу!');if(G.units.some(function(u){return u.cx==cx&&u.cy==cy}))return say('Здесь уже кто-то стоит.');if(G.units.some(function(u){return u.k=='pressity'}))return say('Прессити может быть на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0,pt:1});hud();say('Прессити встал на дорогу!')}})();
-(function(){var o0=okCell;okCell=function(cx,cy,ig){if(thTableCell(cx,cy))return false;if(G&&G.sel=='pressity'&&!ig&&cx>=0&&cy>=0&&cx<16&&cy<10&&road[cx+','+cy])return!G.units.some(function(u){return u.cx==cx&&u.cy==cy});return o0(cx,cy,ig)}})();
+function pressityCell(cx,cy,moving){
+  return Boolean(G)&&Number.isInteger(cx)&&Number.isInteger(cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&
+    Boolean(road[cx+','+cy])&&!thTableCell(cx,cy)&&(!G.past?.rift||RiftFinale.allowCell(cx,cy))&&
+    !G.units.some(unit=>unit!==moving&&unit.cx===cx&&unit.cy===cy);
+}
+(function(){var tp=tryPlace;tryPlace=function(k,cx,cy){if(thTableCell(cx,cy))return say('Оставь место для стола.');if(k!='pressity')return tp(k,cx,cy);var t=TY[k];if(!pressityCell(cx,cy))return say('Для Прессити нужна свободная клетка дороги.');if(G.units.some(function(u){return u.k=='pressity'}))return say('Прессити может быть на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0,pt:1});hud();say('Прессити встал на дорогу!')}})();
+(function(){const baseOkCell=okCell;okCell=function(cx,cy,moving,key=moving?.k||G?.sel){
+  return key==='pressity'?pressityCell(cx,cy,moving):baseOkCell(cx,cy,moving);
+}})();
 /* механики */
-(function(){var u0=upd;upd=function(dt){u0(dt);if(!G||G.over||G.guest)return;G.units.forEach(function(u){
- if(u.k=='pressity'&&!(u.iceLock>0)){var P2=!!G.p2;u.pt=(u.pt==null?1:u.pt)-dt;if(u.pa>0)u.pa-=dt;if(u.pt<=0){u.pt=P2?1.4:2;u.pa=.3;u.n=(u.n||0)+1;var dm=70*(P2?1.6:1),hitAny=0;G.en.forEach(function(e){if(e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<=C*.85){hitAny=1;G.cu=u;hit(e,e.boss?dm*.7:dm);G.cu=null;if(!e.dead){e.stun=Math.max(e.stun||0,e.boss?.2:.5);if(P2){e.pzP=3;e.pzD=Math.max(e.pzD||0,dm*.35)}}}});if(hitAny){apElementAttack(u,[u.x,u.y],dm);if(SND)tone(90,.12,'square',.05,60)}}}
- });G.en.forEach(function(e){if(e.pzP>0&&!e.dead){e.pzP-=dt;hit(e,e.pzD*dt)}})}})();
-(function(){var d0=draw;draw=function(){d0();if(!G)return;G.units.forEach(function(u){if(u.k!='pressity')return;var k=u.pa>0?1-Math.abs(u.pa-.15)/.15:0,P2=!!G.p2;x.save();x.translate(u.x,u.y);var gap=C*.5*(1-k)+C*.06;['L','R'].forEach(function(sd){var d=sd=='L'?-1:1;x.fillStyle='#8a929e';x.strokeStyle='#2a3038';x.lineWidth=2;x.fillRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);x.strokeRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);if(P2){x.fillStyle='#e0e8f0';for(var j=0;j<3;j++){var yy=-C*.38+j*C*.3;x.beginPath();x.moveTo(d*gap,yy);x.lineTo(d*gap-d*C*.12,yy+C*.08);x.lineTo(d*gap,yy+C*.16);x.fill()}}});
+function pressityStats(unit,phase=(G.p2&&G.cool<=0)||unit.inf>0){
+  const def=TY.pressity, upgrade=window.RoundUpgrades;
+  return {damage:def.dmg*(phase?1.6:1)*(upgrade?.damage?.(unit)??1),
+    interval:def.rate*(phase?0.7:1)*(upgrade?.cooldown?.(unit)??1),range:def.rng*(upgrade?.range?.(unit)??1)};
+}
+(function(){const baseUpdate=upd;upd=function(dt){
+  baseUpdate(dt);
+  if(!G||G.over||G.guest||G.past?.paused||G.past?.frozen>0||G.futurity?.frozen>0)return;
+  const unit=G.units.find(verity=>verity.k==='pressity');
+  if(unit){
+    if(unit.pa>0)unit.pa-=dt;
+    if(!(G.cool>0||unit.iceLock>0||unit.pastLock>0||unit.curse>0)){
+      unit.pt=(unit.pt??1)-dt;
+      if(unit.pt<=0){
+        const phase=G.p2||unit.inf>0;
+        const {damage,interval,range}=pressityStats(unit,phase);
+        unit.pt=interval;
+        unit.pa=.3;
+        unit.n=(unit.n||0)+1;
+        let hitAny=false;
+        for(const enemy of G.en){
+          if(enemy.dead||enemy.po)continue;
+          const [x,y]=pos(enemy.d);
+          if(Math.hypot(x-unit.x,y-unit.y)>range)continue;
+          hitAny=true;
+          G.cu=unit;
+          hit(enemy,enemy.boss?damage*.7:damage);
+          G.cu=null;
+          if(enemy.dead)continue;
+          enemy.stun=Math.max(enemy.stun||0,enemy.boss?.2:.5);
+          if(phase){
+            enemy.pzD=Math.max(enemy.pzP>0?enemy.pzD:0,damage*.35);
+            enemy.pzP=3;
+          }
+        }
+        if(hitAny){
+          apElementAttack(unit,[unit.x,unit.y],damage);
+          if(SND)tone(90,.12,'square',.05,60);
+        }
+      }
+    }
+  }
+  for(const enemy of G.en){
+    if(enemy.dead||!(enemy.pzP>0))continue;
+    const active=Math.min(dt,enemy.pzP);
+    enemy.pzP-=active;
+    hit(enemy,enemy.pzD*active);
+  }
+}})();
+(function(){var d0=draw;draw=function(){d0();if(!G)return;G.units.forEach(function(u){if(u.k!='pressity')return;var k=u.pa>0?1-Math.abs(u.pa-.15)/.15:0,P2=(G.p2&&G.cool<=0)||u.inf>0;x.save();x.translate(u.x,u.y);var gap=C*.5*(1-k)+C*.06;['L','R'].forEach(function(sd){var d=sd=='L'?-1:1;x.fillStyle='#8a929e';x.strokeStyle='#2a3038';x.lineWidth=2;x.fillRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);x.strokeRect(d*gap-(d<0?C*.18:0),-C*.5,C*.18,C);if(P2){x.fillStyle='#e0e8f0';for(var j=0;j<3;j++){var yy=-C*.38+j*C*.3;x.beginPath();x.moveTo(d*gap,yy);x.lineTo(d*gap-d*C*.12,yy+C*.08);x.lineTo(d*gap,yy+C*.16);x.fill()}}});
   if(k>.8){x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(0,0,C*.6,0,7);x.fill()}x.restore()});
  G.en.forEach(function(e){if(e.pzP>0&&!e.dead){var q=pos(e.d);x.fillStyle='rgba(122,255,58,.45)';x.beginPath();x.arc(q[0],q[1]-14,4,0,7);x.fill()}})}})();
 function nvAtk(u,tg,d,p,P2){var k=u.k;
@@ -8686,7 +8880,7 @@ function lrSceneCage(c,t){
 <script src="verity-raid.js?v=1.77.2"></script>
 <script src="boss-rush-engine.js?v=1.77"></script>
 <script src="boss-rush.js?v=1.77-mastery"></script>
-<script src="round-upgrades.js?v=1.82"></script>
+<script src="round-upgrades.js?v=1.82.1"></script>
 <script src="battle-tutorial.js?v=1.83.5"></script>
 <script src="tester.js?v=1.78"></script>
 <script src="past-machine-art.js?v=1.79"></script>
@@ -8708,5 +8902,5 @@ function lrSceneCage(c,t){
 <script src="winter-expeditions-ui.js?v=2"></script>
 <script src="winter-ui.js?v=7"></script>
 <script src="winter-battle.js?v=4"></script>
-<script src="winter-expeditions-battle.js?v=1"></script>
+<script src="winter-expeditions-battle.js?v=2"></script>
 </body></html>

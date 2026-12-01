@@ -14,7 +14,7 @@
   xD=unit=>damageMultiplier(unit)*bonus(unit).damage;
   xC=unit=>cooldownMultiplier(unit)*bonus(unit).cooldown;
   xR=unit=>rangeMultiplier(unit)*bonus(unit).range;
-  window.RoundUpgrades={damage:unit=>bonus(unit).damage};
+  window.RoundUpgrades={damage:unit=>bonus(unit).damage,cooldown:unit=>bonus(unit).cooldown,range:unit=>bonus(unit).range,price:cost};
 
   function priceFor(unit){
     if(!supported(unit))return 'У этого Верити прокачка пока недоступна';
@@ -22,7 +22,8 @@
     if(special)return special.text;
     if(level(unit)===3)return 'Уровень 3/3 · Максимум';
     const next=stats[level(unit)];
-    return 'До ур. '+(level(unit)+1)+': +'+Math.round((next.damage-1)*100)+'% обычного урона, −'+Math.round((1-next.cooldown)*100)+'% интервала, +'+Math.round((next.range-1)*100)+'% дальности';
+    const attack=unit.k==='pressity'?'урона пресса':'обычного урона';
+    return 'До ур. '+(level(unit)+1)+': +'+Math.round((next.damage-1)*100)+'% '+attack+', −'+Math.round((1-next.cooldown)*100)+'% интервала, +'+Math.round((next.range-1)*100)+'% дальности';
   }
 
   function purchase(unit,guest,expectedLevel){
