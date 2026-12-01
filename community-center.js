@@ -8,6 +8,7 @@
     idea: { action: 'Предложить свою идею', label: 'Идея', title: 'Коротко назови идею', body: 'Что стоит добавить или улучшить?', hint: 'Расскажи, как это будет работать и почему это понравится игрокам.' },
     bug: { action: 'Сообщить об ошибке', label: 'Ошибка', title: 'Что сломалось?', body: 'Как повторить ошибку?', hint: 'Опиши экран или режим, действия и то, что произошло.' }
   };
+  const online = store.online;
   const date = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', year: 'numeric' });
   const button = (label, className = '') => Object.assign(document.createElement('button'), { type: 'button', textContent: label, className });
   const dialog = Object.assign(document.createElement('dialog'), { id: 'community-center' });
@@ -33,16 +34,19 @@
             <div class="cc-vote-footer">
               <button type="submit" class="cc-primary">Сохранить голос</button>
               <p class="cc-vote-status" role="status"></p>
+              <button type="button" class="cc-poll-retry" hidden>Обновить голосование</button>
             </div>
           </form>
           <details class="cc-results" hidden>
-            <summary>Итоги в этом браузере</summary>
+            <summary>${online ? 'Текущий подсчёт по всем игрокам' : 'Итоги в этом браузере'}</summary>
             <ul></ul>
           </details>
         </section>
         <section class="cc-card cc-community" aria-labelledby="cc-community-title">
           <h3 id="cc-community-title">Связь с разработкой</h3>
-          <p class="cc-local">Голос и черновики сохраняются в этом браузере. Идеи и сообщения об ошибках можно скачать одним файлом.</p>
+          <p class="cc-local">${online
+            ? 'Голос учитывается в общем опросе. Идеи и сообщения об ошибках можно отправить администратору прямо из игры. Личные данные не нужны.'
+            : 'Голос и черновики сохраняются в этом браузере. Идеи и сообщения об ошибках можно скачать одним файлом.'}</p>
           <div class="cc-actions">
             <button type="button" class="cc-action cc-idea" data-cc-form="idea" aria-controls="cc-feedback" aria-expanded="false"><span aria-hidden="true"></span>${types.idea.action}</button>
             <button type="button" class="cc-action cc-bug" data-cc-form="bug" aria-controls="cc-feedback" aria-expanded="false"><span aria-hidden="true"></span>${types.bug.action}</button>
@@ -60,7 +64,7 @@
               <li><small>Текущая версия · 1.84.0</small><strong>Сообщество и старые Верити</strong><span>Открыт Центр сообщества. Обновлён баланс старых Верити и восстановлены их способности.</span></li>
               <li><small>На паузе</small><strong>Ледяные экспедиции</strong><span>Вернёмся к 12 этапам, наградам и совместному финалу после отдельных проверок и согласования.</span></li>
               <li><small>После экспедиций · Запланировано</small><strong>Сердце праздника</strong><span>Отдельно проверим переход к новогодней главе, общую ёлку и мастерскую подарков.</span></li>
-              <li><small>После зимних глав · На обсуждении</small><strong>Одно улучшение по отзывам игроков</strong><span>Выберем тему для следующего обновления по отзывам. Общее голосование и сбор идей между устройствами требуют отдельного согласования.</span></li>
+              <li><small>После зимних глав · На обсуждении</small><strong>Одно улучшение по отзывам игроков</strong><span>Выберем тему для следующего обновления по голосам и отзывам игроков.</span></li>
             </ol>
             <p class="cc-hint">Даты релиза появятся после проверок и согласования. Максимум одно крупное обновление в неделю.</p>
           </details>
@@ -78,6 +82,7 @@
   const poll = find('#cc-vote-form');
   const voteButton = poll.querySelector('button');
   const voteStatus = find('.cc-vote-status');
+  const pollRetry = find('.cc-poll-retry');
   const results = find('.cc-results');
   const feedback = find('#cc-feedback');
   const feedbackStatus = find('.cc-feedback-status');
@@ -115,7 +120,7 @@
   function updateVoteButton(state) {
     const selected = poll.elements.option.value;
     voteButton.textContent = state.vote ? 'Изменить голос' : 'Сохранить голос';
-    voteButton.disabled = voting || !state.storageAvailable || !selected || selected === state.vote;
+    voteButton.disabled = voting || !state.votingAvailable || !selected || selected === state.vote;
   }
 
   function setStatus(node, text, error = false) {
@@ -131,12 +136,16 @@
     for (const entry of submissions) {
       const row = document.createElement('article');
       const heading = Object.assign(document.createElement('h4'), { textContent: entry.title });
-      const meta = Object.assign(document.createElement('p'), { textContent: types[entry.type].label + ' · ' + date.format(entry.createdAt), className: 'cc-hint' });
+      const delivery = entry.delivery === 'queued' ? 'Принято к отправке' : 'Черновик';
+      const meta = Object.assign(document.createElement('p'), {
+        textContent: types[entry.type].label + ' · ' + date.format(entry.createdAt) + (online ? ' · ' + delivery : ''),
+        className: 'cc-hint'
+      });
       const body = Object.assign(document.createElement('p'), { textContent: entry.body, className: 'cc-saved-body' });
       const remove = button('Удалить', 'cc-remove');
       remove.setAttribute('aria-label', 'Удалить сообщение «' + entry.title + '»');
       remove.addEventListener('click', async () => {
-        if (!window.confirm('Удалить этот черновик из браузера?')) return;
+        if (sending || !window.confirm('Удалить эту запись из браузера?')) return;
         const response = await store.remove(entry.id);
         render();
         setStatus(feedbackStatus, response.ok ? 'Сообщение удалено.' : response.message, !response.ok);
@@ -144,7 +153,19 @@
         if (saved.hidden) formSubmits[entry.type].focus();
         else saved.querySelector('summary').focus();
       });
-      row.append(heading, meta, body, remove);
+      row.append(heading, meta, body);
+      if (online && entry.delivery !== 'queued') {
+        const retry = button('Отправить администратору', 'cc-remove');
+        retry.setAttribute('aria-label', 'Отправить сообщение «' + entry.title + '»');
+        retry.addEventListener('click', async () => {
+          if (sending) return;
+          retry.disabled = true;
+          await sendSaved(entry.id);
+          if (dialog.open) saved.querySelector('summary').focus();
+        });
+        row.append(retry, document.createTextNode(' '));
+      }
+      row.append(remove);
       list.append(row);
     }
   }
@@ -158,12 +179,14 @@
     }
     const ends = date.format(state.endsAt);
     find('.cc-date').textContent = 'До ' + ends + ', 00:00 МСК';
-    poll.querySelector('fieldset').disabled = voting || !state.storageAvailable;
+    poll.querySelector('fieldset').disabled = voting || !state.votingAvailable;
     updateVoteButton(state);
     submitButton.disabled = sending || !state.storageAvailable;
-    setStatus(voteStatus, state.storageAvailable
+    pollRetry.hidden = !online || !state.pollError;
+    const unavailable = online ? (state.pollError || 'Загружается общее голосование…') : 'Хранилище браузера недоступно.';
+    setStatus(voteStatus, state.votingAvailable
       ? (state.vote ? 'Твой голос: ' + labels.get(state.vote) : '')
-      : 'Хранилище браузера недоступно.', !state.storageAvailable);
+      : unavailable, !state.votingAvailable && (!online || Boolean(state.pollError)));
     const list = results.querySelector('ul');
     list.replaceChildren();
     results.hidden = !state.total;
@@ -179,6 +202,12 @@
   }
 
   poll.addEventListener('change', () => updateVoteButton(store.getState()));
+  pollRetry.addEventListener('click', async () => {
+    pollRetry.disabled = true;
+    await store.refresh();
+    pollRetry.disabled = false;
+    if (pollRetry.hidden) voteInputs.values().next().value?.focus();
+  });
   poll.addEventListener('submit', async (event) => {
     event.preventDefault();
     const id = poll.elements.option.value;
@@ -205,7 +234,7 @@
     feedback.querySelector('label[for="cc-subject"]').textContent = title;
     feedback.querySelector('label[for="cc-message"]').textContent = body;
     find('#cc-feedback-hint').textContent = hint;
-    submitButton.textContent = type === 'idea' ? 'Сохранить идею' : 'Сохранить баг-репорт';
+    submitButton.textContent = online ? 'Отправить администратору' : type === 'idea' ? 'Сохранить идею' : 'Сохранить баг-репорт';
     setStatus(feedbackStatus, '');
     subject.focus();
   }
@@ -224,6 +253,19 @@
     selectForm(null);
     formSubmits[previous]?.focus();
   });
+
+  async function sendSaved(id) {
+    sending = true;
+    submitButton.disabled = true;
+    const response = await store.send(id);
+    sending = false;
+    render();
+    setStatus(feedbackStatus, response.ok
+      ? 'Сообщение принято к отправке администратору.'
+      : response.message + ' Черновик доступен в «Мои сообщения».', !response.ok);
+    return response;
+  }
+
   feedback.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!activeForm || sending) return;
@@ -237,6 +279,11 @@
     feedback.reset();
     selectForm(null);
     drafts.delete(type);
+    if (online) {
+      await sendSaved(response.submission.id);
+      if (dialog.open) formSubmits[type].focus();
+      return;
+    }
     setStatus(feedbackStatus, 'Сохранено в «Мои сообщения».');
     if (dialog.open) formSubmits[type].focus();
   });
@@ -257,8 +304,10 @@
     opener = trigger;
     render();
     dialog.showModal();
+    if (online) store.refresh();
     weekTimer = setInterval(() => {
-      if (store.getState().weekId !== currentWeek) render();
+      if (online && !voting) store.refresh();
+      else if (store.getState().weekId !== currentWeek) render();
     }, 30_000);
   });
   find('.cc-close').addEventListener('click', () => dialog.close());

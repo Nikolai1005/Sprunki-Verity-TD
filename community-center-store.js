@@ -27,10 +27,25 @@
   const outboxKey = preview
     ? (profile ? window.winterPreviewKey('community-center-outbox-v1') : null)
     : 'svtd-community-center-v1:outbox';
+  const endpoint = serviceOrigin(window.SVTD_COMMUNITY_ENDPOINT);
   const changes = new EventTarget();
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'short'
   });
+  let remotePoll = null;
+  let pollError = '';
+  let pendingPoll;
+  let pollRevision = 0;
+
+  function serviceOrigin(value) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password ||
+          url.pathname !== '/' || url.search || url.hash) return null;
+      return url.origin;
+    } catch { return null; }
+  }
 
   function week(now = Date.now()) {
     const moscow = new Date(now + moscowOffset);
@@ -73,24 +88,32 @@
       totals: Object.fromEntries(options.map(({id}) => [id, 0])),
       total: 0,
       submissions: [],
-      storageAvailable: false
+      storageAvailable: false,
+      votingAvailable: false,
+      pollError
     };
     if (!profile) return state;
     try {
       state.submissions = loadSubmissions();
-      for (let index = 0; index < localStorage.length; index++) {
-        const key = localStorage.key(index);
-        if (!key?.startsWith(votePrefix)) continue;
-        const participant = key.slice(votePrefix.length);
-        if (!/^[a-z0-9_-]{1,24}$/.test(participant)) continue;
-        const row = parse(localStorage.getItem(key));
-        if (row?.weekId !== state.weekId || !validOption(row.optionId)) continue;
-        state.totals[row.optionId]++;
-        state.total++;
-        if (key === voteKey) state.vote = row.optionId;
+      if (!endpoint) {
+        for (let index = 0; index < localStorage.length; index++) {
+          const key = localStorage.key(index);
+          if (!key?.startsWith(votePrefix)) continue;
+          const participant = key.slice(votePrefix.length);
+          if (!/^[a-z0-9_-]{1,24}$/.test(participant)) continue;
+          const row = parse(localStorage.getItem(key));
+          if (row?.weekId !== state.weekId || !validOption(row.optionId)) continue;
+          state.totals[row.optionId]++;
+          state.total++;
+          if (key === voteKey) state.vote = row.optionId;
+        }
       }
       state.storageAvailable = true;
-    } catch { /* The same read-only interface stays available with blocked browser storage. */ }
+    } catch { /* Online polling can still work with browser storage blocked. */ }
+    if (!endpoint) state.votingAvailable = state.storageAvailable;
+    else if (remotePoll && remotePoll.uid === window.ON?.uid && !pollError) {
+      Object.assign(state, remotePoll.snapshot, {votingAvailable: true});
+    }
     return state;
   }
 
@@ -98,8 +121,62 @@
     changes.dispatchEvent(new Event('change'));
   }
 
-  function fail(message) {
-    return {ok: false, message};
+  function fail(message, status = 0) {
+    return {ok: false, message, status};
+  }
+
+  async function request(path, method = 'GET', body) {
+    if (typeof window.onOk !== 'function' || !window.onOk() || typeof window.onAuth !== 'function') {
+      return fail('Подключение игрового профиля недоступно.');
+    }
+    let token;
+    try { token = await window.onAuth(); }
+    catch { return fail('Не удалось подключить игровой профиль. Попробуй ещё раз.'); }
+    const uid = window.ON?.uid;
+    if (!uid || !token) return fail('Подключение игрового профиля недоступно.');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const headers = {Authorization: 'Bearer ' + token};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      const result = await fetch(endpoint + path, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'
+      });
+      const data = await result.json().catch(() => null);
+      if (result.ok) return {ok: true, data, uid};
+      return fail(typeof data?.message === 'string' && data.message.length <= 240
+        ? data.message : 'Сервис сообщества временно недоступен. Попробуй ещё раз.', result.status);
+    } catch {
+      return fail('Сервис сообщества временно недоступен. Попробуй ещё раз.');
+    } finally { clearTimeout(timeout); }
+  }
+
+  function pollSnapshot(data) {
+    const {weekId,endsAt,vote,total,totals} = data || {};
+    if (typeof weekId !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(weekId) ||
+        !Number.isSafeInteger(endsAt) || endsAt < 0 || endsAt > 8640000000000000 ||
+        (vote !== null && !validOption(vote)) || !Number.isSafeInteger(total) || total < 0 ||
+        !options.every(option => Number.isSafeInteger(totals?.[option.id]) && totals[option.id] >= 0)) return null;
+    return {weekId,endsAt,vote,total,totals: Object.fromEntries(options.map(({id}) => [id, totals[id]]))};
+  }
+
+  function updatePoll(result, revision) {
+    const snapshot = result.ok ? pollSnapshot(result.data) : null;
+    const updated = snapshot ? result : result.ok ? fail('Ответ голосования повреждён. Попробуй ещё раз.') : result;
+    if (revision !== pollRevision) return updated;
+    pollError = updated.ok ? '' : updated.message;
+    if (snapshot) remotePoll = {snapshot, uid: result.uid};
+    announce();
+    return updated;
+  }
+
+  function refresh() {
+    if (!endpoint) return Promise.resolve({ok: true});
+    if (pendingPoll) return pendingPoll;
+    const revision = ++pollRevision;
+    pendingPoll = request('/v1/poll').then(result => updatePoll(result, revision)).finally(() => { pendingPoll = null; });
+    return pendingPoll;
   }
 
   async function change(key, update) {
@@ -113,13 +190,23 @@
     }
   }
 
-  function vote(optionId, weekId) {
+  async function vote(optionId, weekId) {
+    if (!validOption(optionId)) return fail('Выбери один из вариантов голосования.');
+    if (endpoint) {
+      const result = await request('/v1/vote', 'PUT', {weekId, optionId});
+      if (result.status === 409) {
+        if (pendingPoll) await pendingPoll;
+        await refresh();
+        return result;
+      }
+      if (!result.ok) return result;
+      return updatePoll(result, ++pollRevision);
+    }
     return change(voteKey, () => {
       const current = week();
       if (typeof weekId === 'string' && current.weekId !== weekId) {
         return fail('Началось новое голосование. Выбери вариант ещё раз.');
       }
-      if (!validOption(optionId)) return fail('Выбери один из вариантов голосования.');
       localStorage.setItem(voteKey, JSON.stringify({weekId: current.weekId, optionId}));
       return {ok: true};
     });
@@ -129,6 +216,11 @@
     if (typeof value !== 'string') return '';
     const text = value.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
     return (keepLines ? text : text.replace(/\s+/g, ' ')).trim();
+  }
+
+  function feedbackId(id) {
+    // Older browsers saved draft IDs as 32 hex digits.
+    return id.replace(/^([a-f0-9]{8})([a-f0-9]{4})([a-f0-9]{4})([a-f0-9]{4})([a-f0-9]{12})$/, '$1-$2-$3-$4-$5');
   }
 
   function submit({type, title, body} = {}) {
@@ -145,7 +237,7 @@
       if (previous) return {ok: true, submission: previous, alreadySaved: true};
       if (entries.length >= limits.submissions) return fail('Черновики заполнены. Скачай или удали старые записи.');
       const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() :
-        Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8, '0')).join('');
+        feedbackId(Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8, '0')).join(''));
       const submission = {id, type, title: cleanTitle, body: cleanBody, createdAt: Date.now()};
       localStorage.setItem(outboxKey, JSON.stringify([submission, ...entries]));
       return {ok: true, submission};
@@ -161,6 +253,28 @@
       else localStorage.removeItem(outboxKey);
       return {ok: true};
     });
+  }
+
+  async function send(id) {
+    if (!endpoint) return fail('Отправка недоступна в этой версии.');
+    let submission;
+    try { submission = loadSubmissions().find(entry => entry.id === id); }
+    catch { return fail('Браузер не смог открыть черновик.'); }
+    if (!submission) return fail('Черновик уже удалён.');
+    if (submission.delivery === 'queued') return {ok: true, queued: true};
+    const {type,title,body} = submission;
+    const requestId = feedbackId(id);
+    const response = await request('/v1/feedback', 'POST', {id:requestId,type,title,body});
+    if (!response.ok) return response;
+    if (response.data?.ok !== true || response.data.id !== requestId || response.data.status !== 'queued') {
+      return fail('Ответ об отправке повреждён. Попробуй ещё раз.');
+    }
+    const local = await change(outboxKey, () => {
+      const entries = loadSubmissions().map(entry => entry.id === id ? {...entry, delivery: 'queued'} : entry);
+      if (entries.length) localStorage.setItem(outboxKey, JSON.stringify(entries));
+      return {ok: true};
+    });
+    return {ok: true, queued: true, local: local.ok};
   }
 
   function exportSubmissions(id) {
@@ -182,5 +296,7 @@
     if (event.key === null || event.key === outboxKey || event.key?.startsWith(votePrefix)) announce();
   });
 
-  window.CommunityCenterStore = Object.freeze({poll, limits, getState, vote, submit, remove, exportSubmissions, subscribe});
+  window.CommunityCenterStore = Object.freeze({
+    poll, limits, online: Boolean(endpoint), getState, refresh, vote, submit, send, remove, exportSubmissions, subscribe
+  });
 })();

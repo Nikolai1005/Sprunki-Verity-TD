@@ -1,0 +1,16 @@
+name = "svtd-community"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "sprunki-verity-td"
+ALLOWED_ORIGINS = "https://nikolai1005.github.io"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Create a D1 database for the community service and use its ID here.
+[[d1_databases]]
+binding = "DB"
+database_name = "svtd-community"
+database_id = "00000000-0000-0000-0000-000000000000"
