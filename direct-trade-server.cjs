@@ -5,6 +5,7 @@ const {readFileSync} = require('node:fs');
 const {createServer} = require('node:http');
 const {DatabaseSync} = require('node:sqlite');
 const {advanceTrades, applyTrade, TradeError} = require('./direct-trade-model.mjs');
+const {applyEnrollment, isEnrollmentAction} = require('./trade-enrollment.mjs');
 
 const tradePath = '/api/direct-trade';
 const firebaseKeysUrl = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -102,10 +103,14 @@ function openTradeStore(filename, seed) {
 
     schedule(transaction(advanceTrades));
     return {
-      run(uid, action, data, now) {
+      run(uid, action, data, now, review) {
         const outcome = transaction(state => {
           let result, failure;
-          try { result = applyTrade(state, uid, action, data, now); }
+          try {
+            result = isEnrollmentAction(action)
+              ? applyEnrollment(state, uid, data, now, review?.admin === true, review?.units || [])
+              : applyTrade(state, uid, action, data, now);
+          }
           catch (error) {
             if (!(error instanceof TradeError)) throw error;
             // Legitimate expiry or settlement can precede a rejected command.
@@ -213,7 +218,7 @@ async function readJson(request) {
   } catch { throw new TradeError(400, 'Не удалось прочитать запрос.'); }
 }
 
-function createTradeHandler({store, authenticate, allowedOrigin = ''}) {
+function createTradeHandler({store, authenticate, allowedOrigin = '', admins = [], eligibleUnits = []}) {
   const configuredOrigin = allowedOrigin ? new URL(allowedOrigin).origin : '';
   return async function handleTrade(request, response) {
     response.setHeader('Cache-Control', 'no-store');
@@ -242,7 +247,7 @@ function createTradeHandler({store, authenticate, allowedOrigin = ''}) {
       const uid = token ? await authenticate(token) : null;
       if (!isKey(uid, uidPattern)) return sendJson(response, 401, {error: 'Войди в онлайн-аккаунт.'});
       const data = await readJson(request);
-      const result = store.run(uid, data.action, data, Date.now());
+      const result = store.run(uid, data.action, data, Date.now(), {admin:admins.includes(uid), units:eligibleUnits});
       return sendJson(response, 200, result);
     } catch (error) {
       if (error instanceof TradeError) return sendJson(response, error.status, {error: error.message});
@@ -254,7 +259,8 @@ function createTradeHandler({store, authenticate, allowedOrigin = ''}) {
 
 function runServer() {
   const {SVTD_TRADE_DB, SVTD_TRADE_SEED, SVTD_TRADE_ORIGIN, SVTD_PROGRESS_DB, SVTD_PROGRESS_ORIGIN,
-    SVTD_FIREBASE_PROJECT, PORT = '4317', HOST = '127.0.0.1'} = process.env;
+    SVTD_TRADE_ADMINS = '', SVTD_TRADE_ELIGIBLE_UNITS = '', SVTD_FIREBASE_PROJECT,
+    PORT = '4317', HOST = '127.0.0.1'} = process.env;
   if (!SVTD_TRADE_DB && !SVTD_PROGRESS_DB) throw new Error('Set SVTD_TRADE_DB or SVTD_PROGRESS_DB');
   const authenticate = firebaseVerifier(SVTD_FIREBASE_PROJECT);
   const routes = new Map();
@@ -263,7 +269,9 @@ function runServer() {
     const seed = SVTD_TRADE_SEED ? JSON.parse(readFileSync(SVTD_TRADE_SEED, 'utf8')) : undefined;
     const store = openTradeStore(SVTD_TRADE_DB, seed);
     stores.push(store);
-    routes.set(tradePath, createTradeHandler({store, authenticate, allowedOrigin: SVTD_TRADE_ORIGIN}));
+    routes.set(tradePath, createTradeHandler({store, authenticate, allowedOrigin:SVTD_TRADE_ORIGIN,
+      admins:SVTD_TRADE_ADMINS.split(',').map(key => key.trim()).filter(key => isKey(key, uidPattern)),
+      eligibleUnits:SVTD_TRADE_ELIGIBLE_UNITS.split(',').map(key => key.trim()).filter(key => isKey(key, unitPattern))}));
   }
   if (SVTD_PROGRESS_DB) {
     const {progressPath, openProgressStore, createProgressHandler} = require('./cloud-progress-server.cjs');

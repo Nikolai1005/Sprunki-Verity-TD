@@ -710,6 +710,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 <link rel="stylesheet" href="community-center.css?v=2">
 <link rel="stylesheet" href="direct-trade.css?v=1">
+<link rel="stylesheet" href="trade-enrollment.css?v=1">
 </head><body><div class="w">
 <header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.84.1</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
@@ -942,6 +943,7 @@ for(const [key, unit] of Object.entries(VAULT_TD_UNITS)){
 var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
 const tradeTestProfile=window.SVTD_DIRECT_TRADE?.test;
 const gameSaveKey=tradeTestProfile?'vtd-trade-test-'+tradeTestProfile.saveSlot+'-'+tradeTestProfile.uid:'vtd';
+if(tradeTestProfile?.localOwned)Object.assign(M.own,tradeTestProfile.localOwned);
 var accountReloading=false, savedGameText=null;
 try{savedGameText=localStorage.getItem(gameSaveKey);var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
@@ -1660,7 +1662,7 @@ function lobby(){
   $('bk').textContent=Math.floor(M.bank);
   $('bs').textContent=M.seeds;
   const canCount=window.DirectTrade?.available();
-  let html='';
+  let html=canCount?'<div class="trade-enrollment-entry"><button type="button" class="sm" data-trade-enrollment>Подать заявку на обмен</button></div>':'';
   for(const key in TY){
     const unit=TY[key], rarity=RA[key];
     const portraits=pic(key,1,40)+pic(key,2,40)+(key==='1x1xty'?pic(key,3,40):'');
@@ -1671,6 +1673,10 @@ function lobby(){
   $('col').innerHTML=html;
 }
 $('col').addEventListener('click',function(event){
+  if(event.target.closest('[data-trade-enrollment]')){
+    window.TradeEnrollmentUI?.open();
+    return;
+  }
   const button=event.target.closest('[data-direct-count]');
   if(!button)return;
   const count=button.parentElement.querySelector('.direct-trade-card-count');
@@ -2539,6 +2545,7 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(/^ar(on|off|drop|auto|clr|b1|b2|bx|cut|me)$/.test(a)){arAdm(a,msg);return}
  if(a=='busgo'||a=='busstop'||a=='bshopen'||a=='bshclose'||a=='bushpset'||a=='bustime'){busAdm(a,msg);return}
  if(a=='pllist'){PL.all=null;plOpen();return}
+ if(a=='trade-review'){window.TradeEnrollmentUI?.review();return}
  if(a=='hlref'){HL.ld=0;hlLoad().then(function(){admPanel()});return}
  if(a=='hlfree'){var sl=b.dataset.s,on=HL.st&&HL.st[sl];if(!on)return;if(!confirmTwice(b))return;db('party/hl/'+sl,{m:'DELETE'}).then(function(r){msg.textContent=r.ok?'Готово: Hackoluinity у «'+(on.n||'?')+'» забран и вернулся в сток.':'Не получилось ('+r.st+'). Проверь правила Firebase.';HL.ld=0;hlLoad().then(function(){admPanel()})}).catch(function(){msg.textContent='Нет связи с сервером.'});return}
  if(a=='prsay'){admSay($('admsay').value,msg);return}
@@ -5513,7 +5520,7 @@ var ADMCL=0;document.addEventListener('click',function(e){if(e.target&&e.target.
 (function(){var c0=mClose;mClose=function(){ADMNOW=0;return c0()}})();
 /* ---------- админ-пульт ---------- */
 function hlAdmin(){var h='<h3 class="adh">💚🎃 Лимитка Hackoluinity</h3><p class="mu">Освободи слот, и Hackoluinity вернётся в сток. У игрока он пропадёт, когда тот откроет игру.</p><div class="row" id="admhl">';['a','b'].forEach(function(s,i){var o=HL.st&&HL.st[s];h+='<button data-a="hlfree" data-s="'+s+'"'+(o?'':' disabled')+'>Слот '+(i+1)+': '+(o?esc(o.n||'?')+' — забрать':HL.st?'свободен':'…')+'</button>'});return h+'<button data-a="hlref">🔄 Обновить</button></div>'}
-function prAdmin(){return arAdmin()+busAdmin()+'<h3 class="adh">👥 Игроки</h3><div class="row"><button class="go" data-a="pllist">Таблица всех игроков и их инвентарь</button></div>'+prAdmin0()+hlAdmin()}
+function prAdmin(){return arAdmin()+busAdmin()+'<h3 class="adh">👥 Игроки</h3><div class="row"><button class="go" data-a="pllist">Таблица всех игроков и их инвентарь</button>'+(window.DirectTrade?.available()?'<button type="button" data-a="trade-review">Заявки на обмен</button>':'')+'</div>'+prAdmin0()+hlAdmin()}
 function prAdmin0(){var st=M.ptyPrev?'включён (вечеринка идёт только у тебя)':'выключен';return'<h3 class="adh">🎉 Пульт вечеринки</h3><p class="mu">Вечеринка сама начнётся у всех 7 ноября в 20:00 и пройдёт по программе. Кнопки ниже добавляют события всем, кто на вечеринке. Предпросмотр: '+st+'.</p><div class="row"><button data-a="prprev">Предпросмотр: '+(M.ptyPrev?'выключить':'включить')+'</button><button data-a="prrain">🍬 Дождь</button><button data-a="prboss">💰 Хакерити-вор</button><button data-a="prgift">🎁 Всем 300 🪙 + 20 🎃</button><button data-a="prcrate">📦 Всем ящик</button><button data-a="prshop">🛒 Открыть лавку</button><button data-a="prcut">🎬 Катсцена Хакерити (финал)</button></div><h3 class="adh">💬 Сообщение всем сверху экрана</h3><div class="adsay"><input id="admsay" maxlength="140" placeholder="Например: Через минуту конфетный дождь!"><button class="go" data-a="prsay">Отправить</button></div><div class="row"><button data-a="prq" data-q="Всем привет! Добро пожаловать на вечеринку! 🎃">👋 Привет</button><button data-a="prq" data-q="Внимание! Через минуту конфетный дождь! 🍬">🍬 Скоро дождь</button><button data-a="prq" data-q="Хакерити-вор уже в рейде! Все в рейд! 💰">💰 Все в рейд</button><button data-a="prq" data-q="Спасибо всем за вечеринку! Вы лучшие! ❤️">❤️ Спасибо</button></div><p class="mu">Сообщение увидят все, кто сейчас в игре, а не только на вечеринке. Работает в любой день.</p><h3 class="adh">🏆 Трофей по почте</h3><div class="adr"><select id="admtr"><option value="">— без трофея —</option>'+TRO.map(function(t){return'<option value="'+t.id+'">'+esc(t.n)+' ('+TRT[t.t][3]+')</option>'}).join('')+'</select></div><p class="mu">Выбранный трофей придёт вместе с письмом «📬 Отправить по почте».</p>'}
 /* ---------- таймер ---------- */
 setInterval(function(){prFix();var on=prOn(),mn=prMin();
@@ -9595,8 +9602,9 @@ function lrSceneCage(c,t){
 <script src="hacker-verity-effects.js?v=1"></script>
 <script src="special-verity-effects.js?v=1"></script>
 <script src="thanksgiving-verity-effects.js?v=1"></script>
-<script src="direct-trade-client.js?v=3"></script>
-<script src="direct-trade-ui.js?v=2"></script>
+<script src="direct-trade-client.js?v=4"></script>
+<script src="direct-trade-ui.js?v=3"></script>
+<script src="trade-enrollment-ui.js?v=1"></script>
 <script>window.DirectTrade?.mountDemo()</script>
 <script>window.SVTD_CLOUD_PROGRESS??={endpoint:'https://svtd-cloud-progress-api.confidenttapioca2.chatgpt.site/api/cloud-progress'}</script>
 <script src="cloud-progress.js?v=2"></script>

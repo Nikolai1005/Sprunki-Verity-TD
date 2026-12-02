@@ -1,0 +1,78 @@
+.trade-enrollment-entry { grid-column: 1 / -1; }
+.trade-enrollment-entry button { min-height: 44px; }
+
+.trade-enrollment-dialog {
+  width: min(580px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(720px, calc(100dvh - 24px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--ink, #f8edff);
+  background: var(--surf, #22182e);
+  border: 1px solid var(--line, #705682);
+  border-radius: 16px;
+  box-shadow: 0 18px 70px #080710b3;
+}
+
+.trade-enrollment-dialog::backdrop { background: #100b1ec7; }
+.trade-enrollment-dialog button { min-height: 44px; }
+.trade-enrollment-dialog p { line-height: 1.45; }
+
+.te-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(14px, 3vw, 22px);
+  border-bottom: 1px solid var(--line, #705682);
+}
+
+.te-header h2 { margin: 0; font-size: clamp(20px, 5vw, 25px); }
+.te-close { min-width: 44px; padding: 6px; font-size: 24px; }
+.te-panel { padding: clamp(14px, 3vw, 22px); }
+.te-panel p, .te-panel h3 { margin: 0 0 10px; }
+.te-note, .te-count, .te-request small, .te-unit small { color: var(--mute, #c0afcc); }
+.te-notice { padding: 10px 12px; background: var(--surf2, #30223d); border-radius: 9px; }
+.te-error:not(:empty) { padding: 10px 12px; border: 1px solid var(--line, #705682); border-radius: 9px; }
+.te-error:empty { margin: 0; }
+.te-player { overflow-wrap: anywhere; }
+
+.te-units {
+  min-width: 0;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--line, #705682);
+  border-radius: 10px;
+}
+
+.te-unit-list, .te-request-list { display: grid; gap: 6px; }
+.te-unit-list { max-height: min(300px, 42vh); overflow-y: auto; overscroll-behavior: contain; }
+.te-unit, .te-request {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 8px;
+  background: var(--surf2, #30223d);
+  border: 1px solid var(--line, #705682);
+  border-radius: 8px;
+}
+
+.te-unit { cursor: pointer; }
+.te-unit:has(input:checked) { border-color: var(--acc, #9d68ed); }
+.te-unit:has(input:focus-visible) { outline: 2px solid var(--acc, #9d68ed); outline-offset: -2px; }
+.te-unit-art { flex: 0 0 34px; }
+.te-unit-label, .te-request > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.te-unit small, .te-request small { display: block; font-size: 13px; }
+.te-unit input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--acc, #9d68ed); }
+.te-panel .te-count { margin: 8px 0 0; font-size: 13px; }
+.te-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.te-request-list { list-style: none; padding: 0; margin: 0; }
+.te-request button { flex: 0 0 auto; }
+
+@media (max-width: 440px) {
+  .te-actions button { flex: 1 1 auto; }
+  .te-request { flex-wrap: wrap; }
+  .te-request > span { flex-basis: 100%; }
+}

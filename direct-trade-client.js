@@ -129,6 +129,18 @@
       peers.append(row);
     }
     section.append(title, profile, peers);
+    const application = document.createElement('button');
+    application.type = 'button';
+    application.textContent = 'Подать заявку на обмен';
+    application.addEventListener('click', () => window.TradeEnrollmentUI?.open());
+    section.append(application);
+    if (test.admin) {
+      const review = document.createElement('button');
+      review.type = 'button';
+      review.textContent = 'Заявки на обмен';
+      review.addEventListener('click', () => window.TradeEnrollmentUI?.review());
+      section.append(review);
+    }
     document.getElementById('diffs').before(section);
   }
 

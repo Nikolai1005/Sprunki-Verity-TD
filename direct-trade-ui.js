@@ -185,7 +185,9 @@
         'В онлайн-обмен можно выставлять Верити, которые подтверждены в реестре.';
       const status = paragraph(text);
       if (!enrolled) {
-        root.replaceChildren(status);
+        const apply = button('Подать заявку на обмен');
+        apply.addEventListener('click', () => window.TradeEnrollmentUI?.open());
+        root.replaceChildren(status, apply);
         return;
       }
       const friends = button('Открыть список друзей');

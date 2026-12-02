@@ -1,4 +1,5 @@
 import {applyTrade, advanceTrades, TradeError} from './direct-trade-model.mjs';
+import {applyEnrollment, isEnrollmentAction} from './trade-enrollment.mjs';
 
 const path = '/api/direct-trade';
 const maxBody = 8192;
@@ -14,6 +15,12 @@ const validKey = (pattern, value) => typeof value === 'string' && pattern.test(v
   !Object.hasOwn(Object.prototype, value) && value !== 'prototype';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const busyMessage = 'Обмен обновился. Попробуй ещё раз.';
+
+function configuredKeys(value, pattern) {
+  if (typeof value !== 'string' || value.length > 16384) return [];
+  const keys = value.split(',').map(key => key.trim()).filter(Boolean);
+  return keys.every(key => validKey(pattern, key)) ? [...new Set(keys)] : [];
+}
 
 function verifiedProfile({uid, name, owned}) {
   if (!validKey(safeId, uid) || typeof name !== 'string' || !name.trim() || name.length > 32 ||
@@ -85,7 +92,7 @@ function openD1Trade(binding) {
     throw new TradeError(409, busyMessage);
   }
   return {
-    run(uid, action, data, clock, enrollment) {
+    run(uid, action, data, clock, enrollment, review) {
       return change((state, now) => {
         if (enrollment) {
           if (enrollment.blocked) state.blocked = enrollment.blocked;
@@ -95,6 +102,9 @@ function openD1Trade(binding) {
             const target = enrollment.profiles.get(data.target);
             if (target) enrollState(state, target);
           }
+        }
+        if (isEnrollmentAction(action)) {
+          return applyEnrollment(state, uid, data, now, review?.admin === true, review?.units || []);
         }
         return applyTrade(state, uid, action, data, now);
       }, clock);
@@ -164,7 +174,11 @@ function createTradeHandler({ authenticate, pagesOrigin = 'https://nikolai1005.g
       if (!validKey(safeId, uid)) return json({error:'Войди в онлайн-аккаунт.'}, 401);
       const data = await commandFrom(request);
       const store = openD1Trade(env.DB);
-      const outcome = await store.run(uid, data.action, data, clock, readEnrollments(env.SVTD_TRADE_ENROLLMENTS));
+      const review = isEnrollmentAction(data.action) ? {
+        admin:configuredKeys(env.SVTD_TRADE_ADMINS, safeId).includes(uid),
+        units:configuredKeys(env.SVTD_TRADE_ELIGIBLE_UNITS, unitId)
+      } : null;
+      const outcome = await store.run(uid, data.action, data, clock, readEnrollments(env.SVTD_TRADE_ENROLLMENTS), review);
       // Settle without needing a participant to keep the page open. Any subsequent
       // request will also settle overdue trades if deployment interrupts this task.
       if (data.action === 'ready' && outcome.nextAt !== null && ctx?.waitUntil) {
