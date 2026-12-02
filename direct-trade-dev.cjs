@@ -1,12 +1,13 @@
 'use strict';
 
-const {randomBytes} = require('node:crypto');
-const {mkdtempSync, rmSync} = require('node:fs');
+const {createHash, randomBytes} = require('node:crypto');
+const {mkdirSync, mkdtempSync, realpathSync, rmSync} = require('node:fs');
 const {readFile} = require('node:fs/promises');
 const {createServer} = require('node:http');
 const {tmpdir} = require('node:os');
 const {extname, join} = require('node:path');
 const {tradePath, openTradeStore, createTradeHandler} = require('./direct-trade-server.cjs');
+const {progressPath, openProgressStore, createProgressHandler} = require('./cloud-progress-server.cjs');
 
 const fixtures = {
   alice: {name: 'Алиса', owned: {verity: 1, lovity: 1, sadity: 1, galaxity: 1}},
@@ -14,11 +15,15 @@ const fixtures = {
 };
 const players = Object.entries(fixtures).map(([uid, {name}]) => ({uid, name}));
 const tokens = new Map(players.map(({uid}) => [uid, randomBytes(32).toString('base64url')]));
-const saveSlot = randomBytes(8).toString('hex');
-const dataDir = mkdtempSync(join(tmpdir(), 'svtd-trade-preview-'));
+const previewDirectory = process.env.SVTD_PREVIEW_DB_DIR;
+if (previewDirectory) mkdirSync(previewDirectory, {recursive: true, mode: 0o700});
+const dataDir = previewDirectory ? realpathSync(previewDirectory) : mkdtempSync(join(tmpdir(), 'svtd-trade-preview-'));
+const saveSlot = createHash('sha256').update(dataDir).digest('hex').slice(0, 16);
 const store = openTradeStore(join(dataDir, 'trades.sqlite'), {profiles: fixtures, blocked: []});
+const progressStore = openProgressStore(join(dataDir, 'progress.sqlite'));
 const authenticate = token => [...tokens].find(([, candidate]) => candidate === token)?.[0] ?? null;
 const trade = createTradeHandler({store, authenticate});
+const progress = createProgressHandler({store: progressStore, authenticate});
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -48,6 +53,7 @@ async function serve(request, response) {
   if (request.headers.host !== host) return reply(response, 403, 'Use the loopback preview address.');
   const url = new URL(request.url, 'http://' + host);
   if (url.pathname === tradePath) return trade(request, response);
+  if (url.pathname === progressPath) return progress(request, response);
   if (request.method !== 'GET') return reply(response, 405, 'Method not allowed.');
 
   const uid = url.searchParams.get('profile');
@@ -56,7 +62,9 @@ async function serve(request, response) {
     if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') return reply(response, 403, 'Invalid source.');
     if (!tokens.has(uid)) return reply(response, 404, 'Profile not found.');
     const config = {endpoint: tradePath, test: {uid, name: fixtures[uid].name, token: tokens.get(uid), players, saveSlot}};
-    return reply(response, 200, 'window.SVTD_DIRECT_TRADE=' + JSON.stringify(config) + ';', mime['.js']);
+    const scripts = 'window.SVTD_DIRECT_TRADE=' + JSON.stringify(config) + ';' +
+      'window.SVTD_CLOUD_PROGRESS=' + JSON.stringify({endpoint: progressPath}) + ';';
+    return reply(response, 200, scripts, mime['.js']);
   }
   if (url.pathname === '/' || url.pathname === '/index.html') {
     if (!tokens.has(uid)) return reply(response, 200, picker, mime['.html']);
@@ -80,7 +88,8 @@ const server = createServer({requestTimeout: 15_000}, (request, response) => {
 });
 server.once('close', () => {
   store.close();
-  rmSync(dataDir, {recursive: true, force: true});
+  progressStore.close();
+  if (!previewDirectory) rmSync(dataDir, {recursive: true, force: true});
 });
 server.once('error', error => {
   console.error(error.message);

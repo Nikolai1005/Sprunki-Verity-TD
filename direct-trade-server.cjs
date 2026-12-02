@@ -252,18 +252,33 @@ function createTradeHandler({store, authenticate, allowedOrigin = ''}) {
 }
 
 function runServer() {
-  const {SVTD_TRADE_DB, SVTD_TRADE_SEED, SVTD_TRADE_ORIGIN, SVTD_FIREBASE_PROJECT, PORT = '4317', HOST = '127.0.0.1'} = process.env;
+  const {SVTD_TRADE_DB, SVTD_TRADE_SEED, SVTD_TRADE_ORIGIN, SVTD_PROGRESS_DB, SVTD_PROGRESS_ORIGIN,
+    SVTD_FIREBASE_PROJECT, PORT = '4317', HOST = '127.0.0.1'} = process.env;
+  if (!SVTD_TRADE_DB && !SVTD_PROGRESS_DB) throw new Error('Set SVTD_TRADE_DB or SVTD_PROGRESS_DB');
   const authenticate = firebaseVerifier(SVTD_FIREBASE_PROJECT);
-  const seed = SVTD_TRADE_SEED ? JSON.parse(readFileSync(SVTD_TRADE_SEED, 'utf8')) : undefined;
-  const store = openTradeStore(SVTD_TRADE_DB, seed);
-  const trade = createTradeHandler({store, authenticate, allowedOrigin: SVTD_TRADE_ORIGIN});
+  const routes = new Map();
+  const stores = [];
+  if (SVTD_TRADE_DB) {
+    const seed = SVTD_TRADE_SEED ? JSON.parse(readFileSync(SVTD_TRADE_SEED, 'utf8')) : undefined;
+    const store = openTradeStore(SVTD_TRADE_DB, seed);
+    stores.push(store);
+    routes.set(tradePath, createTradeHandler({store, authenticate, allowedOrigin: SVTD_TRADE_ORIGIN}));
+  }
+  if (SVTD_PROGRESS_DB) {
+    const {progressPath, openProgressStore, createProgressHandler} = require('./cloud-progress-server.cjs');
+    const store = openProgressStore(SVTD_PROGRESS_DB);
+    stores.push(store);
+    const allowedOrigin = SVTD_PROGRESS_ORIGIN || SVTD_TRADE_ORIGIN;
+    routes.set(progressPath, createProgressHandler({store, authenticate, allowedOrigin}));
+  }
   const server = createServer({requestTimeout: 15_000}, (request, response) => {
-    if (request.url?.split('?', 1)[0] === tradePath) return void trade(request, response);
+    const route = routes.get(request.url?.split('?', 1)[0]);
+    if (route) return void route(request, response);
     response.setHeader('Cache-Control', 'no-store');
     return sendJson(response, 404, {error: 'Страница не найдена.'});
   });
-  server.once('close', () => store.close());
-  server.listen(Number(PORT), HOST, () => console.log('Trade service listening on ' + HOST + ':' + server.address().port));
+  server.once('close', () => { for (const store of stores) store.close(); });
+  server.listen(Number(PORT), HOST, () => console.log('SVTD service listening on ' + HOST + ':' + server.address().port));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
 }
 

@@ -58,7 +58,7 @@
     if (cur === 'lo') loOpen(LOK);
   }
 
-  async function request(action, data = {}) {
+  async function request(action, data = {}, { reconcile = true } = {}) {
     if (!available()) throw Error('Онлайн-обмен сейчас недоступен.');
     if (endpoint.origin !== location.origin && endpoint.protocol !== 'https:') {
       throw Error('Сервису обмена требуется защищённое соединение.');
@@ -79,7 +79,7 @@
       error.status = response.status;
       throw error;
     }
-    if (result.inventory) {
+    if (result.inventory && reconcile) {
       try { syncCollection(result); } catch { /* The next successful poll can apply the receipt. */ }
     }
     return result;

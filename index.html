@@ -968,6 +968,7 @@ function save(){
    var text=JSON.stringify(M);
    localStorage.setItem(gameSaveKey,text);
    savedGameText=text;
+   window.CloudProgress?.changed();
    return true;
  }catch(e){return false}
 }
@@ -2123,10 +2124,10 @@ function accountProfile(data){
 }
 function accountMenu(){
  mOpen('Аккаунт',accountProfile(M)+'<p>Сохрани личный код, чтобы открыть этот аккаунт в браузере или APK на другом устройстве.</p>',
-   [['Сохранить код',accountExport],['Войти по коду',accountLogin],['Закрыть',mClose]]);
+   [...(window.CloudProgress?[['Облачный прогресс',()=>CloudProgress.open()]]:[]),['Сохранить код',accountExport],['Войти по коду',accountLogin],['Закрыть',mClose]]);
 }
 function accountCode(){
- var data={...M};delete data.accountRevision;
+ var data={...M};delete data.accountRevision;delete data.cloudProgress;
  // ASCII JSON preserves old save codes and allows Cyrillic names and emoji.
  return btoa(JSON.stringify(data).replace(/[\u0080-\uffff]/g,function(character){
    return '\\u'+character.charCodeAt(0).toString(16).padStart(4,'0');
@@ -2175,18 +2176,23 @@ function accountPreview(){
    '<p id="account-status" role="status"></p>',
    [['Войти',function(){accountRestore(data)}],['Назад',function(){accountLogin(code)}],['Отмена',mClose]]);
 }
-function accountRestore(data){
+function accountRestore(data, source='code'){
+ if(source==='code')delete data.cloudProgress;
  data.accountRevision=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  data.lastSeen=Date.now();
  accountReloading=true;
  try{localStorage.setItem(gameSaveKey,JSON.stringify(data))}catch(e){
    accountReloading=false;
-   $('account-status').textContent='На устройстве не удалось записать сохранение. Попробуй ещё раз.';
-   return;
+   if($('account-status'))$('account-status').textContent='На устройстве не удалось записать сохранение. Попробуй ещё раз.';
+   return false;
  }
- try{sessionStorage.setItem('vtd-account-restored','1')}catch(e){}
+ try{
+   sessionStorage.setItem('vtd-account-restored','1');
+   if(source==='code'&&window.CloudProgress)sessionStorage.setItem(gameSaveKey+'-cloud-sign-in','1');
+ }catch(e){}
  // Reload so the online session and event caches are opened for the restored save.
  location.reload();
+ return true;
 }
 addEventListener('storage',function(event){
  if(accountReloading||event.key!==gameSaveKey||!event.newValue)return;
@@ -9584,7 +9590,8 @@ function lrSceneCage(c,t){
 <script src="hacker-verity-effects.js?v=1"></script>
 <script src="special-verity-effects.js?v=1"></script>
 <script src="thanksgiving-verity-effects.js?v=1"></script>
-<script src="direct-trade-client.js?v=1"></script>
+<script src="direct-trade-client.js?v=2"></script>
 <script src="direct-trade-ui.js?v=1"></script>
 <script>window.DirectTrade?.mountDemo()</script>
+<script src="cloud-progress.js?v=1"></script>
 </body></html>
