@@ -710,7 +710,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 <link rel="stylesheet" href="community-center.css?v=2">
 </head><body><div class="w">
-<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.84.0</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
+<header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.84.1</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
   <div class="account-tools">
     <button type="button" id="account-btn">👤 Аккаунт</button>
@@ -1977,10 +1977,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.84.0',VOL=.8,MQ=[],CI=0;
+var VER='1.84.1',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.84.1',t:'Способности Верити',a:['Glitchity отматывает Шумов назад с пиксельным сбоем. Firewallity поднимает видимую огненную стену и во второй фазе показывает импульс оглушения.','Сверили в бою способности 67 Верити. Исправили лечение Lovity во второй фазе, усиления тройного залпа Verity и счётчики атак восьми гибридов.','Добавили анимации метеоритов, костяной стены, призыва Bossity и других способностей.']},
 {v:'1.84.0',t:'Сообщество Веритии',a:['В старом меню появилась переливающаяся кнопка «Сообщество» с планом обновлений, локальным голосованием и черновиками отзывов.','Обновили баланс старых Верити и исправили способности, которые не работали в обычных боях.','Убрали автозапуск первого боя. Обучение можно включить вручную в подборе отряда на Лёгкой.']},
 {v:'1.83.5',t:'Первый бой',a:['На Лёгкой можно пройти обучение за три шага: поставь Verity и Lovity, затем включи вторую фазу.','Исправили приоритет гарантированных Верити в ящике, подсказки о бонусах карт и загрузку журнала налётов.']},
 {v:'1.83.3',t:'Коллекция Верити',a:['Вернули классическую коллекцию с иконками фаз и характеристиками на карточках.']},
@@ -9552,7 +9553,7 @@ function lrSceneCage(c,t){
 <script src="timeline.js?v=1.83.1"></script>
 <!-- Winter event modules are retained for reactivation and are not loaded while the event is off. -->
 <script src="community-center-store.js?v=2"></script>
-<script src="community-center.js?v=3"></script>
+<script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>
 <script src="hacker-verity-effects.js?v=1"></script>
 <script src="special-verity-effects.js?v=1"></script>
