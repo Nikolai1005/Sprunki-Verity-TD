@@ -12,6 +12,7 @@
   const attackTimes=[12,105,198,291,384,477];
   const attackLength=72;
   const unitKey='chronosity';
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const enemyTypes={
     time_shift: {label:'Сдвиг',hp:47,growth:11,v:42,r:13,c:'#99d6fc',art:0},
     time_skip:  {label:'Скачок',hp:31,growth:8,v:66,r:11,c:'#a4f0bd',art:1},
@@ -264,7 +265,34 @@
         target.sl=Math.max(target.sl||0,target.boss?.8:1.4);
       }
     }
-    (G.waves=G.waves||[]).push({x,y,t:0,c:'#b8efff',radius:31});
+    const effects=G.chronosityEffects ||= [];
+    effects.push({x,y,target,start:G.ticketBattleTime || 0,phaseTwo});
+    if(effects.length>12)effects.shift();
+  }
+
+  function drawRewardEffects(c,battle) {
+    if(!battle?.chronosityEffects?.length)return;
+    const now=battle.ticketBattleTime || 0,lifetime=.64;
+    battle.chronosityEffects=battle.chronosityEffects.filter(effect=>now-effect.start<lifetime);
+    c.save();
+    for(const effect of battle.chronosityEffects){
+      const progress=Math.max(0,now-effect.start)/lifetime;
+      const movement=reducedMotion.matches?.4:progress;
+      const [x,y]=effect.target.dead?[effect.x,effect.y]:pos(effect.target.d);
+      const radius=14+movement*11;
+      c.globalAlpha=1-progress*.95;
+      c.lineWidth=2;
+      c.strokeStyle=effect.phaseTwo?'#dce7ff':'#b8efff';
+      c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.stroke();
+      c.beginPath();
+      for(let i=0;i<8;i++){
+        const angle=i*Math.PI/4,dx=Math.cos(angle),dy=Math.sin(angle);
+        c.moveTo(x+dx*(radius-4),y+dy*(radius-4));c.lineTo(x+dx*radius,y+dy*radius);
+      }
+      const angle=-Math.PI*.5-movement*Math.PI*1.6;
+      c.moveTo(x+5,y+4);c.lineTo(x,y);c.lineTo(x+Math.cos(angle)*(radius-6),y+Math.sin(angle)*(radius-6));c.stroke();
+    }
+    c.restore();
   }
 
   function registerReward() {
@@ -285,5 +313,5 @@
 
   registerReward();
   window.PastMachineBattle={rules,waves,defenseTime,roundTime,phase,prepare,startWave,spawn,update,enemyKilled,enemyTick,tickTowers,freeze,
-    drawBoard,drawEnemy,drawTowerBase,drawEffects,attack,cue,unitKey};
+    drawBoard,drawEnemy,drawTowerBase,drawEffects,drawRewardEffects,attack,cue,unitKey};
 })();

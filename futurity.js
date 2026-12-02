@@ -7,6 +7,7 @@
   const piercingDistance = 60;
   const coopAction = 7;
   const ice = '#a9f7ff';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   TY[key] = {
     n: 'Futurity', cost: 720, dmg: 54, rate: .92, rng: 123, col: ice, limited: true, unique: true,
@@ -39,14 +40,40 @@
     let rear = null;
     for (const enemy of G.en) {
       const distance = progress - enemy.d;
-      if (enemy === target || enemy.dead || enemy.po || inv(enemy) || distance < 0 || distance > piercingDistance) continue;
+      if (enemy === target || enemy.dead || enemy.po || inv(enemy) || distance <= 0 || distance > piercingDistance) continue;
       if (!rear || enemy.d > rear.d) rear = enemy;
     }
     if (!rear) return;
     const [tx, ty] = pos(rear.d);
     G.shots.push({a: px, b: py, c: tx, e: ty, t: .22, col: ice});
-    (G.waves ||= []).push({x: tx, y: ty, t: 0, c: ice, radius: 24});
+    const pierces=G.futurityPierces ||= [];
+    pierces.push({from:[tower.x,tower.y],through:[px,py],to:[tx,ty],start:G.ticketBattleTime || 0,phaseTwo});
+    if(pierces.length>12)pierces.shift();
     hit(rear, damage * (phaseTwo ? .4 : .3));
+  }
+
+  function drawPierces(c, battle) {
+    if(!battle?.futurityPierces?.length)return;
+    const now=battle.ticketBattleTime || 0;
+    battle.futurityPierces=battle.futurityPierces.filter(effect=>now-effect.start<.43);
+    c.save();
+    for(const {from,through,to,start,phaseTwo} of battle.futurityPierces){
+      const age=Math.max(0,now-start)/.43;
+      const progress=reducedMotion.matches?.65:age;
+      const [px,py]=through, [tx,ty]=to, dx=tx-px, dy=ty-py;
+      c.globalAlpha=1-age*.95;
+      c.strokeStyle=phaseTwo?'#d1fff0':ice;
+      c.lineJoin='round';c.lineWidth=2;
+      c.beginPath();c.moveTo(...from);c.lineTo(px,py);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle='#aff4ffa0';c.lineWidth=1.5;
+      for(const [cx,cy,radius] of [[px,py,11+progress*3],[tx,ty,5+progress*13]]){
+        c.beginPath();c.ellipse(cx,cy,radius,radius*.7,Math.atan2(dy,dx),0,Math.PI*2);c.stroke();
+      }
+      c.save();c.translate(px+dx*progress,py+dy*progress);c.rotate(Math.atan2(dy,dx));
+      c.fillStyle='#edffff';c.beginPath();c.moveTo(10,0);c.lineTo(-7,-3);c.lineTo(-4,0);c.lineTo(-7,3);c.closePath();c.fill();
+      c.restore();
+    }
+    c.restore();
   }
 
   const controls = document.createElement('div');
@@ -196,6 +223,7 @@
   const drawBoard = draw;
   draw = function() {
     drawBoard();
+    drawPierces(x,G);
     const state = G?.futurity;
     if (!state?.frozen || G.over) return;
     x.save();

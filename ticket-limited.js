@@ -5,17 +5,18 @@
   const pole = {life:1.8, recovery:4, every:3, phaseEvery:2,
     slow:[.25,.35], bossSlow:[.10,.15], bonus:[20,32], bossBonus:[13,21]};
   const beat = {radius:125, targets:3, life:3, every:4, phaseEvery:3, power:[.30,.45], cap:[24,50]};
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const percent = fraction => Math.round(fraction * 100) + '%';
   const units = Object.freeze({
     prismity:{n:'Prismity',rar:'Epic',limited:true,unlockTickets:600,cost:295,dmg:24,rate:.96,rng:110,col:'#76ebff',
       ability:'Расщепление света',
-      d:`Каждый ${prism.every}-й выстрел преломляется и бьёт до ${prism.targets} врагов рядом с целью на ${percent(prism.power)} урона. В фазе 2 — каждый ${prism.phaseEvery}-й на ${percent(prism.phasePower)}.`},
+      d:`Каждый ${prism.every}-й выстрел преломляется и наносит до ${prism.targets} соседям цели по ${percent(prism.power)} от урона главного выстрела. В фазе 2 — каждый ${prism.phaseEvery}-й на ${percent(prism.phasePower)}.`},
     polarity:{n:'Polarity',rar:'Legendary',limited:true,unlockTickets:900,cost:365,dmg:29,rate:1.10,rng:106,col:'#ffc860',
       ability:'Полярная метка',
       d:`Каждый ${pole.every}-й выстрел ставит метку на ${pole.life.toLocaleString('ru-RU')} с и замедляет цель на ${percent(pole.slow[0])}. Удар башни другого типа снимает метку и наносит ещё ${pole.bonus[0]} урона. В фазе 2 метка срабатывает каждый ${pole.phaseEvery}-й выстрел, замедляет на ${percent(pole.slow[1])} и добавляет ${pole.bonus[1]} урона. На боссах эффект слабее. Одна метка на врага за ${pole.recovery} с.`},
     metronity:{n:'Metronity',rar:'Mythic',limited:true,unique:true,unlockTickets:1300,cost:440,dmg:22,rate:1,rng:110,col:'#79edb6',
       ability:'Вступление в такт',
-      d:`Каждый ${beat.every}-й выстрел подзаряжает до ${beat.targets} ближайших союзных башен на ${beat.life} с. Следующее попадание каждой наносит на ${percent(beat.power[0])} больше урона (до +${beat.cap[0]}). В фазе 2 — каждый ${beat.phaseEvery}-й выстрел и +${percent(beat.power[1])} (до +${beat.cap[1]}). Одна башня на команду.`}
+      d:`Каждый ${beat.every}-й выстрел подзаряжает до ${beat.targets} ближайших атакующих союзников на ${beat.life} с. Следующее попадание каждой башни наносит на ${percent(beat.power[0])} больше урона (до +${beat.cap[0]}). В фазе 2 — каждый ${beat.phaseEvery}-й выстрел и +${percent(beat.power[1])} (до +${beat.cap[1]}). Один Metronity на команду.`}
   });
 
   function register() {
@@ -39,8 +40,10 @@
     G.shots.push({a:from[0], b:from[1], c:to[0], e:to[1], t:.24, col:color});
   }
 
-  function pulse([px, py], color, radius) {
-    (G.waves ||= []).push({x:px, y:py, t:0, c:color, radius});
+  function effect(kind, point, points = []) {
+    const list = G.ticketEffects ||= [];
+    list.push({kind,point,points,start:G.ticketBattleTime || 0});
+    if (list.length > 32) list.shift();
   }
 
   function refract(tower, target, damage, point, phaseTwo) {
@@ -58,7 +61,7 @@
       ray(point, position, '#e59eff');
       hit(enemy, damage * (phaseTwo ? prism.phasePower : prism.power));
     }
-    if (branches.length) pulse(point, '#98f1ff', prism.radius);
+    if (branches.length) effect('prism', point, branches.map(branch=>branch.position));
   }
 
   function marked(enemy, now) {
@@ -74,7 +77,7 @@
       bonus:(target.boss ? pole.bossBonus : pole.bonus)[phase]};
     target.ticketPoleReady = now + pole.recovery;
     G.hasTicketEffects = true;
-    pulse(point, '#ffca64', 35);
+    effect('mark', point);
   }
 
   function charged(tower, now) {
@@ -98,7 +101,7 @@
     }
     if (recipients.length) {
       G.hasTicketEffects = true;
-      pulse(origin, '#78edb6', beat.radius);
+      effect('beat', origin, recipients.map(({ally})=>[ally.x,ally.y]));
     }
   }
 
@@ -130,21 +133,63 @@
     if (tower.k !== 'polarity' && marked(enemy, now) && !inv(enemy)) {
       bonus += enemy.ticketPole.bonus;
       delete enemy.ticketPole;
-      pulse(pos(enemy.d), '#fff2a9', 29);
+      effect('break', pos(enemy.d));
     }
     return amount + bonus;
   }
 
   function drawEffects(ctx, battle) {
-    if (!battle.hasTicketEffects) return;
-    const now = battle.ticketBattleTime;
+    if (!battle.hasTicketEffects && !battle.ticketEffects?.length) return;
+    const now = battle.ticketBattleTime || 0;
     ctx.save();
+    if (battle.ticketEffects?.length) {
+      battle.ticketEffects = battle.ticketEffects.filter(entry=>now-entry.start<.55);
+      for (const entry of battle.ticketEffects) {
+        const age = Math.max(0, now-entry.start) / .55;
+        const progress = reducedMotion.matches ? .55 : age;
+        const [px,py] = entry.point;
+        ctx.globalAlpha = 1-age*.93;
+        if (entry.kind==='prism') {
+          ctx.beginPath();ctx.moveTo(px,py-16+progress*4);
+          ctx.lineTo(px+13,py+8+progress*4);ctx.lineTo(px-13,py+8+progress*4);ctx.closePath();
+          ctx.fillStyle='#74f7ff44';ctx.fill();ctx.strokeStyle='#c5f8ff';ctx.lineWidth=2;ctx.stroke();
+          entry.points.forEach(([ex,ey],i)=>{
+            ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);
+            ctx.strokeStyle=i===0?'#ffa4e7':'#9aeeff';ctx.lineWidth=2.5;ctx.stroke();
+          });
+        } else if (entry.kind==='beat') {
+          ctx.beginPath();ctx.arc(px,py,12+progress*20,0,Math.PI*2);
+          ctx.strokeStyle='#79edb6';ctx.lineWidth=2;ctx.stroke();
+          for (const [tx,ty] of entry.points) {
+            const dx=tx-px,dy=ty-py;
+            const x=px+dx*progress,y=py+dy*progress-8;
+            ctx.fillStyle='#c7ffe6';
+            ctx.beginPath();ctx.ellipse(x,y,4,3,-.25,0,Math.PI*2);ctx.fill();
+            ctx.fillRect(x+3,y-10,2,10);ctx.fillRect(x+4,y-10,4,2);
+          }
+        } else {
+          const release=entry.kind==='break', reach=12+progress*(release?14:7);
+          ctx.strokeStyle=release?'#fff5b4':'#ffc860';ctx.lineWidth=2;
+          ctx.beginPath();
+          for (const side of [-1,1]) {
+            ctx.moveTo(px+side*(reach-5),py-5);ctx.lineTo(px+side*reach,py);
+            ctx.lineTo(px+side*(reach-5),py+5);
+            if (release) {
+              ctx.moveTo(px+side*(reach+3),py-5);ctx.lineTo(px+side*(reach+7),py-9);
+              ctx.moveTo(px+side*(reach+3),py+5);ctx.lineTo(px+side*(reach+7),py+9);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha=1;
+    }
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#ffd365';
     for (const enemy of battle.en) {
       if (!(enemy.ticketPoleVisual || marked(enemy, now)) || enemy.dead || enemy.po || inv(enemy)) continue;
       const [px, py] = pos(enemy.d);
-      const radius = ET[enemy.ty].r + 3;
+      const radius = (ET[enemy.ty]?.r || 12) + 3;
       ctx.beginPath();
       ctx.arc(px, py, radius, -.9, .9);
       ctx.arc(px, py, radius, Math.PI - .9, Math.PI + .9);

@@ -15,14 +15,22 @@
 
   const bossity=TY.bossity;
 
+  function bossityEffect(kind,point,phaseTwo){
+    const effects=G.bossityEffects||(G.bossityEffects=[]);
+    if(effects.length===24)effects.shift();
+    effects.push({kind,x:point[0],y:point[1],phaseTwo,at:Date.now()});
+  }
+
   function updateBossity(dt){
     G.bossityMinions=G.bossityMinions||[];
+    if(G.bossityEffects)G.bossityEffects=G.bossityEffects.filter(effect=>Date.now()-effect.at<650);
+    if(G.futurity?.frozen>0||G.past?.frozen>0)return;
     G.bossityBossCd=Math.max(0,(G.bossityBossCd||0)-dt);
     for(const unit of G.units){
-      if(unit.k!=='bossity'||unit.pastLock>0)continue;
+      if(unit.k!=='bossity'||unit.pastLock>0||unit.iceLock>0||unit.curse>0)continue;
       // Spawners use their own cooldown and do not shoot.
       unit.cd=Math.max(unit.cd||0,dt+1);
-      const phaseTwo=G.p2||unit.inf>0;
+      const phaseTwo=G.cool<=0&&(G.p2||unit.inf>0);
       const phaseJustActivated=phaseTwo&&!unit.bossityPhaseActive;
       unit.bossityPhaseActive=phaseTwo;
       if(phaseTwo){
@@ -36,8 +44,7 @@
       }
       const health=phaseTwo?650:240;
       G.bossityMinions.push({owner:unit,d:tot,hp:health,max:health,phaseTwo,hits:new Set()});
-      const point=pos(tot);
-      (G.waves=G.waves||[]).push({x:point[0],y:point[1],t:0,c:phaseTwo?'#ff655e':'#d4a1ff',radius:phaseTwo?65:38});
+      bossityEffect('summon',pos(tot-15),phaseTwo);
     }
     G.bossityMinions=G.bossityMinions.filter(minion=>{
       if(!G.units.includes(minion.owner))return false;
@@ -51,12 +58,40 @@
         minion.hits.add(enemy);
         minion.hp-=damage;
         hit(enemy,damage);
-        const point=pos(enemy.d);
-        (G.waves=G.waves||[]).push({x:point[0],y:point[1],t:0,c:'#ffcf72',radius:22});
+        bossityEffect('impact',pos(enemy.d),minion.phaseTwo);
         if(minion.hp<=0)return false;
       }
       return minion.d>0;
     });
+  }
+
+  function drawBossityEffects(){
+    if(!G.bossityEffects?.length)return;
+    const now=Date.now();
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const effect of G.bossityEffects||[]){
+      const summon=effect.kind==='summon',duration=summon?650:270;
+      const progress=(now-effect.at)/duration;
+      if(progress>=1||progress<0)continue;
+      const frame=still?.45:progress;
+      const size=(effect.phaseTwo?1.35:1)*(summon?14+16*frame:5+17*frame);
+      x.save();
+      x.translate(effect.x,effect.y-3);
+      x.globalAlpha=1-progress;
+      x.strokeStyle=effect.phaseTwo?'#ff8b67':summon?'#dab0ff':'#ffe6aa';
+      x.fillStyle=effect.phaseTwo?'#84244766':'#54249988';
+      x.lineWidth=2;
+      x.beginPath();
+      x.ellipse(0,0,size,size*(summon?.57:.44),0,0,Math.PI*2);
+      if(summon)x.fill();
+      x.stroke();
+      for(let index=0;index<(summon?6:4);index++){
+        const angle=index*Math.PI/(summon?3:2)+frame;
+        const px=Math.cos(angle)*size,py=Math.sin(angle)*size*.48;
+        x.beginPath();x.moveTo(px,py-5);x.lineTo(px+3,py);x.lineTo(px,py+5);x.lineTo(px-3,py);x.closePath();x.stroke();
+      }
+      x.restore();
+    }
   }
 
   function drawBossityMinions(){
@@ -460,19 +495,29 @@
     return withTestSave(()=>{originalUpdate(dt);rememberTest(battle)});
   };
   draw=function(){
-    if(G?.tester)return withTestSave(()=>{originalDraw();drawBossityMinions()});
+    if(G?.tester)return withTestSave(()=>{originalDraw();drawBossityEffects();drawBossityMinions()});
     originalDraw();
-    if(G)drawBossityMinions();
+    if(G){drawBossityEffects();drawBossityMinions()}
   };
   const originalCoSnap=coSnap, originalCoApplySnap=coApplySnap;
   coSnap=function(){
     const state=JSON.parse(originalCoSnap());
     state.bossityMinions=(G.bossityMinions||[]).map(minion=>[Math.round(minion.d),Math.round(minion.hp),minion.max,minion.phaseTwo?1:0]);
+    if(G.bossityEffects?.length){
+      const now=Date.now();
+      state.bossityEffects=G.bossityEffects.slice(-6).map(effect=>[effect.kind,effect.x,effect.y,effect.phaseTwo,Math.max(0,now-effect.at)]);
+    }
     return JSON.stringify(state);
   };
   coApplySnap=function(state){
     originalCoApplySnap(state);
-    if(G?.guest)G.bossityMinions=(state.bossityMinions||[]).map(row=>({d:row[0],hp:row[1],max:row[2],phaseTwo:!!row[3]}));
+    if(G?.guest){
+      G.bossityMinions=(state.bossityMinions||[]).map(row=>({d:row[0],hp:row[1],max:row[2],phaseTwo:!!row[3]}));
+      const now=Date.now();
+      G.bossityEffects=Array.isArray(state.bossityEffects)?state.bossityEffects.slice(-6).filter(row=>
+        Array.isArray(row)&&['summon','impact'].includes(row[0])&&[row[1],row[2],row[4]].every(Number.isFinite)&&row[4]>=0&&row[4]<650
+      ).map(([kind,x,y,phaseTwo,age])=>({kind,x,y,phaseTwo:!!phaseTwo,at:now-age})):[];
+    }
   };
   shop=function(){
     if(!G?.tester)return originalShop();

@@ -18,7 +18,7 @@
 
   TY[key] = {
     n:'1x1xty', cost:680, dmg:43, rate:.94, rng:118, col:'#a8e171', unique:true, limited:true,
-    d:'Relic за победу над 1×1×1×1 в финале «Машины прошлого». Фаза 1 — обычный выстрел. Фаза 2 — лазер сквозь до двух дополнительных целей. Три попадания лазером заряжают фазу 3. Она на 6 с заменяет выстрелы ближним мечом и оставляет на поле след, который 3 с наносит постепенный урон. Перезарядка 26 с. Один на команду.'
+    d:'Relic за победу над 1×1×1×1 в финале «Машины прошлого». Фаза 1 — обычный выстрел. Фаза 2 — лазер сквозь до двух дополнительных целей. После трёх попаданий лазером нажми кнопку меча или R. Фаза 3 на 6 с заменяет выстрелы ближним мечом. Взмах оставляет след, который 3 с наносит постепенный урон. Перезарядка 26 с. Один на команду.'
   };
   RA[key] = 'Relic';
   MKNS[key] = 'награда за финал «Машины прошлого»';
@@ -336,8 +336,11 @@
       }else{
         const dx=to[0]-from[0],dy=to[1]-from[1];
         const angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy)+12;
-        ctx.strokeStyle='#9cffde';ctx.lineWidth=4;
-        ctx.beginPath();ctx.arc(from[0],from[1],length,angle-.62,angle+.62);ctx.stroke();
+        const progress=Math.max(0,1-t/.3);
+        const tip=angle-.78+Math.max(.18,progress)*1.58;
+        ctx.beginPath();ctx.arc(from[0],from[1],length,angle-.8,tip);
+        ctx.strokeStyle='#2af5a27f';ctx.lineWidth=12;ctx.stroke();
+        ctx.strokeStyle='#bcffe9';ctx.lineWidth=3.5;ctx.stroke();
       }
     }
     ctx.restore();
