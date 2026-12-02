@@ -1,7 +1,3 @@
-'use strict';
-
-const {randomUUID}=require('node:crypto');
-
 const INVITE_LIFE=2*60_000;
 const SESSION_LIFE=10*60_000;
 const COUNTDOWN=3_000;
@@ -9,6 +5,7 @@ const HISTORY_LIFE=24*60*60_000;
 const MAX_INCOMING=6;
 const MAX_INVITES_PER_MINUTE=8;
 const MAX_OFFER=8;
+const MAX_RECENT_CHANGES=24;
 const SAFE_ID=/^[A-Za-z0-9_-]{1,128}$/;
 const STARTERS=['verity','lovity'];
 
@@ -30,7 +27,7 @@ function entry(map,key){
 
 function profileFor(state,uid){
   const profile=entry(state.profiles,uid);
-  if(!profile)throw new TradeError(403,'Этот профиль ещё не подключён к обменам.');
+  if(!profile)throw new TradeError(403,'Этот аккаунт пока не подключён к обменам. Нужна коллекция, подтверждённая организатором игры.');
   return profile;
 }
 
@@ -82,7 +79,7 @@ function withExchange(profile,removed,added){
   for(const key of removed)delete owned[key];
   for(const key of added)owned[key]=1;
   const revision=(profile.revision||0)+1;
-  const changes=[...(profile.changes||[]),{revision,removed:[...removed],added:[...added]}];
+  const changes=[...(profile.changes||[]).slice(1-MAX_RECENT_CHANGES),{revision,removed:[...removed],added:[...added]}];
   return {...profile,owned,revision,changes};
 }
 
@@ -139,7 +136,7 @@ function showState(state,uid,blocked,now,id){
   const recent=relevant.filter(trade=>trade.status!=='pending'&&!busy(trade)&&now-trade.updatedAt<HISTORY_LIFE)
     .sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,10);
   return {uid,inventory:{...profile.owned},revision:profile.revision||0,
-    changes:structuredClone(profile.changes||[]),blocked:[...blocked],serverNow:now,
+    registered:[...(profile.registered||[])],changes:structuredClone(profile.changes||[]),blocked:[...blocked],serverNow:now,
     trades:structuredClone([...active,...recent]),...(id?{id}:{})};
 }
 
@@ -166,7 +163,7 @@ function invite(state,uid,target,now){
       delete state.trades[trade.id];
     }
   }
-  const id=randomUUID();
+  const id=crypto.randomUUID();
   state.trades[id]={id,from:uid,to:target,
     names:{[uid]:profileFor(state,uid).name||'Игрок',[target]:profileFor(state,target).name||'Игрок'},
     status:'pending',offers:{[uid]:[],[target]:[]},ready:{[uid]:false,[target]:false},
@@ -232,15 +229,16 @@ function setReady(state,trade,uid,data,blocked,now){
 }
 
 function applyTrade(state,uid,action,data={},now=Date.now()){
-  profileFor(state,uid);
   if(!data||typeof data!=='object'||Array.isArray(data))throw new TradeError(400,'Некорректные данные обмена.');
-  state.trades??={};
-  const blocked=blockedUnits(state);
+  if(action==='status')return {enrolled:Boolean(entry(state.profiles,uid))};
   if(action==='count'){
     if(!safeId(data.unit))throw new TradeError(400,'Неизвестный Верити.');
     const count=Object.values(state.profiles).filter(profile=>entry(profile.owned,data.unit)===1).length;
     return {unit:data.unit,count};
   }
+  profileFor(state,uid);
+  state.trades??={};
+  const blocked=blockedUnits(state);
   refresh(state,uid,blocked,now);
   if(action==='state')return showState(state,uid,blocked,now);
   if(action==='invite')return showState(state,uid,blocked,now,invite(state,uid,data.target,now));
@@ -259,4 +257,4 @@ function applyTrade(state,uid,action,data={},now=Date.now()){
   return showState(state,uid,blocked,now,trade.id);
 }
 
-module.exports={applyTrade,advanceTrades,TradeError};
+export {applyTrade,advanceTrades,TradeError};

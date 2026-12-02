@@ -15,6 +15,40 @@
       M.directTrade?.managed?.includes(unit));
   }
 
+  function localOwnership(profile) {
+    const active = new Set(profile.directTrade?.managed || []);
+    const retained = new Set(profile.directTrade?.legacy || []);
+    return Object.fromEntries(Object.entries(profile.own).filter(([unit, owned]) =>
+      owned && (!active.has(unit) || retained.has(unit))));
+  }
+
+  function project(profile, state) {
+    const legacy = localOwnership(profile);
+    const registered = state.registered || [];
+    for (const unit of registered) {
+      if (unit !== 'verity' && unit !== 'lovity') delete legacy[unit];
+    }
+    const managed = Object.keys(state.inventory).filter(unit => Object.hasOwn(TY, unit) && state.inventory[unit]).sort();
+    const owns = { ...legacy };
+    for (const unit of managed) owns[unit] = 1;
+    return {
+      own:owns,
+      directTrade:{
+        uid:state.uid, revision:state.revision, managed, registered,
+        legacy:managed.filter(unit => Object.hasOwn(legacy, unit))
+      }
+    };
+  }
+
+  function cachedState(profile) {
+    const local = profile.directTrade;
+    if (!local?.uid) return null;
+    return {
+      uid:local.uid, revision:local.revision, registered:local.registered,
+      inventory:Object.fromEntries(local.managed.filter(unit => profile.own[unit]).map(unit => [unit, 1]))
+    };
+  }
+
   function syncCollection(state) {
     if (cur === 'game' && G && !G.over) return;
     if (state.uid !== (test?.uid || ON.uid)) return;
@@ -28,26 +62,16 @@
     }
 
     const previous = M.directTrade;
-    const from = previous?.uid === state.uid ? previous.revision : 0;
-    if (from > state.revision) return;
-
-    const owned = { ...M.own };
-    for (const change of state.changes) {
-      if (change.revision <= from) continue;
-      for (const unit of change.removed) delete owned[unit];
-    }
-    const managed = Object.keys(state.inventory).filter(unit => TY[unit] && state.inventory[unit]);
-    for (const unit of managed) owned[unit] = 1;
-
-    if (previous?.uid === state.uid && previous.revision === state.revision &&
-        JSON.stringify(previous.managed) === JSON.stringify(managed) &&
-        managed.every(unit => M.own[unit])) return;
+    if (previous?.uid === state.uid && previous.revision > state.revision) return;
+    const { own, directTrade } = project(M, state);
+    if (JSON.stringify(previous) === JSON.stringify(directTrade) &&
+        JSON.stringify(M.own) === JSON.stringify(own)) return;
 
     const before = M.own;
     const loadout = M.lo;
-    M.own = owned;
-    M.directTrade = { uid:state.uid, revision:state.revision, managed };
-    if (M.lo) M.lo = M.lo.filter(unit => owned[unit]);
+    M.own = own;
+    M.directTrade = directTrade;
+    if (M.lo) M.lo = M.lo.filter(unit => own[unit]);
     if (!save()) {
       M.own = before;
       M.lo = loadout;
@@ -108,5 +132,5 @@
     document.getElementById('diffs').before(section);
   }
 
-  window.DirectTrade = { available, manages, request, mountDemo };
+  window.DirectTrade = { available, manages, request, mountDemo, localOwnership, project, cachedState };
 })();

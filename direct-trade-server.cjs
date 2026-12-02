@@ -4,7 +4,7 @@ const {createPublicKey, verify} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const {createServer} = require('node:http');
 const {DatabaseSync} = require('node:sqlite');
-const {advanceTrades, applyTrade, TradeError} = require('./direct-trade-model.cjs');
+const {advanceTrades, applyTrade, TradeError} = require('./direct-trade-model.mjs');
 
 const tradePath = '/api/direct-trade';
 const firebaseKeysUrl = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -35,7 +35,8 @@ function normalizeSeed(seed) {
         !Object.entries(profile.owned).every(([key, copies]) => isKey(key, unitPattern) && copies === 1)) {
       throw new Error('Invalid profile in trade seed');
     }
-    profiles[uid] = {name: profile.name.trim(), owned: profile.owned, revision: 0, changes: []};
+    profiles[uid] = {name: profile.name.trim(), owned: profile.owned,
+      registered:Object.keys(profile.owned).sort(), revision: 0, changes: []};
   }
   return {profiles, blocked: [...new Set(seed.blocked)], trades: {}};
 }

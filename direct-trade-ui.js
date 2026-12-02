@@ -174,6 +174,28 @@
     return `<button type="button" class="sm dt-invite" data-direct-trade="${esc(uid)}" data-direct-trade-name="${esc(nick || 'Игрок')}">Обмен</button>`;
   }
 
+  async function renderTradeEntry() {
+    const root = document.getElementById('trade-direct-entry');
+    if (!root || !available()) return;
+    root.replaceChildren(paragraph('Онлайн-обмен · проверяем подключение…'));
+    root.hidden = false;
+    try {
+      const { enrolled } = await service.request('status');
+      const text = enrolled ? 'Открой список онлайн или друзей и нажми «Обмен» рядом с игроком.' :
+        'В онлайн-обмен можно выставлять Верити, которые подтверждены в реестре.';
+      const status = paragraph(text);
+      if (!enrolled) {
+        root.replaceChildren(status);
+        return;
+      }
+      const friends = button('Открыть список друзей');
+      friends.addEventListener('click', () => scr('friends'));
+      root.replaceChildren(status, friends);
+    } catch (error) {
+      root.replaceChildren(paragraph(error?.message || connectionError));
+    }
+  }
+
   function paragraph(text, className = 'dt-note') {
     return Object.assign(document.createElement('p'), { textContent: text, className });
   }
@@ -385,7 +407,7 @@
     const active = state?.trades?.find(trade => trade.status === 'open' || trade.status === 'countdown') ||
       state?.trades?.find(trade => trade.status === 'pending');
     const time = performance.now();
-    nextPoll = time + (active ? 850 : 3000);
+    nextPoll = time + (active ? 850 : 5000);
     if (isInBattle() && !active) return;
     polling = true;
     const serial = actionSerial;
@@ -410,5 +432,5 @@
   });
   setInterval(poll, 250);
 
-  window.DirectTradeUI = { button: playerButton, countMarkup: copyCountMarkup, refresh: () => { nextPoll = 0; poll(); } };
+  window.DirectTradeUI = { button: playerButton, countMarkup: copyCountMarkup, renderTradeEntry, refresh: () => { nextPoll = 0; poll(); } };
 })();

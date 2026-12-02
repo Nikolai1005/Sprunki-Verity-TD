@@ -35,10 +35,7 @@
     const data = Object.fromEntries(Object.entries(M).filter(([field]) => !excluded.has(field) && field !== 'fb'));
     const { nick, fav } = M.fb || {};
     if (nick || fav) data.fb = { ...(nick ? {nick} : {}), ...(fav ? {fav} : {}) };
-    if (M.directTrade?.uid === uid()) {
-      const managed = new Set(M.directTrade.managed || []);
-      data.own = Object.fromEntries(Object.entries(data.own).filter(([unit]) => !managed.has(unit)));
-    }
+    if (M.directTrade?.uid === uid()) data.own = DirectTrade.localOwnership(M);
     return JSON.stringify(sorted(data));
   }
 
@@ -75,18 +72,12 @@
     let trade = null;
     if (window.DirectTrade?.available()) {
       // Fetch fresh holdings after the cloud read. The backup never grants a server trade unit.
-      try { trade = await DirectTrade.request('state', {}, { reconcile:false }); } catch {}
+      try { trade = await DirectTrade.request('state', {}, { reconcile:false }); }
+      catch (error) { if (error.status !== 403) throw error; }
     }
     const data = { ...remote.data, own:{ ...remote.data.own } };
-    if (trade?.uid === uid()) {
-      for (const change of trade.changes) for (const unit of change.removed) delete data.own[unit];
-      const managed = Object.keys(trade.inventory).filter(unit => Object.hasOwn(TY, unit));
-      for (const unit of managed) data.own[unit] = 1;
-      data.directTrade = { uid:trade.uid, revision:trade.revision, managed };
-    } else if (M.directTrade?.uid === uid()) {
-      data.directTrade = M.directTrade;
-      for (const unit of M.directTrade.managed || []) if (M.own[unit]) data.own[unit] = 1;
-    }
+    if (!trade && M.directTrade?.uid === uid()) trade = DirectTrade.cachedState(M);
+    if (trade?.uid === uid()) Object.assign(data, DirectTrade.project(data, trade));
     const identity = M.fb;
     if (identity || data.fb) data.fb = { ...identity, ...data.fb };
     const hash = await digest(JSON.stringify(sorted(remote.data)));
