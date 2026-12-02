@@ -709,6 +709,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
 <link rel="stylesheet" href="community-center.css?v=2">
+<link rel="stylesheet" href="direct-trade.css?v=1">
 </head><body><div class="w">
 <header><h1>Sprunki <em>Verity</em> TD <span id="verb" class="vb" role="button" tabindex="0" title="Что нового">v1.84.1</span><button id="onc" class="hide" title="Сейчас в игре"><i class="dot"></i><b id="oncn">0</b><span>в игре</span></button></h1><div id="classic-tools" class="row" role="group" aria-label="Меню игры"><button id="th-header" type="button" title="День благодарения" aria-label="День благодарения">🍂</button><button id="hwb" class="hwbtn" title="Хэллоуин" aria-label="Хэллоуин">🎃</button><button id="hkbtn" class="hide" title="Хакер-ивент" aria-label="Хакер-ивент">💻</button><button id="setb" aria-label="Настройки" title="Настройки">⚙</button><button id="lb">Лобби</button><button id="tk">Задания</button><button id="pmb">Промокоды</button><button id="trb">Обмен</button><button id="mkb">Рынок 💎</button><button id="frb">Друзья 👥<span id="frbd" class="bdg"></span></button><button id="mlb">Почта 📬<span id="mlbd" class="bdg"></span></button><button id="ptb">Питомцы 🐾</button><button id="lbb">Топ 🏆</button><button id="trofb">Трофеи 🏅</button><button id="hlsb" class="hide">Сток 🛒</button><button id="shb">Магазин 🛍</button><button id="rdb">Налёт ⚔️</button><button id="flb">Лаборатория ⚗️</button><button type="button" id="community-open" data-community-open aria-haspopup="dialog">Сообщество</button><button id="lrb">Летопись 📜</button><button id="busb" class="hide">Busity 🚌</button><button id="arb" class="hide">Арена 🎪</button></div></header>
 <section id="menu" class="p">
@@ -939,8 +940,10 @@ for(const [key, unit] of Object.entries(VAULT_TD_UNITS)){
   RA[key]=unit.rar;
 }
 var M={bank:450,seeds:120,own:{verity:1,lovity:1}};
+const tradeTestProfile=window.SVTD_DIRECT_TRADE?.test;
+const gameSaveKey=tradeTestProfile?'vtd-trade-test-'+tradeTestProfile.saveSlot+'-'+tradeTestProfile.uid:'vtd';
 var accountReloading=false, savedGameText=null;
-try{savedGameText=localStorage.getItem('vtd');var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
+try{savedGameText=localStorage.getItem(gameSaveKey);var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
 function rewardHistoryChanged(current,previous){
   return ['promos','used','claimed'].some(field=>
@@ -953,16 +956,17 @@ function save(){
  if(accountReloading)return false;
  M.lastSeen=Date.now();
  try{
-   var current=localStorage.getItem('vtd');
+   var current=localStorage.getItem(gameSaveKey);
    if(current&&current!==savedGameText){
      var snapshot=JSON.parse(current);
      if(snapshot?.accountRevision!==M.accountRevision)return false;
+     if((snapshot?.directTrade?.revision||0)>(M.directTrade?.revision||0))return false;
      const previous=JSON.parse(savedGameText||'null');
      if(rewardHistoryChanged(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
    }
    var text=JSON.stringify(M);
-   localStorage.setItem('vtd',text);
+   localStorage.setItem(gameSaveKey,text);
    savedGameText=text;
    return true;
  }catch(e){return false}
@@ -1651,7 +1655,28 @@ function drawAdminBoss(enemy,[px,py]){
   x.fillStyle='#ffc075';x.fillRect(left+4,top+27,(width-8)*Math.max(0,Math.min(1,enemy.hp/enemy.max)),3);
   x.restore();
 }
-function lobby(){$('bk').textContent=Math.floor(M.bank);$('bs').textContent=M.seeds;var h='';for(var k in TY)h+='<div class="cu fc'+(/Mythic|Secret/.test(RA[k])?' my'+(RA[k]=='Secret'?' sec':''):'')+(M.own[k]?'':' no')+'" style="--rc:'+RC[RA[k]]+'">'+pic(k,1,40)+pic(k,2,40)+(k==='1x1xty'?pic(k,3,40):'')+'<br><b>'+TY[k].n+'</b><br>'+RA[k]+'<br>Урон '+(k=='demonity'?'% макс. HP':TY[k].dmg)+' · '+TY[k].rate+' с · дальн. '+TY[k].rng+'<br>'+TY[k].d+pkEx(k)+'</div>';$('col').innerHTML=h}
+function lobby(){
+  $('bk').textContent=Math.floor(M.bank);
+  $('bs').textContent=M.seeds;
+  const canCount=window.DirectTrade?.available();
+  let html='';
+  for(const key in TY){
+    const unit=TY[key], rarity=RA[key];
+    const portraits=pic(key,1,40)+pic(key,2,40)+(key==='1x1xty'?pic(key,3,40):'');
+    const unitName='<b>'+esc(unit.n)+'</b>';
+    const heading=canCount?'<button type="button" class="direct-trade-card" data-direct-count="'+esc(key)+'" aria-expanded="false">'+portraits+'<br>'+unitName+'</button>':portraits+'<br>'+unitName;
+    html+='<div class="cu fc'+(/Mythic|Secret/.test(rarity)?' my'+(rarity==='Secret'?' sec':''):'')+(M.own[key]?'':' no')+'" style="--rc:'+RC[rarity]+'">'+heading+'<br>'+rarity+'<br>Урон '+(key==='demonity'?'% макс. HP':unit.dmg)+' · '+unit.rate+' с · дальн. '+unit.rng+'<br>'+unit.d+pkEx(key)+(canCount?'<div class="direct-trade-card-count" hidden></div>':'')+'</div>';
+  }
+  $('col').innerHTML=html;
+}
+$('col').addEventListener('click',function(event){
+  const button=event.target.closest('[data-direct-count]');
+  if(!button)return;
+  const count=button.parentElement.querySelector('.direct-trade-card-count');
+  count.hidden=!count.hidden;
+  button.setAttribute('aria-expanded',String(!count.hidden));
+  if(!count.hidden)count.innerHTML=DirectTradeUI.countMarkup(button.dataset.directCount);
+});
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
@@ -1671,11 +1696,11 @@ function drawUI(){G.units.forEach(function(u){if(G.selU===u){x.strokeStyle='#fff
   if(u.sr){const press=u.k==='pressity';ring(u.x,press?u.y:u.y-4,press?pressityStats(u).range:(u.k==='1x1xty'?RiftReward.range(u,(G.p2&&G.cool<=0)||u.inf>0):TY[u.k].rng)*(lordN(u)?1.15:1)*xR(u),'#ffffff');if(u.k=='lord')ring(u.x,u.y-4,170,'#ff2a3d')}})}
 function chkc(u,id){var h=7,q=u+id;for(var i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))%1679616;var r=h.toString(36).toUpperCase();while(r.length<4)r='0'+r;return r}
 function tm(t){$('tmsg').textContent=t}
-function trd(){var h='';for(var k in TY)if(M.own[k]&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty'&&!WinterUnits.units[k])h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('')}
-$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(TH_UNITS[k]||WinterUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='1x1xty')return tm('1x1xty открывается за победу в финале «Машины прошлого».');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
+function trd(){var h='';for(var k in TY)if(M.own[k]&&!window.DirectTrade?.manages(k)&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty'&&!WinterUnits.units[k])h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('')}
+$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(window.DirectTrade?.manages(k))return tm('Эту копию можно передать в онлайн-обмене.');if(TH_UNITS[k]||WinterUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='1x1xty')return tm('1x1xty открывается за победу в финале «Машины прошлого».');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
  var id=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X'),c='VTD-'+k.toUpperCase()+'-'+id+'-'+chkc(k,id);delete M.own[k];M.used[id]=1;save();$('tcode').textContent=c;
  try{cpy(c);tm('Код скопирован. '+TY[k].n+' убран из твоей коллекции.')}catch(e){tm('Скопируй код. '+TY[k].n+' убран из твоей коллекции.')}
- var h='';for(var q in TY)if(M.own[q]&&q!=='simonity'&&q!=='bossity'&&q!=='chronosity'&&q!=='futurity'&&q!=='1x1xty'&&!WinterUnits.units[q])h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
+ var h='';for(var q in TY)if(M.own[q]&&!window.DirectTrade?.manages(q)&&q!=='simonity'&&q!=='bossity'&&q!=='chronosity'&&q!=='futurity'&&q!=='1x1xty'&&!WinterUnits.units[q])h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
 $('tacc').onclick=function(){var m=$('tin').value.trim().toUpperCase().match(/^VTD-([A-Z]+)-([A-Z0-9]{5,6})-([A-Z0-9]{4})$/);if(!m)return tm('Неверный код.');var k=m[1].toLowerCase();if(!TY.hasOwnProperty(k)||chkc(k,m[2])!==m[3])return tm('Неверный код.');if(TH_UNITS[k]||WinterUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(M.used[m[2]])return tm('Этот код уже использован на этом устройстве.');
  M.used[m[2]]=1;if(M.own[k]){M.bank+=120;tm('Такой Верити уже есть: +120 монет.')}else{M.own[k]=1;tm('Получен: '+TY[k].n+'!')}save();$('tin').value='';trd()};
 $('trb').onclick=function(){scr('trade')};
@@ -1918,7 +1943,7 @@ function rewardError(result,duplicate){
 function writeReward(field,id,update){
   async function run(){
     try{
-      const stored=JSON.parse(localStorage.getItem('vtd')||'null');
+      const stored=JSON.parse(localStorage.getItem(gameSaveKey)||'null');
       const previous=JSON.parse(savedGameText||'null');
       if(stored?.accountRevision!==M.accountRevision)return 'stale';
       if(rewardHistoryChanged(stored,previous))return 'stale';
@@ -2154,7 +2179,7 @@ function accountRestore(data){
  data.accountRevision=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  data.lastSeen=Date.now();
  accountReloading=true;
- try{localStorage.setItem('vtd',JSON.stringify(data))}catch(e){
+ try{localStorage.setItem(gameSaveKey,JSON.stringify(data))}catch(e){
    accountReloading=false;
    $('account-status').textContent='На устройстве не удалось записать сохранение. Попробуй ещё раз.';
    return;
@@ -2164,7 +2189,7 @@ function accountRestore(data){
  location.reload();
 }
 addEventListener('storage',function(event){
- if(accountReloading||event.key!=='vtd'||!event.newValue)return;
+ if(accountReloading||event.key!==gameSaveKey||!event.newValue)return;
  try{
    if(JSON.parse(event.newValue)?.accountRevision===M.accountRevision)return;
    accountReloading=true;
@@ -2519,7 +2544,7 @@ $('mc').addEventListener('click',function(e){var b=e.target.closest('button[data
  if(a=='ecopy'){cpy(ERRS.join('\n')||'нет ошибок');msg.textContent='Ошибки скопированы. Можешь прислать их мне.'}
  if(a=='eclear'){ERRS.length=0;admPanel()}
  if(a=='logout'){admSetSession(null);try{localStorage.removeItem('vtdadm')}catch(e){}mClose()}
- if(a=='reset'){if(!ADR){ADR=1;b.textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem('vtd')}catch(e){}location.reload()}});
+ if(a=='reset'){if(!ADR){ADR=1;b.textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem(gameSaveKey)}catch(e){}location.reload()}});
 async function admRedeem(code){
   const match=code.trim().match(/^VTDA-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
   if(!match||!window.crypto?.subtle)return pmm('Неверный код.');
@@ -2586,8 +2611,8 @@ function mkR(){mkFix();$('mkg').textContent=M.gem;$('mks').textContent=M.mkd.n;$
  [].forEach.call($('mkbody').querySelectorAll('[data-sell]'),function(b){b.onclick=function(){mkSell(b.dataset.sell)}});
  [].forEach.call($('mkbody').querySelectorAll('[data-buy]'),function(b){b.onclick=function(){mkBuy(b.dataset.buy,+b.dataset.p)}});
  [].forEach.call($('mkbody').querySelectorAll('[data-ex]'),function(b){b.onclick=function(){mkFix();if(M.gem<10)return;M.gem-=10;if(b.dataset.ex=='c'){M.bank+=150;mkMsg('+150 🪙')}else{M.seeds+=15;mkMsg('+15 🎃')}save();mkR()}})}
-function mkSell(k){mkFix();if(!M.own[k]||MKNS[k])return;if(Object.keys(M.own).length<=2)return mkMsg('Нужно оставить хотя бы двух Верити.');if(M.mkd.n>=MKLIM)return mkMsg('Сегодня больше продавать нельзя. Приходи завтра.');if(prev=='game'&&G&&!G.over)return mkMsg('Сначала закончи матч.');
- var o=mkOffer(k);mOpen('Продать '+TY[k].n+'?','<div class="pkof">'+pic(k,1,72)+'</div><p>'+o.bot+' даст <b>'+o.p+' 💎</b>.</p><p class="mu">Верити пропадёт из коллекции. Вернуть его можно только из ящика или из лавки.</p>',[['Продать за '+o.p+' 💎',function(){mkFix();if(!M.own[k]||M.mkd.n>=MKLIM){mClose();return}delete M.own[k];M.gem+=o.p;M.mkd.n++;save();mClose();tone(880,.12,'square',.08,1320);mkMsg('Продано: '+TY[k].n+' за '+o.p+' 💎');mkR()}],['Отмена',mClose]])}
+function mkSell(k){mkFix();if(window.DirectTrade?.manages(k))return mkMsg('Эта копия доступна в онлайн-обмене.');if(!M.own[k]||MKNS[k])return;if(Object.keys(M.own).length<=2)return mkMsg('Нужно оставить хотя бы двух Верити.');if(M.mkd.n>=MKLIM)return mkMsg('Сегодня больше продавать нельзя. Приходи завтра.');if(prev=='game'&&G&&!G.over)return mkMsg('Сначала закончи матч.');
+ var o=mkOffer(k);mOpen('Продать '+TY[k].n+'?','<div class="pkof">'+pic(k,1,72)+'</div><p>'+o.bot+' даст <b>'+o.p+' 💎</b>.</p><p class="mu">Верити пропадёт из коллекции. Вернуть его можно только из ящика или из лавки.</p>',[['Продать за '+o.p+' 💎',function(){mkFix();if(!M.own[k]||window.DirectTrade?.manages(k)||M.mkd.n>=MKLIM){mClose();return}delete M.own[k];M.gem+=o.p;M.mkd.n++;save();mClose();tone(880,.12,'square',.08,1320);mkMsg('Продано: '+TY[k].n+' за '+o.p+' 💎');mkR()}],['Отмена',mClose]])}
 function mkBuy(k,p){mkFix();if(M.own[k])return;if(M.gem<p)return mkMsg('Не хватает '+(p-M.gem)+' 💎');M.gem-=p;M.own[k]=1;M.mkd.b[k]=1;save();tone(660,.2,'triangle',.12,990);mkMsg('Куплен: '+TY[k].n+'!');mkR()}
 [].forEach.call(document.querySelectorAll('.mktabs button'),function(b){b.onclick=function(){MKTAB=b.dataset.m;mkMsg('');mkR()}});
 $('mkb').onclick=function(){mkMsg('');scr('market')};mkFix();
@@ -2597,8 +2622,9 @@ $('mkb').onclick=function(){mkMsg('');scr('market')};mkFix();
 var FBC={apiKey:"AIzaSyBQU9DThOL8OiMTSMkz4RRFtrh1HAENTH4",authDomain:"sprunki-verity-td.firebaseapp.com",databaseURL:"https://sprunki-verity-td-default-rtdb.europe-west1.firebasedatabase.app",projectId:"sprunki-verity-td"};/*FBC*/
 var ON={tok:null,auth:null,exp:0,uid:null,adm:0,ban:0,lots:[],mine:[],online:[],q:'',st:'',busy:0,last:0,tm:null};
 var ONLIM={act:3,day:5,buy:5};
-function onOk(){return !window.VerityTester?.isSimulating()&&!!(FBC&&FBC.apiKey&&FBC.databaseURL)}
+function onOk(){return !window.SVTD_DIRECT_TRADE?.test&&!window.VerityTester?.isSimulating()&&!!(FBC&&FBC.apiKey&&FBC.databaseURL)}
 function onFix(){M.fb=M.fb||{};M.esc=M.esc||{};M.mkLock=M.mkLock||{};if(!M.ond||M.ond.d!==dKey())M.ond={d:dKey(),l:0,b:0}}
+function directTradeButton(player){return player.u===ON.uid?'':(window.DirectTradeUI?.button(player.u,player.n)||'')}
 function onCode(u){var h=0;for(var i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(i=0;i<6;i++){s+=a[h%a.length];h=Math.floor(h/a.length)^(u.charCodeAt(i%u.length)*7919)}return'VT-'+s}
 var ONBAD=['хуй','хуе','хуё','пизд','еба','ебу','ёба','бля','сука','суки','пидор','пидар','гандон','мудак','шлюх','дебил','даун','нацис','гитлер','fuck','shit','bitch','dick','cunt','nigg','nazi','hitler','porn','sex','секс','порн','admin','админ','модер'];
 function onNickBad(n){var l=n.toLowerCase().replace(/0/g,'о').replace(/3/g,'з').replace(/[_\-]/g,'');for(var i=0;i<ONBAD.length;i++)if(l.indexOf(ONBAD[i])>=0)return 1;return 0}
@@ -2660,7 +2686,7 @@ async function onLoad(){var q=ON.q.trim().toUpperCase(),r=q?await db('market',{q
  if(!r.ok){ON.st='Не удалось загрузить рынок.';return}var a=[];for(var id in(r.j||{})){var l=r.j[id];if(l&&!l.b&&TY[l.u])a.push(Object.assign({id:id},l))}a.sort(function(x,y){return y.t-x.t});ON.lots=a;
  var o=await db('online',{q:qs('orderBy','t')+'&'+qs('startAt',Date.now()-18e4)});if(o.ok){var b=[];for(var u in(o.j||{}))b.push(Object.assign({u:u},o.j[u]));b.sort(function(x,y){return y.t-x.t});ON.online=b}}
 function onRange(k){var b=MKP[RA[k]]||5;return[Math.max(1,Math.round(b*.5)),Math.round(b*4)]}
-function onSellable(k){if(MKNS[k])return MKNS[k];if(M.mkLock[k]&&Date.now()-M.mkLock[k]<864e5)return'куплен недавно, можно через '+Math.ceil((864e5-(Date.now()-M.mkLock[k]))/36e5)+' ч';return''}
+function onSellable(k){if(window.DirectTrade?.manages(k))return'доступен для прямого обмена';if(MKNS[k])return MKNS[k];if(M.mkLock[k]&&Date.now()-M.mkLock[k]<864e5)return'куплен недавно, можно через '+Math.ceil((864e5-(Date.now()-M.mkLock[k]))/36e5)+' ч';return''}
 function onTime(t){var s=Math.floor((Date.now()-t)/1e3);return s<60?'только что':s<3600?Math.floor(s/60)+' мин назад':s<86400?Math.floor(s/3600)+' ч назад':Math.floor(s/86400)+' дн назад'}
 function onRender(){var B=$('mkbody');onFix();
  if(!onOk()){B.innerHTML='<div class="cu mkon"><b>🌐 Всемирный рынок</b><p>Сервер ещё не подключён. Когда автор игры подключит его, здесь появятся лоты игроков со всего мира и список тех, кто сейчас в игре.</p></div>';return}
@@ -2774,7 +2800,7 @@ function onRender(){var B=$('mkbody');onFix();$('mkg').textContent=M.gem||0;$('m
  h+='<p class="mkhint">Покупок сегодня: '+M.ond.b+'/'+ONLIM.buy+'</p></div>';
  // онлайн
  h+='<div class="mks"><div class="sech"><b><i class="dot"></i> Сейчас в игре</b><span class="cnt">'+ON.online.length+'</span></div>';
- if(!ON.online.length)h+='<p class="mkhint">Пока никого.</p>';else{h+='<div class="onl">';ON.online.slice(0,60).forEach(function(p){h+='<span class="onp'+(p.u==ON.uid?' me':'')+'">'+onAvP(p)+''+nkB(p)+'<small>'+(p.w=='бой'?'⚔️':'🏠')+'</small>'+(ON.adm&&p.u!=ON.uid?'<button class="sm" data-ab="'+p.u+'">⛔</button>':'')+'</span>'});h+='</div>'}
+ if(!ON.online.length)h+='<p class="mkhint">Пока никого.</p>';else{h+='<div class="onl">';ON.online.slice(0,60).forEach(function(p){h+='<span class="onp'+(p.u==ON.uid?' me':'')+'">'+onAvP(p)+''+nkB(p)+'<small>'+(p.w=='бой'?'⚔️':'🏠')+'</small>'+directTradeButton(p)+(ON.adm&&p.u!=ON.uid?'<button class="sm" data-ab="'+p.u+'">⛔</button>':'')+'</span>'});h+='</div>'}
  h+='</div><div class="row"><button class="sm" id="onrn">✏️ Сменить ник</button><button class="sm" id="onhp">❓ Как это работает</button></div>';
  B.innerHTML=h;
  $('oncp').onclick=function(){cpy(onCode(ON.uid));mkMsg('Код скопирован: '+onCode(ON.uid))};
@@ -2841,7 +2867,7 @@ function frRender(){frFix();var B=$('frbody'),h='';
   if(!FR.list.length)h+='<div class="frempty"><div class="onbig">🫂</div><b>Пока нет друзей</b><p class="mu">Отправь другу свой код или найди его по коду во вкладке «Добавить».</p><button class="mkbtn go2" data-go="add">➕ Добавить друга</button></div>';
   else{var on=FR.list.filter(frOn).length;h+='<div class="frsum"><span><i class="dot"></i> '+on+' в игре</span><span>👥 '+FR.list.length+'/'+FRMAX+'</span></div><div class="frl">';
    FR.list.forEach(function(p){var gs=M.fgd.s[p.u],o=frOn(p);h+='<div class="frc'+(o?' online':'')+'"><div class="frav">'+onAvP(p)+(o?'<i class="dot"></i>':'')+'</div><div class="frci"><b>'+esc(p.n||'Игрок')+'</b><small class="'+(o?'ok':'mu')+'">'+frSeen(p)+'</small><small class="mu">'+esc(p.c||'')+(p.k?' · 📚 '+p.k+' Верити':'')+'</small></div>'+(p.f&&TY[p.f]?frVer(p.f,44):'')+
-    '<div class="fra"><button class="fb gift" data-gf="'+p.u+'"'+(gs?' disabled':'')+'>'+(gs?'✅ Подарено':'🎁 Подарить')+'</button><button class="fb" data-ms="'+p.u+'">📬 Письмо</button><button class="fb" data-lt="'+esc(p.c||'')+'">🛒 Лоты</button><button class="fb x" data-rm="'+p.u+'" title="Удалить">✕</button></div></div>'});
+    '<div class="fra"><button class="fb gift" data-gf="'+p.u+'"'+(gs?' disabled':'')+'>'+(gs?'✅ Подарено':'🎁 Подарить')+'</button><button class="fb" data-ms="'+p.u+'">📬 Письмо</button><button class="fb" data-lt="'+esc(p.c||'')+'">🛒 Лоты</button>'+directTradeButton(p)+'<button class="fb x" data-rm="'+p.u+'" title="Удалить">✕</button></div></div>'});
    h+='</div><p class="mkhint">🎁 Каждому другу можно дарить '+FRGIFT+' 💎 раз в день. Подарок бесплатный: гемы берутся не у тебя.</p>'}}
  if(FR.tab=='in'){var n=FR.req.length;h+='<button class="mkbtn go2 wide" id="frmail">📬 Фразы и подарки теперь в «Почте»'+(ML.list.length?' ('+ML.list.length+')':'')+'</button>';
   if(!n)h+='<div class="frempty"><div class="onbig">📭</div><b>Заявок нет</b><p class="mu">Здесь появятся заявки в друзья.</p></div>';
@@ -2852,7 +2878,7 @@ function frRender(){frFix();var B=$('frbody'),h='';
   h+='<div class="fradd"><b>🔍 Найти друга по коду</b><p class="mu">Попроси у друга его код игрока. Он есть у каждого сверху на этой странице.</p><div class="srch"><input id="frq" placeholder="VT-ABC123" maxlength="12" autocomplete="off" autocapitalize="characters"><button class="mkbtn go2" id="frs">Найти</button></div><div id="frres">'+frFound()+'</div></div>';
   var sent=Object.keys(M.fr.sent);if(sent.length){h+='<div class="frh">📤 Отправленные заявки</div>';sent.forEach(function(u){var s=M.fr.sent[u];h+='<div class="frc"><div class="frav">'+onAv(s.n||'?')+'</div><div class="frci"><b>'+esc(s.n)+'</b><small class="mu">⏳ ждём ответа · '+esc(s.c)+'</small></div><div class="fra"><button class="fb" data-cs="'+u+'">Отменить</button></div></div>'})}
   var ids={};FR.list.forEach(function(p){ids[p.u]=1});var ol=ON.online.filter(function(p){return p.u!=ON.uid&&!ids[p.u]&&!M.fr.sent[p.u]});
-  if(ol.length){h+='<div class="frh"><i class="dot"></i> Сейчас в игре</div><div class="frl">';ol.slice(0,20).forEach(function(p){h+='<div class="frc"><div class="frav">'+onAvP(p)+'<i class="dot"></i></div><div class="frci">'+nkB(p)+'<small class="mu">'+esc(p.c)+'</small></div><div class="fra"><button class="fb ok" data-ad=\''+esc(JSON.stringify({u:p.u,n:p.n,c:p.c}))+'\'>➕ В друзья</button></div></div>'});h+='</div>'}}
+  if(ol.length){h+='<div class="frh"><i class="dot"></i> Сейчас в игре</div><div class="frl">';ol.slice(0,20).forEach(function(p){h+='<div class="frc"><div class="frav">'+onAvP(p)+'<i class="dot"></i></div><div class="frci">'+nkB(p)+'<small class="mu">'+esc(p.c)+'</small></div><div class="fra"><button class="fb ok" data-ad=\''+esc(JSON.stringify({u:p.u,n:p.n,c:p.c}))+'\'>➕ В друзья</button>'+directTradeButton(p)+'</div></div>'});h+='</div>'}}
  h+='<div class="row"><button class="sm" id="frhp">❓ Как работают друзья</button><button class="sm" id="frrf">🔄 Обновить</button></div>';
  B.innerHTML=h;frBind()}
 function frFound(){var f=FR.found;if(!f)return'';if(f.none)return'<p class="mkhint">😕 Игрок с таким кодом не найден. Проверь код: он выглядит как VT-ABC123.</p>';
@@ -3152,7 +3178,7 @@ async function mlInbox(){var r=await db('mail/'+ON.uid);var a=[];if(r.ok&&r.j)fo
 (function(){var os=onSync;onSync=async function(){await os();if(onOk()&&M.fb&&M.fb.nick&&!ON.ban&&ON.uid){try{await mlInbox();ML.last=ML.last||Date.now()}catch(e){}}}})();
 async function mlOpen(){mlFix();mlRender();if(!onOk()||!M.fb||!M.fb.nick)return;ML.busy=1;mlRender();try{await onSync();if(!ON.ban){await frLoad();await mlInbox()}ML.err=''}catch(e){ML.err='Нет связи с сервером. ('+(e&&e.message||e)+')'}ML.busy=0;ML.last=Date.now();if(cur=='mail')mlRender()}
 function mlIt(k,s){return'<span class="mlit" style="--rc:'+RC[itRar(k)]+'">'+itPic(k,s||36)+'<small>'+esc(itName(k).split(' ')[0])+'</small></span>'}
-function mlGiftable(){mlFix();var v=Object.keys(M.own).filter(function(k){return TY[k]&&!MKNS[k]}),p=Object.keys(M.pet).filter(function(k){return PETS[k]&&!PETS[k].x}).map(function(k){return'p:'+k});if(Object.keys(M.own).length<=2)v=[];return v.concat(p)}
+function mlGiftable(){mlFix();var v=Object.keys(M.own).filter(function(k){return TY[k]&&!MKNS[k]&&!window.DirectTrade?.manages(k)}),p=Object.keys(M.pet).filter(function(k){return PETS[k]&&!PETS[k].x}).map(function(k){return'p:'+k});if(Object.keys(M.own).length<=2)v=[];return v.concat(p)}
 function mlRender(){mlFix();var B=$('mlbody'),h='';[].forEach.call(document.querySelectorAll('.mltabs button'),function(b){b.className=b.dataset.m==ML.tab?'on':''});
  if(!onOk()){B.innerHTML='<div class="onbox"><b>Сервер не подключён</b></div>';return}
  if(!M.fb.nick){$('mltw').className='hide';B.innerHTML='<div class="onbox"><div class="onbig">📬</div><b>Придумай ник, чтобы получать письма</b><p class="onwarn">🛡 Не пиши настоящее имя и фамилию</p><input id="mln" maxlength="14" placeholder="Например, Почтовый_Кот" autocomplete="off"><button class="mkbtn go2 wide" id="mlns">Готово</button><p class="mu" id="mlnm">3–14 символов: буквы, цифры, _ и -</p></div>';
@@ -5795,7 +5821,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&HM.o
 /* ===== счётчик игроков онлайн в шапке ===== */
 var OC={n:null,busy:0};
 async function ocTick(){if(!onOk()||document.hidden||OC.busy)return;OC.busy=1;try{await onAuth();if(M.fb&&M.fb.nick)await onPing();var r=await db('online',{q:qs('orderBy','t')+'&'+qs('startAt',Date.now()-18e4)});if(r.ok){var a=[];for(var u in(r.j||{}))a.push(Object.assign({u:u},r.j[u]));a.sort(function(x,y){return y.t-x.t});ON.online=a;OC.n=a.length;var b=$('onc');b.className='';$('oncn').textContent=OC.n;b.title='Сейчас в игре: '+a.slice(0,10).map(function(p){return p.n}).join(', ')}}catch(e){}OC.busy=0}
-$('onc').onclick=function(){if(!M.fb||!M.fb.nick){MKTAB='on';scr('market');return}var l=(ON.online||[]).slice(0,30);mOpen('🟢 Сейчас в игре: '+l.length,l.length?'<div class="onl">'+l.map(function(p){return'<span class="onp'+(p.u==ON.uid?' me':'')+'">'+onAvP(p)+''+nkB(p)+'<small>'+(p.w=='бой'?'⚔️':'🏠')+'</small></span>'}).join('')+'</div><p class="mu">Ники видны только тем, кто придумал ник. Список обновляется раз в 30 секунд.</p>':'<p class="mu">Пока никого. Позови друзей!</p>',[['👥 Друзья',function(){mClose();scr('friends')}],['Закрыть',mClose]])};
+$('onc').onclick=function(){if(!M.fb||!M.fb.nick){MKTAB='on';scr('market');return}var l=(ON.online||[]).slice(0,30);mOpen('🟢 Сейчас в игре: '+l.length,l.length?'<div class="onl">'+l.map(function(p){return'<span class="onp'+(p.u==ON.uid?' me':'')+'">'+onAvP(p)+''+nkB(p)+'<small>'+(p.w=='бой'?'⚔️':'🏠')+'</small>'+directTradeButton(p)+'</span>'}).join('')+'</div><p class="mu">Ники видны только тем, кто придумал ник. Список обновляется раз в 30 секунд.</p>':'<p class="mu">Пока никого. Позови друзей!</p>',[['👥 Друзья',function(){mClose();scr('friends')}],['Закрыть',mClose]])};
 setTimeout(ocTick,1500);setInterval(ocTick,3e4);
 </script>
 <style>
@@ -9558,4 +9584,7 @@ function lrSceneCage(c,t){
 <script src="hacker-verity-effects.js?v=1"></script>
 <script src="special-verity-effects.js?v=1"></script>
 <script src="thanksgiving-verity-effects.js?v=1"></script>
+<script src="direct-trade-client.js?v=1"></script>
+<script src="direct-trade-ui.js?v=1"></script>
+<script>window.DirectTrade?.mountDemo()</script>
 </body></html>
