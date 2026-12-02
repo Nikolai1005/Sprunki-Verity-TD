@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -12,6 +13,11 @@
         android:label="Sprunki Verity TD"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
+        <provider
+            android:name=".ApkUpdateProvider"
+            android:authorities="io.github.nikolai1005.sprunkiveritytd.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".GameActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout"

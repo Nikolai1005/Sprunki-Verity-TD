@@ -1,7 +1,9 @@
 package io.github.nikolai1005.sprunkiveritytd;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -14,6 +16,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -26,12 +30,14 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.concurrent.TimeUnit;
 
 public final class GameActivity extends Activity {
     private static final String GAME_HOST = "nikolai1005.github.io";
@@ -39,6 +45,13 @@ public final class GameActivity extends Activity {
     private static final String GAME_URL = "https://" + GAME_HOST + GAME_PATH;
     private static final int BACKGROUND = 0xFF170D22;
     private static final long STARTUP_WAIT_MS = 3500;
+    private static final long APK_CHECK_INTERVAL_MS = TimeUnit.MINUTES.toMillis(30);
+    private static final long APK_PROMPT_RETRY_MS = 3000;
+    private static final int APK_PERMISSION_REQUEST = 14;
+    private static final String APK_CAN_INTERRUPT =
+            "typeof cur==='string'&&(cur==='menu'||(cur==='lobby'"
+            + "&&(typeof prev==='undefined'||prev!=='game'||typeof G==='undefined'||!G||G.over)))"
+            + "&&!document.querySelector('#modal:not(.hide),dialog[open]')";
     private static final String APPLY_UPDATE_WHEN_IDLE =
             "(function(next){"
             + "if(typeof cur!=='string'||(cur!=='menu'&&cur!=='lobby')||typeof VER!=='string')return;"
@@ -67,9 +80,17 @@ public final class GameActivity extends Activity {
     private GameContent gameContent;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable openGame = this::showGame;
+    private final Runnable apkPrompt = this::promptForApkWhenIdle;
     private boolean started;
     private boolean checking;
     private boolean resumed;
+    private boolean apkChecking;
+    private boolean apkDownloading;
+    private boolean apkReady;
+    private long apkLastCheck = -APK_CHECK_INTERVAL_MS;
+    private long apkDeclined;
+    private ApkUpdater.Release apkRelease;
+    private AlertDialog apkDialog;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -163,6 +184,139 @@ public final class GameActivity extends Activity {
         return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
+    private void checkApk() {
+        long now = SystemClock.elapsedRealtime();
+        if (apkChecking || apkDownloading || apkReady || !hasInternet()
+                || now - apkLastCheck < APK_CHECK_INTERVAL_MS) return;
+        apkLastCheck = now;
+        apkChecking = true;
+        new Thread(() -> {
+            ApkUpdater.Release newest = null;
+            try {
+                newest = ApkUpdater.check(installedVersion());
+            } catch (IOException unavailable) {
+                Log.d("VerityGame", "APK update check unavailable", unavailable);
+            }
+            ApkUpdater.Release result = newest;
+            main.post(() -> {
+                apkChecking = false;
+                if (isDestroyed() || isFinishing()) return;
+                apkRelease = result;
+                scheduleApkPrompt(0);
+            });
+        }, "verity-apk-check").start();
+    }
+
+    private void scheduleApkPrompt(long delay) {
+        main.removeCallbacks(apkPrompt);
+        if (resumed && apkRelease != null && apkDialog == null && !apkDownloading
+                && (apkReady || apkRelease.versionCode != apkDeclined)) {
+            main.postDelayed(apkPrompt, delay);
+        }
+    }
+
+    private void promptForApkWhenIdle() {
+        if (!resumed || isFinishing() || isDestroyed() || apkRelease == null || apkDialog != null) return;
+        if (!started) {
+            scheduleApkPrompt(APK_PROMPT_RETRY_MS);
+            return;
+        }
+        game.evaluateJavascript("Boolean(" + APK_CAN_INTERRUPT + ")", result -> {
+            if (!resumed || isFinishing() || isDestroyed() || apkRelease == null || apkDialog != null) return;
+            if (!"true".equals(result)) {
+                scheduleApkPrompt(APK_PROMPT_RETRY_MS);
+            } else if (apkReady) {
+                handOffApk();
+            } else {
+                ApkUpdater.Release release = apkRelease;
+                apkDeclined = release.versionCode;
+                showApkDialog(new AlertDialog.Builder(this).setTitle("Обновление игры")
+                        .setMessage("Доступна версия " + release.versionName + ". Прогресс останется на устройстве.")
+                        .setPositiveButton("Скачать и установить", (dialog, id) -> downloadApk(release))
+                        .setNegativeButton("Позже", null));
+            }
+        });
+    }
+
+    private void showApkDialog(AlertDialog.Builder builder) {
+        apkDialog = builder.create();
+        apkDialog.setOnDismissListener(dialog -> {
+            apkDialog = null;
+            scheduleApkPrompt(0);
+        });
+        apkDialog.show();
+    }
+
+    private void downloadApk(ApkUpdater.Release release) {
+        apkDownloading = true;
+        Toast.makeText(this, "Загружаю обновление…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            boolean verified = false;
+            try {
+                ApkUpdater.download(getApplicationContext(), release);
+                verified = true;
+            } catch (IOException unavailable) {
+                Log.d("VerityGame", "APK was not downloaded and verified", unavailable);
+            }
+            boolean result = verified;
+            main.post(() -> {
+                apkDownloading = false;
+                if (isDestroyed() || isFinishing()) return;
+                apkReady = result;
+                if (apkReady) scheduleApkPrompt(0);
+                else Toast.makeText(this, "Не удалось скачать обновление. Попробуй при следующем запуске.", Toast.LENGTH_LONG).show();
+            });
+        }, "verity-apk-download").start();
+    }
+
+    private void handOffApk() {
+        apkReady = false;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            showApkDialog(new AlertDialog.Builder(this).setTitle("Установка обновления")
+                    .setMessage("Для установки Android запрашивает разрешение для этой игры.")
+                    .setPositiveButton("Настройки Android", (dialog, id) -> openInstallPermission())
+                    .setNegativeButton("Позже", null));
+            return;
+        }
+        game.evaluateJavascript("(function(){if(!(" + APK_CAN_INTERRUPT + "))return false;"
+                + "return typeof save==='function'&&save()===true;})()", saved -> {
+            if (!resumed || isFinishing() || isDestroyed()) return;
+            if (!"true".equals(saved)) {
+                Toast.makeText(this, "Не удалось сохранить игру перед обновлением.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Uri uri = ApkUpdateProvider.uri(this);
+            Intent install = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, ApkUpdater.APK_MIME)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            install.setClipData(ClipData.newRawUri("Sprunki Verity TD", uri));
+            try {
+                startActivity(install);
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                Toast.makeText(this, "Android не смог открыть установщик.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void openInstallPermission() {
+        try {
+            startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())), APK_PERMISSION_REQUEST);
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(this, "Android не смог открыть настройки установки.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == APK_PERMISSION_REQUEST && apkRelease != null
+                && getPackageManager().canRequestPackageInstalls()) {
+            downloadApk(apkRelease);
+        }
+    }
+
     @SuppressWarnings("deprecation")
     private long installedVersion() {
         try {
@@ -232,6 +386,7 @@ public final class GameActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        main.removeCallbacks(apkPrompt);
         game.onPause();
         game.pauseTimers();
         super.onPause();
@@ -243,11 +398,15 @@ public final class GameActivity extends Activity {
         resumed = true;
         game.resumeTimers();
         game.onResume();
+        checkApk();
+        scheduleApkPrompt(0);
     }
 
     @Override
     protected void onDestroy() {
         main.removeCallbacks(openGame);
+        main.removeCallbacks(apkPrompt);
+        if (apkDialog != null) apkDialog.dismiss();
         content.removeView(game);
         game.destroy();
         super.onDestroy();
