@@ -2003,10 +2003,11 @@ $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
 var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
-var VER='1.84.1',VOL=.8,MQ=[],CI=0;
+var VER='1.84.2',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
 var CHG=[
+{v:'1.84.2',t:'Облачный прогресс',a:['В меню «Аккаунт» можно включить синхронизацию коллекции, валюты и достижений.','В другом браузере открой ту же ссылку и войди по своему личному коду. Если копии различаются, игра попросит выбрать нужную.']},
 {v:'1.84.1',t:'Способности Верити',a:['Glitchity отматывает Шумов назад с пиксельным сбоем. Firewallity поднимает видимую огненную стену и во второй фазе показывает импульс оглушения.','Сверили в бою способности 67 Верити. Исправили лечение Lovity во второй фазе, усиления тройного залпа Verity и счётчики атак восьми гибридов.','Добавили анимации метеоритов, костяной стены, призыва Bossity и других способностей.']},
 {v:'1.84.0',t:'Сообщество Веритии',a:['В старом меню появилась переливающаяся кнопка «Сообщество» с планом обновлений, локальным голосованием и черновиками отзывов.','Обновили баланс старых Верити и исправили способности, которые не работали в обычных боях.','Убрали автозапуск первого боя. Обучение можно включить вручную в подборе отряда на Лёгкой.']},
 {v:'1.83.5',t:'Первый бой',a:['На Лёгкой можно пройти обучение за три шага: поставь Verity и Lovity, затем включи вторую фазу.','Исправили приоритет гарантированных Верити в ящике, подсказки о бонусах карт и загрузку журнала налётов.']},
@@ -9593,5 +9594,6 @@ function lrSceneCage(c,t){
 <script src="direct-trade-client.js?v=2"></script>
 <script src="direct-trade-ui.js?v=1"></script>
 <script>window.DirectTrade?.mountDemo()</script>
+<script>window.SVTD_CLOUD_PROGRESS??={endpoint:'https://svtd-cloud-progress-api.confidenttapioca2.chatgpt.site/api/cloud-progress'}</script>
 <script src="cloud-progress.js?v=1"></script>
 </body></html>
