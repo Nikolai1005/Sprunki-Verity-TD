@@ -1,5 +1,6 @@
 import {applyTrade, advanceTrades, TradeError} from './direct-trade-model.mjs';
 import {applyEnrollment, isEnrollmentAction} from './trade-enrollment.mjs';
+import {verifyTradeAdminProof} from './trade-admin-proof.mjs';
 
 const path = '/api/direct-trade';
 const maxBody = 8192;
@@ -15,6 +16,7 @@ const validKey = (pattern, value) => typeof value === 'string' && pattern.test(v
   !Object.hasOwn(Object.prototype, value) && value !== 'prototype';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const busyMessage = 'Обмен обновился. Попробуй ещё раз.';
+const defaultEnrollmentUnits = ['sadity', 'moggity', 'cruelity', 'falsity', 'galaxity', 'demonity'];
 
 function configuredKeys(value, pattern) {
   if (typeof value !== 'string' || value.length > 16384) return [];
@@ -174,10 +176,16 @@ function createTradeHandler({ authenticate, pagesOrigin = 'https://nikolai1005.g
       if (!validKey(safeId, uid)) return json({error:'Войди в онлайн-аккаунт.'}, 401);
       const data = await commandFrom(request);
       const store = openD1Trade(env.DB);
-      const review = isEnrollmentAction(data.action) ? {
-        admin:configuredKeys(env.SVTD_TRADE_ADMINS, safeId).includes(uid),
-        units:configuredKeys(env.SVTD_TRADE_ELIGIBLE_UNITS, unitId)
-      } : null;
+      let review = null;
+      if (isEnrollmentAction(data.action)) {
+        const reviewing = data.action === 'enrollmentQueue' || data.action === 'enrollmentDecide';
+        review = {
+          admin:reviewing && (configuredKeys(env.SVTD_TRADE_ADMINS, safeId).includes(uid) ||
+            await verifyTradeAdminProof(data.adminProof, uid, data, clock())),
+          units:env.SVTD_TRADE_ELIGIBLE_UNITS === undefined ? defaultEnrollmentUnits :
+            configuredKeys(env.SVTD_TRADE_ELIGIBLE_UNITS, unitId)
+        };
+      }
       const outcome = await store.run(uid, data.action, data, clock, readEnrollments(env.SVTD_TRADE_ENROLLMENTS), review);
       // Settle without needing a participant to keep the page open. Any subsequent
       // request will also settle overdue trades if deployment interrupts this task.

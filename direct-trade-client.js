@@ -10,6 +10,18 @@
       (test || (onOk() && M.fb?.nick && !ON.ban)));
   }
 
+  async function reviewProof(action, data) {
+    if (test || !ADM || !ON.uid || (action !== 'enrollmentQueue' && action !== 'enrollmentDecide')) return null;
+    const expiresAt = Date.now() + 60_000;
+    const signed = ['svtd:trade-enrollment:1', ON.uid, action];
+    if (action === 'enrollmentDecide') {
+      signed.push(data.id, data.version, data.decision, data.decision === 'approve' ? [...data.units].sort() : []);
+    }
+    signed.push(expiresAt);
+    const signature = await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, ADM, u8(JSON.stringify(signed)));
+    return { expiresAt, signature:b64u(signature) };
+  }
+
   function manages(unit) {
     return Boolean(endpoint && M.directTrade?.uid === (test?.uid || M.fb?.uid) &&
       M.directTrade?.managed?.includes(unit));
@@ -89,10 +101,11 @@
     }
 
     const token = test?.token || await onAuth();
+    const adminProof = await reviewProof(action, data);
     const response = await fetch(endpoint, {
       method:'POST',
       headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' },
-      body:JSON.stringify({ ...data, action }),
+      body:JSON.stringify({ ...data, action, ...(adminProof ? {adminProof} : {}) }),
       credentials:'omit',
       redirect:'error',
       signal:AbortSignal.timeout(10000)
@@ -144,5 +157,5 @@
     document.getElementById('diffs').before(section);
   }
 
-  window.DirectTrade = { available, manages, request, mountDemo, localOwnership, project, cachedState };
+  window.DirectTrade = { configured:Boolean(endpoint), available, manages, request, mountDemo, localOwnership, project, cachedState };
 })();
