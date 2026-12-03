@@ -629,16 +629,18 @@
   }
 
   function mount() {
-    if (mounted || !window.WINTER_PREVIEW) return;
+    if (mounted) return;
     mounted = true;
     for (const [type,spec] of Object.entries({...enemies,...bosses})) ET[type] = {...spec,n:spec.name,c:spec.col};
-    if (typeof BroadcastChannel === 'function') {
+    if (window.WINTER_PREVIEW && typeof BroadcastChannel === 'function') {
       channel = new BroadcastChannel(channelName);
       channel.onmessage = event => receive(event.data);
       setInterval(guestHeartbeat, 1100);
     }
-    addEventListener('storage',event => { if (event.key?.startsWith(roomPrefix)) notify(); });
-    addEventListener('pagehide',closeTransport);
+    if (window.WINTER_PREVIEW) {
+      addEventListener('storage',event => { if (event.key?.startsWith(roomPrefix)) notify(); });
+      addEventListener('pagehide',closeTransport);
+    }
     battleNote = document.createElement('p');
     battleNote.id = 'ice-expedition-battle-note';
     battleNote.setAttribute('role','status');

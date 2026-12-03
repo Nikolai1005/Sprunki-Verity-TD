@@ -9,10 +9,10 @@
   const rewardLock = 'sprunki-verity-rewards';
   const schedule = {
     winter: Date.parse('2026-12-01T00:00:00+03:00'),
-    holiday: Date.parse('2026-12-15T00:00:00+03:00'),
+    holiday: Date.parse('2026-12-14T00:00:00+03:00'),
     end: Date.parse('2027-01-11T00:00:00+03:00')
   };
-  const dates = {winter: '1–14 декабря', holiday: '15 декабря — 10 января'};
+  const dates = {winter: '1–13 декабря', holiday: '14 декабря — 10 января'};
   const campaign = {
     winter: {easy: 6, medium: 10, hard: 15, insane: 30},
     holiday: {easy: 4, medium: 6, hard: 9, insane: 18}
@@ -271,7 +271,9 @@
 
   function recordVictory({id, mode, map, chapter: started = chapter()}) {
     const award = awardFor(mode, map, started);
-    if (typeof id !== 'string' || !/^[a-z0-9_-]{8,80}$/i.test(id) || !award) return Promise.resolve(fail(''));
+    if (typeof id !== 'string' || !/^[a-z0-9_-]{8,80}$/i.test(id) || !award || (!preview && Date.now() >= schedule.end)) {
+      return Promise.resolve(fail(''));
+    }
     return changeSeason(state => {
       if (Object.hasOwn(state.victories, id)) return fail('');
       state.victories[id] = true;

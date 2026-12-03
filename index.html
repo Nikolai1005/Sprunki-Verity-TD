@@ -731,6 +731,11 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="tester.css?v=1.75">
 <link rel="stylesheet" href="boss-rush.css?v=1.77-mastery">
 <link rel="stylesheet" href="past-machine.css?v=1.83.1">
+<link rel="stylesheet" href="winter-ui.css?v=6">
+<link rel="stylesheet" href="winter-expeditions.css?v=2">
+<link rel="stylesheet" href="advent-calendar.css?v=1">
+<link rel="stylesheet" href="winter-season-entry.css?v=1">
+<link rel="stylesheet" href="winter-party.css?v=3">
 <link rel="stylesheet" href="community-center.css?v=2">
 <link rel="stylesheet" href="direct-trade.css?v=1">
 <link rel="stylesheet" href="trade-enrollment.css?v=1">
@@ -915,7 +920,7 @@ body.ap-arena #modal {z-index:500}
   <div id="past-archive" hidden></div>
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
-<script src="winter-units.js?v=6"></script>
+<script src="winter-units.js?v=7"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.84.1"></script>
 <script src="adminity-units.js?v=1.84.1"></script>
@@ -990,7 +995,9 @@ function save(){
      if((snapshot?.directTrade?.revision||0)>(M.directTrade?.revision||0))return false;
      const previous=JSON.parse(savedGameText||'null');
      if(rewardHistoryChanged(snapshot,previous))return false;
+     if(window.WinterProgress?.conflicts(snapshot,previous)||window.IceExpeditionsProgress?.conflicts(snapshot,previous))return false;
      VaultTicketShop.mergePurchases(M,snapshot);
+     window.SVTDAdvent?.mergeRewards(M,snapshot);
    }
    var text=JSON.stringify(M);
    localStorage.setItem(gameSaveKey,text);
@@ -1094,7 +1101,7 @@ $('sk').onclick=function(){if(!G.run&&!G.tutorial?.waiting)G.next=0};
 $('sp').onclick=function(){G.spd=G.spd==1?2:1;hud()};
 $('ph').onclick=function(){if(G.p2){G.p2=false}else if(G.fear>=20&&G.cool<=0){G.p2=true}else say('Страх ещё не накопился.');battleTutorial.phaseActivated();hud()};
 function mk(ty,d){var h=25+G.wave*6;return{d:d,hp:h,max:h,v:60,sl:0,burn:0,vul:0,t:0,ty:ty,boss:0,bt:0}}
-function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
+function hit(e,d){if(e.dead)return;if(e.thBoss&&e.hp>e.max*.72)d*=.82;if(e.vul>0)d*=(e.vm||1.25);if(G?.cu&&AdminityShop.boosts(G.cu)&&G.cu.k!=='demonity')d*=1.12;if(e.ty==='time_rift_giant')d=RiftFinale.damage(e,d,G?.cu);e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=1;if(e.ty==='adminBoss'){say('Админ-босс повержен!');return}if(G.past)PastMachine.enemyKilled(e);G.coins+=e.boss?300:(e.ty=='tank'?15:8);if(e.boss&&G.key!='harvest'&&!G.past&&!G.iceExpedition)M.seeds+=50;if(G.key=='harvest')thEnemyKilled(e);if(G.key=='hw')hwKill(e);if(e.ty=='splitter'){G.en.push(mk('runner',e.d),mk('runner',e.d))}}}
 function aoe(cx,cy,r,d){G.en.forEach(function(e){if(e.dead||e.po)return;var p=pos(e.d);if(Math.hypot(p[0]-cx,p[1]-cy)<=r)hit(e,d)})}
 function pick(){var w=G.wave+G.d.off,l=['walker'];if(w>=2)l.push('runner');if(w>=3)l.push('tank');if(w>=4)l.push('ghost');if(w>=5)l.push('healer');if(w>=6)l.push('splitter');if(G.key=='hw'){if(G.wave>=2)l.push('bat','bat');if(G.wave>=3)l.push('mimic');if(hwPh()=='hour')l.push('ghost','ghost')}return l[Math.floor(Math.random()*l.length)]}
 function lordN(u){return u.k!='lord'&&G.units.some(function(l){return l.k=='lord'&&Math.hypot(l.x-u.x,l.y-u.y)<170})}
@@ -9623,7 +9630,17 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<!-- Winter event modules are retained for reactivation and are not loaded while the event is off. -->
+<script src="winter-progress.js?v=3"></script>
+<script src="winter-party.js?v=3"></script>
+<script src="winter-expeditions-data.js?v=1"></script>
+<script src="winter-expeditions-progress.js?v=5"></script>
+<script src="winter-expeditions-ui.js?v=4"></script>
+<script src="winter-ui.js?v=9"></script>
+<script src="winter-battle.js?v=6"></script>
+<script src="winter-expeditions-battle.js?v=3"></script>
+<script src="advent-calendar.js?v=1"></script>
+<script src="advent-calendar-ui.js?v=1"></script>
+<script src="winter-season-entry.js?v=1"></script>
 <script src="community-center-store.js?v=2"></script>
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>

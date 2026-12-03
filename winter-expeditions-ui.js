@@ -7,12 +7,7 @@
     {color:'#ff9d8b', dark:'#703e58', light:'#c2878b', land:'#553954', icon:'▲', text:'Крепкие Шумы бьют сильнее, а костяные дубины выбивают башни из боя.'},
     {color:'#d9b8ff', dark:'#504173', light:'#9580c7', land:'#342954', icon:'◈', text:'Всадники прикрывают друг друга. Следи за рёвом тираннозавра и последним поворотом.'}
   ];
-  const unitNotes = {
-    frostity:['Ледяная волна замедляет группу и отталкивает обычных Шумов назад по дороге.','Волна шире, отталкивает дальше и появляется чаще.','Поставь на повороте рядом с Verity. Боссов волна только замедляет.'],
-    glacierity:['Создаёт поле, где Шумы идут медленнее.','Поле шире, держится дольше и появляется чаще.','Совмести поле с волной Frostity.'],
-    ancientfrostlord:['Раскалывает цель под действием ледяных способностей.','Раскол ненадолго оглушает обычного Шума.','Накрой тот же участок дороги, что и Glacierity.'],
-    ancientmamontity:['Выходит на дорогу, держит проход и бьёт ледяным мечом.','Мамонт выдерживает больше ударов. После падения восстановление занимает 20 секунд.','Оставь рядом стрелка, чтобы он воспользовался передышкой.']
-  };
+  const mammothNotes = ['Выходит на дорогу, держит проход и бьёт ледяным мечом.','Мамонт выдерживает больше ударов. После падения восстановление занимает 20 секунд.','Оставь рядом стрелка, чтобы он воспользовался передышкой.'];
   const displays = { '1-3':['Журнал исследователя','Ледяной Исследователь оставил схему ходов под озером.','✧'], '2-3':['Янтарное сердце','Смола сохранила тепло под толстой коркой льда.','◆'], '3-3':['Бивень ледяного мамонта','Следы на льду ведут глубже, к древним пещерам.','⌁'], '4-3':['Клык первобытного тираннозавра','Последний путь на карте найден. Возвращайся сюда с напарником.','◈'], cavern:['Ложе древнего мамонта','У руля экспедиции теперь два хранителя.','❅'] };
   const safe = value => esc(String(value ?? ''));
   const p = () => window.IceExpeditionsProgress;
@@ -61,6 +56,9 @@
 
   function partnerPanel(state) {
     if(!state.soloFinal||state.duoFinal)return '';
+    if(!window.WINTER_PREVIEW) return '<section class="ice-pair" aria-labelledby="ice-pair-title"><h3 id="ice-pair-title">Финал вдвоём</h3>'+
+      '<p>Совместный бой, пещеру и разморозку Мамонтити можно пройти в отдельной тестовой игре в двух вкладках одного браузера. Прогресс теста сохраняется отдельно.</p>'+
+      '<a class="ice-test-link" href="https://svtd-ice-expedition-test.confidenttapioca2.chatgpt.site/" target="_blank" rel="noopener">Открыть тест финала</a></section>';
     const pair=state.pair;
     const partner=pair?.members?.find(id=>id!==p().profileId);
     const initiator=pair?.members?.[0]===p().profileId;
@@ -117,15 +115,15 @@
       const owned=state.owned.includes(product.id)||Boolean(state.purchased[product.id]);
       const permission=p().canBuy(product.id);
       const requirement=all().find(stage=>stage.id===product.stage);
-      const notes=unitNotes[unit];
+      const notes=p().unitNotes?.[unit];
       return '<article class="ice-product" data-ice-product="'+safe(product.id)+'"><div class="ice-product-art">'+
         (unit?pic(unit,1,77):'<span aria-hidden="true">'+(product.id==='winter_star'?'✧':product.id==='ice_lantern'?'❄':'◇')+'</span>')+'</div><div class="ice-product-copy">'+
         '<p class="ice-kicker">'+(unit?safe(RA[unit])+' · Limited':'Косметика')+'</p><h4>'+safe(product.name)+'</h4>'+(!owned&&requirement?'<p>Условие · '+safe(requirement.difficulty)+' · победи босса</p>':'')+
-        '<p>'+safe(notes?.[0]||product.description)+'</p></div><div class="ice-product-action">'+(owned?'<strong class="ice-owned">✓ Получено</strong>':
+        '<p>'+safe(product.description)+'</p></div><div class="ice-product-action">'+(owned?'<strong class="ice-owned">✓ Получено</strong>':
         '<strong>'+showCost(product)+'</strong>'+button('buy',unit?'Разблокировать':'Купить',{id:product.id,className:'winter-action',disabled:!available||!permission.ok})+
         (!permission.ok&&permission.message?'<small>'+safe(permission.message)+'</small>':''))+'</div>'+
-        (notes?'<details class="ice-phases" data-winter-panel="ice-phase-'+safe(unit)+'"><summary>Посмотреть фазы</summary><div>'+[1,2].map(phase=>
-          '<figure>'+pic(unit,phase,65)+'<figcaption><b>Фаза '+phase+'</b>'+safe(notes[phase-1])+'</figcaption></figure>').join('')+'</div><p>'+safe(notes[2])+'</p></details>':'')+'</article>';
+        (notes?'<details class="ice-phases" data-winter-panel="ice-phase-'+safe(unit)+'"><summary>Посмотреть фазы</summary><div>'+[notes.first,notes.second].map((line,i)=>
+          '<figure>'+pic(unit,i+1,65)+'<figcaption><b>Фаза '+(i+1)+'</b>'+safe(line)+'</figcaption></figure>').join('')+'</div><p>'+safe(notes.tip)+'</p></details>':'')+'</article>';
     }).join('')+'</div>';
   }
 
@@ -139,12 +137,12 @@
     const total=Object.keys(displays).length;
     const found=Object.keys(displays).filter(id=>discoveries[id]).length;
     const mamont=M.own.ancientmamontity;
-    const phases=unitNotes.ancientmamontity;
+    const phases=mammothNotes;
     return '<div class="ice-section-head"><h3>Музей Веритии</h3><p>'+found+' из '+total+' находок.'+(visit?'':' Побеждай боссов и исследуй пещеру, чтобы пополнять экспозицию.')+'</p>'+selector+'</div>'+
       '<div class="ice-museum">'+Object.entries(displays).map(([id,[title,body,symbol]])=>{
         const unlocked=Boolean(discoveries[id]);
         return '<article data-found="'+unlocked+'"><span aria-hidden="true">'+(unlocked?symbol:'◇')+'</span><h4>'+safe(unlocked?title:'Неизвестная находка')+'</h4><p>'+safe(unlocked?body:id==='cavern'?'Исследуй пещеру после совместного финала.':'Победи босса области '+id[0]+'.')+'</p></article>';
-      }).join('')+'</div>'+(visit?'':'<div class="ice-relic"><div>'+pic('ancientmamontity',1,72)+'</div><div><p class="ice-kicker">Relic · Совместная экспедиция</p><h4>Ancient Mamontity</h4><p>'+(mamont?'✓ В твоей коллекции.':'Открой пещеру вдвоём и разморозь мамонта.')+'</p>'+
+      }).join('')+'</div>'+(visit?'':'<div class="ice-relic"><div>'+pic('ancientmamontity',1,72)+'</div><div><p class="ice-kicker">Relic · Совместная экспедиция</p><h4>Ancient Mamontity</h4><p>'+(mamont?'✓ В твоей коллекции.':window.WINTER_PREVIEW?'Открой пещеру вдвоём и разморозь мамонта.':'Пещера и разморозка доступны в тесте совместного финала.')+'</p>'+
       '<details class="ice-phases" data-winter-panel="ice-relic-phases"><summary>Посмотреть фазы</summary><div>'+[1,2].map(phase=>'<figure>'+pic('ancientmamontity',phase,65)+
         '<figcaption><b>Фаза '+phase+'</b>'+safe(phases[phase-1])+'</figcaption></figure>').join('')+'</div><p>'+safe(phases[2])+'</p></details></div></div>')+
       (legacy?'<details class="ice-legacy" data-winter-panel="ice-legacy"><summary>Находки прежней экспедиции</summary>'+legacy+'</details>':'');

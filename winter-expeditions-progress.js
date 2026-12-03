@@ -1,9 +1,10 @@
 (() => {
   'use strict';
 
-  const enabled = window.WINTER_PREVIEW === true;
+  const preview = window.WINTER_PREVIEW === true;
   const validId = id => typeof id === 'string' && /^[a-z0-9_-]{1,24}$/.test(id);
-  const profileId = validId(window.WINTER_PREVIEW_PROFILE) ? window.WINTER_PREVIEW_PROFILE : 'pilot';
+  const profileId = preview ? (validId(window.WINTER_PREVIEW_PROFILE) ? window.WINTER_PREVIEW_PROFILE : 'pilot') : 'local';
+  const saveField = 'iceExpedition2026';
   const ledgerKey = 'svtd-winter-expeditions-v1';
   const ledgerStore = 'expeditions';
   const rewardLock = 'sprunki-verity-rewards';
@@ -18,13 +19,33 @@
   const success = (message, extra = {}) => ({ok:true,message,...extra});
   const profileName = id => id === 'pilot' ? 'Исследователь' : id === 'friend' ? 'Друг' : id;
   const listeners = new Set();
-  const channel = enabled && typeof BroadcastChannel === 'function' ? new BroadcastChannel(ledgerKey + ':progress') : null;
+  const channel = preview && typeof BroadcastChannel === 'function' ? new BroadcastChannel(ledgerKey + ':progress') : null;
   let thawTimer, database, currentData;
 
+  const unitNotes = {
+    frostity: {
+      role:'Оттесняет группы',
+      first:'Ледяная волна расходится по дороге от цели, замедляет Шумов и оттесняет обычных врагов назад.',
+      second:'Волна проходит дальше по дороге, задевает больше врагов и сильнее оттесняет их.',
+      tip:'Поставь Frostity рядом с длинным участком дороги, где Шумы успевают собраться в группу. Боссы сопротивляются отталкиванию.'
+    },
+    glacierity: {
+      role:'Удерживает участок дороги',
+      first:'Создаёт ледяное поле. Оно замедляет Шумов, а шипы под ними наносят урон, пока они остаются в поле.',
+      second:'Поле покрывает больше дороги и тает медленнее.',
+      tip:'Накрой полем поворот. Волна Frostity может оттеснить Шумов обратно к шипам.'
+    },
+    ancientfrostlord: {
+      role:'Постепенно замораживает группу',
+      first:'Ледяной взгляд наносит урон Шумам в видимом круге. На протяжении 7 секунд они всё сильнее замедляются. Уцелевшие цели взгляда затем замерзают на 4 секунды. На боссов мороз действует слабее.',
+      second:'Взгляд охватывает больший круг, задевает больше Шумов и сильнее замедляет их.',
+      tip:'Поставь Лорда у поворота, чтобы взгляд задел целую группу. Мороз продолжает накапливаться после выхода Шумов из круга.'
+    }
+  };
   const products = [
-    {id:'frostity',name:'Frostity',amber:28,crystals:0,stage:'1-3',unit:'frostity',description:'Отталкивает и замедляет обычных Шумов ледяной волной.'},
-    {id:'glacierity',name:'Glacierity',amber:48,crystals:0,stage:'2-3',unit:'glacierity',description:'Создаёт ледяное поле, которое усиливает замедление внутри.'},
-    {id:'ancientfrostlord',name:'Ancient Frost Lord',amber:0,crystals:3,stage:'3-3',unit:'ancientfrostlord',description:'Раскалывает цели, которые уже замедлили Frostity или Glacierity.'},
+    {id:'frostity',name:'Frostity',amber:28,crystals:0,stage:'1-3',unit:'frostity',description:unitNotes.frostity.first},
+    {id:'glacierity',name:'Glacierity',amber:48,crystals:0,stage:'2-3',unit:'glacierity',description:unitNotes.glacierity.first},
+    {id:'ancientfrostlord',name:'Ancient Frost Lord',amber:0,crystals:3,stage:'3-3',unit:'ancientfrostlord',description:unitNotes.ancientfrostlord.first},
     {id:'winter_glow',name:'Северное сияние',amber:18,crystals:0,cosmetic:'winter_glow',type:'nc',description:'Голубой цвет ника.'},
     {id:'winter_star',name:'Звёздная рамка',amber:24,crystals:0,cosmetic:'winter_star',type:'fr',description:'Золотая рамка профиля.'},
     {id:'ice_lantern',name:'Ледяное свечение башен',amber:16,crystals:0,cosmetic:'ice_lantern',type:'tw',description:'Ледяной ореол вокруг твоих башен.'}
@@ -40,6 +61,7 @@
   }
 
   function ledgerSnapshot() {
+    if (!preview) return normalizeLedger({profiles:{[profileId]:{...asRecord(M[saveField])}}});
     const mirror = readMirror();
     return currentData && currentData.revision >= mirror.revision ? structuredClone(currentData) : mirror;
   }
@@ -132,8 +154,44 @@
     for (const listener of listeners) listener();
   }
 
+  function conflicts(current,previous) {
+    return !preview && JSON.stringify(current?.[saveField] ?? null)!==JSON.stringify(previous?.[saveField] ?? null);
+  }
+
+  function changeLive(callback) {
+    return locked(rewardLock, () => {
+      if (accountReloading || window.VerityTester?.isSimulating()) return fail('Сейчас нельзя сохранить экспедицию.');
+      const data = ledgerSnapshot();
+      const row = player(data,profileId);
+      const result = callback(data,row);
+      if (!result.ok) return result;
+      const previous = {[saveField]:M[saveField], own:M.own, cos:M.cos, lastSeen:M.lastSeen};
+      let committed = false;
+      try {
+        M[saveField] = row;
+        const product = result.product;
+        if (product?.unit) M.own = {...M.own,[product.unit]:M.own[product.unit] || 1};
+        if (product?.cosmetic) {
+          const own = asRecord(M.cos?.own);
+          const key = product.type+product.cosmetic;
+          M.cos = {...asRecord(M.cos),own:{...own,[key]:own[key] || 1}};
+        }
+        committed = save();
+        return committed ? result : fail('Сохранение изменилось в другой вкладке. Обнови страницу.');
+      } finally {
+        if (!committed) for (const [key,value] of Object.entries(previous)) {
+          if (value === undefined) delete M[key];
+          else M[key] = value;
+        }
+      }
+    }).then(result => {
+      if (result.ok) notify();
+      return result;
+    });
+  }
+
   function change(callback) {
-    if (!enabled) return Promise.resolve(fail('Экспедиции доступны в зимнем тесте.'));
+    if (!preview) return changeLive(callback);
     return commit(callback).then(({data,result}) => {
       const changed = remember(data);
       if (result.ok) {
@@ -153,14 +211,14 @@
   }
 
   function profileURL(id) {
-    if (!enabled || !validId(id)) return '';
+    if (!preview || !validId(id)) return '';
     const url = new URL(location.href);
     url.searchParams.set('profile', id);
     return url.href;
   }
 
   function profiles() {
-    if (!enabled) return [];
+    if (!preview) return [];
     const data = ledgerSnapshot();
     return Object.entries(data.profiles).filter(([id]) => validId(id)).map(([id,row]) => {
       const pair = currentPair(data,id);
@@ -176,7 +234,7 @@
   }
 
   function exhibits(id = profileId) {
-    return enabled && validId(id) ? exhibitMapping(ledgerSnapshot(),id) : {};
+    return validId(id) && (preview || id===profileId) ? exhibitMapping(ledgerSnapshot(),id) : {};
   }
 
   function state() {
@@ -190,17 +248,18 @@
   }
 
   function registerProfile() {
+    if (!preview) return Promise.resolve(success(''));
     if (Object.hasOwn(ledgerSnapshot().profiles,profileId)) return Promise.resolve(success(''));
     return change(() => success(''));
   }
 
   function canPlay(id, options = {}, data = ledgerSnapshot()) {
-    if (!enabled) return fail('Экспедиции доступны в зимнем тесте.');
     const stage = stageFor(id);
     if (!stage) return fail('Этап экспедиции не найден.');
     const row = player(data,profileId);
     const {pairId,partnerId} = options;
     if (pairId || partnerId) {
+      if (!preview) return fail('Совместный финал доступен в отдельном тесте.');
       const pair = currentPair(data);
       if (!pair || pair.status !== 'ready' || pair.id !== pairId || !partnerId || partnerId === profileId ||
           !pair.members.includes(partnerId) || id !== finalStage || !row.soloFinal || !data.profiles[partnerId]?.soloFinal) {
@@ -257,7 +316,7 @@
 
   function canBuy(id, row = state()) {
     const product = products.find(item => item.id === id);
-    if (!enabled || !product) return fail('Награда не найдена.');
+    if (!product) return fail('Награда не найдена.');
     if (row.purchased[id] || owns(product)) return fail('Уже в коллекции.');
     if (product.stage && !row.completed[product.stage]) {
       const stage = stageFor(product.stage);
@@ -282,6 +341,7 @@
   }
 
   function invite(invitee) {
+    if (!preview) return Promise.resolve(fail('Совместный финал доступен в отдельном тесте.'));
     return change((data,row) => {
       const other = validId(invitee) && invitee !== profileId ? data.profiles[invitee] : null;
       if (!row.soloFinal || !other?.soloFinal) return fail('Сначала оба победите Первобытного тирекса в одиночку.');
@@ -369,7 +429,7 @@
   }
 
   function mergeRewards(profile,stored) {
-    if (!enabled || !stored || stored.accountRevision !== profile.accountRevision) return false;
+    if (!preview || !stored || stored.accountRevision !== profile.accountRevision) return false;
     const storedReceipts = asRecord(stored.iceExpeditionApplied);
     const receipts = record(profile.iceExpeditionApplied);
     const knownRewards = [...products,{id:mamont,unit:mamont}];
@@ -392,7 +452,7 @@
 
   function syncRewards() {
     return locked(rewardLock, () => {
-      if (!enabled || typeof M === 'undefined' || typeof save !== 'function' || window.VerityTester?.isSimulating()) return success('');
+      if (!preview || typeof M === 'undefined' || typeof save !== 'function' || window.VerityTester?.isSimulating()) return success('');
       const data = ledgerSnapshot();
       const row = player(data,profileId);
       const toApply = products.filter(product => row.purchased[product.id] && (!product.unit || TY[product.unit]));
@@ -422,7 +482,7 @@
   }
 
   async function applyAfterSuccess(result) {
-    if (!result.ok) return result;
+    if (!preview || !result.ok) return result;
     const applied = await syncRewards();
     if (applied.ok) notify();
     return applied.ok ? result : {...result,message:applied.message,pending:true};
@@ -433,10 +493,8 @@
     return () => listeners.delete(listener);
   }
 
-  window.IceExpeditionsProgress = {profileId,profileURL,products,THAW_COST,THAW_DURATION,state,canPlay,recordWin,canBuy,buy,
-    registerProfile,profiles,exhibits,pendingResult,invite,respondInvite,discover,startThaw,cancelFunding,claim,subscribe,mergeRewards};
-
-  if (!enabled) return;
+  window.IceExpeditionsProgress = {profileId,profileURL,products,unitNotes,THAW_COST,THAW_DURATION,state,canPlay,recordWin,canBuy,buy,
+    registerProfile,profiles,exhibits,pendingResult,invite,respondInvite,discover,startThaw,cancelFunding,claim,syncRewards,subscribe,mergeRewards,conflicts};
   function refreshFromStorage() {
     void readSavedLedger().then(data => {
       if (!remember(data)) return;
@@ -445,23 +503,24 @@
     },() => {});
   }
 
-  channel?.addEventListener('message',refreshFromStorage);
-  window.addEventListener('focus',refreshFromStorage);
-  window.addEventListener('storage',event => {
-    if (event.key === winterPreviewKey('vtd') && event.newValue) {
-      try {
-        if (mergeRewards(M,JSON.parse(event.newValue))) notify();
-      } catch {}
-      return;
-    }
-    if (event.key !== ledgerKey) return;
-    refreshFromStorage();
-  });
+  if (preview) {
+    channel?.addEventListener('message',refreshFromStorage);
+    window.addEventListener('focus',refreshFromStorage);
+    window.addEventListener('storage',event => {
+      if (event.key === winterPreviewKey('vtd') && event.newValue) {
+        try {
+          if (mergeRewards(M,JSON.parse(event.newValue))) notify();
+        } catch {}
+        return;
+      }
+      if (event.key === ledgerKey) refreshFromStorage();
+    });
+  }
   document.addEventListener('DOMContentLoaded',() => {
     if (typeof COS !== 'undefined' && !COS.tw.some(item => item[0] === 'ice_lantern')) {
       COS.tw.push(['ice_lantern','Ледяное свечение башен',null,'#97e6ff']);
     }
-    void registerProfile().then(readSavedLedger).then(data => {
+    if (preview) void registerProfile().then(readSavedLedger).then(data => {
       remember(data);
       return syncRewards();
     },() => {}).then(() => notify());

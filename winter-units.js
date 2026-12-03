@@ -3,54 +3,58 @@
 
   const frost = {
     shots: [3, 2],
-    radius: [48, 58],
+    behind: [44, 60],
+    ahead: [20, 28],
     slow: [.20, .28],
     bossSlow: [.08, .12],
     time: [1.25, 1.55],
-    rewind: [12, 18],
+    rewind: [13, 20],
     rewindDelay: 1.35,
-    splash: .30,
-    sideTargets: 3
+    splash: [.30, .34],
+    sideTargets: [3, 4]
   };
   const glacier = {
-    shots: [3, 2],
     radius: [58, 68],
-    slow: [.14, .22],
+    slow: [.20, .28],
     extra: [.08, .10],
-    cap: [.48, .55],
-    bossCap: [.12, .15],
-    time: [1.4, 1.7]
+    cap: [.34, .43],
+    bossCap: [.10, .14],
+    time: [2.75, 3.35],
+    cooldown: [3.8, 3.6],
+    pulse: .65,
+    damage: [.40, .33],
+    bossDamage: .65,
+    targets: [5, 6]
   };
-  const shatter = { cooldown: 4.8, power: .70, bossPower: .50, stagger: .42 };
+  const lord = {radius: [112, 128], targets: [5, 6], splash: [.50, .55], delay: 7,
+    startSlow: .10, slow: [.42, .52], bossStartSlow: .04, bossSlow: [.10, .14],
+    freeze: 4, bossFreeze: [.45, .60], reapplyDelay: 2};
   const mammoth = {
     deploy: 9, recover: 20, guard: 7, walkSpeed: 115, roadRange: 110,
     strikeRange: 30, health: [240, 300], blockRange: 23, blockLimit: 3
   };
   const mammothKey = 'ancientmamontity';
-  const effectDuration = {needle:.32, sweep:.74, glint:.32, rise:.60, crystal:.42, shatter:.72,
+  const effectDuration = {needle:.36, sweep:.82, glint:.34, rise:.58, spikes:.52, crystal:.42, shatter:.72,
+    gaze:.88,
     brace:.55, sword:.56, collapse:.86, return:.62};
   const effectLimit = 32;
+  const gazeVisualLimit = 24;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const ownedCosmetics = {
-    nc:['winter_glow','Северное сияние',null,'#9ee9ff'],
-    fr:['winter_star','Звёздная рамка',null,'#f2bf60'],
-    tw:['ice_lantern','Ледяное свечение башен',null,'#97e6ff']
-  };
 
   const pct = value => Math.round(value * 100) + '%';
   const seconds = value => value.toLocaleString('ru-RU') + ' с';
   const units = Object.freeze({
     frostity: {
       n: 'Frostity', rar: 'Epic', limited: true, cost: 245, dmg: 13, rate: .95, rng: 103, col: '#91ddff',
-      d: `Каждый ${frost.shots[0]}-й выстрел выпускает ледяную волну. Она замедляет цель и до ${frost.sideTargets} соседей на ${pct(frost.slow[0])} на ${seconds(frost.time[0])}. Соседи получают ${pct(frost.splash)} урона выстрела. Волна отбрасывает обычных Шумов на ${frost.rewind[0]} ед. Во второй фазе она идёт каждый ${frost.shots[1]}-й выстрел, шире, отбрасывает на ${frost.rewind[1]} ед. и замедляет на ${pct(frost.slow[1])}. Одного врага можно оттолкнуть раз в ${seconds(frost.rewindDelay)}. Боссы замедляются слабее и не отбрасываются.`
+      d: `Каждый ${frost.shots[0]}-й выстрел пускает волну вдоль дороги. Она поражает до ${frost.sideTargets[0]+1} Шумов, замедляет на ${pct(frost.slow[0])} на ${seconds(frost.time[0])} и отбрасывает обычных Шумов на ${frost.rewind[0]} ед. Во второй фазе волна идёт каждый ${frost.shots[1]}-й выстрел, достаёт до ${frost.sideTargets[1]+1} Шумов, замедляет на ${pct(frost.slow[1])} и отбрасывает на ${frost.rewind[1]} ед. У отбрасывания есть пауза ${seconds(frost.rewindDelay)} для каждой цели. Боссы сопротивляются отбрасыванию и замедляются слабее. Летающие Шумы получают урон только от прямого выстрела.`
     },
     glacierity: {
       n: 'Glacierity', rar: 'Legendary', limited: true, unique: true, cost: 365, dmg: 16, rate: 1.10, rng: 108, col: '#9dffe8',
-      d: `Каждый ${glacier.shots[0]}-й выстрел создаёт поле на ${seconds(glacier.time[0])}. В поле враги замедляются как минимум на ${pct(glacier.slow[0])}, а уже замедленные теряют ещё ${pct(glacier.extra[0])} от обычной скорости, до предела. Во второй фазе поле шире, держится ${seconds(glacier.time[1])} и появляется каждый ${glacier.shots[1]}-й выстрел. На боссов действует слабее. Один на команду.`
+      d: `Выстрел создаёт ледяное поле радиусом ${glacier.radius[0]} на ${seconds(glacier.time[0])}. На земле Шумы замедляются минимум на ${pct(glacier.slow[0])}, а шипы бьют до ${glacier.targets[0]} целей каждые ${seconds(glacier.pulse)} на ${pct(glacier.damage[0])} урона выстрела. Поле можно создать снова через ${seconds(glacier.cooldown[0])}. Во второй фазе поле шире, держится ${seconds(glacier.time[1])} и поражает до ${glacier.targets[1]} целей за удар шипов. Боссы слабее реагируют на шипы и замедление. Один на команду.`
     },
     ancientfrostlord: {
       n: 'Ancient Frost Lord', rar: 'Mythic', limited: true, unique: true, cost: 510, dmg: 23, rate: 1.15, rng: 121, col: '#b7c6ff',
-      d: `Раскалывает цель под действием Frostity или Glacierity. Такой выстрел наносит на ${pct(shatter.power)} больше урона обычному врагу и на ${pct(shatter.bossPower)} больше боссу, не чаще раза в ${seconds(shatter.cooldown)} на цель. Во второй фазе раскол ненадолго оглушает обычного врага. Один на команду.`
+      d: `Первый выстрел выпускает ледяной взгляд, дальше он повторяется через каждые три выстрела. Взгляд поражает до ${lord.targets[0]} Шумов в круге радиусом ${lord.radius[0]}. За ${seconds(lord.delay)} помеченный Шум постепенно замедляется с ${pct(lord.startSlow)} до ${pct(lord.slow[0])}, а потом замирает на ${seconds(lord.freeze)}, даже если вышел из круга. Повторный взгляд не сбрасывает отсчёт. После оттаивания Шум ${seconds(lord.reapplyDelay)} защищён от новой отметки. Во второй фазе радиус ${lord.radius[1]}, до ${lord.targets[1]} целей и замедление до ${pct(lord.slow[1])}. Боссы замедляются слабее и замерзают на ${seconds(lord.bossFreeze[0])} в первой фазе и ${seconds(lord.bossFreeze[1])} во второй. Один на команду.`
     },
     [mammothKey]: {
       n: 'Ancient Mamontity', rar: 'Relic', limited: true, unique: true, cost: 665, dmg: 31, rate: 1.25, rng: mammoth.strikeRange, col: '#c4f7ff',
@@ -210,14 +214,10 @@
     painters[key](ctx, phase === 2);
   }
 
-  function register({hideUnowned=false} = {}) {
-    for (const [type,cosmetic] of Object.entries(ownedCosmetics)) {
-      if (!COS[type].some(item=>item[0]===cosmetic[0])) COS[type].push(cosmetic);
-    }
+  function register() {
     for (const [key, unit] of Object.entries(units)) {
       if (TY[key] === unit) continue;
-      // Keep direct lookups available for saved teams and co-op guests.
-      Object.defineProperty(TY,key,{value:unit,writable:true,configurable:true,enumerable:!hideUnowned||Boolean(M.own[key])});
+      TY[key] = unit;
       RA[key] = unit.rar;
       EXU.push(key);
       MKNS[key] = 'награда зимней экспедиции';
@@ -352,9 +352,16 @@
     if (battle.over || battle.guest) return;
     if (battle.winterTime != null) {
       battle.winterTime += dt;
-      if (battle.winterField?.until <= battle.winterTime) battle.winterField = null;
+      if (battle.winterField?.until <= battle.winterTime) {
+        battle.winterField = null;
+        battle.winterFieldStrike = null;
+      }
       const effects = battle.winterEffects;
-      while (effects?.length && battle.winterTime - effects[0].at > 2.2) effects.shift();
+      while (effects?.length && battle.winterTime - effects[0].at > 3.2) effects.shift();
+      if (!(battle.futurity?.frozen > 0) && !(battle.past?.frozen > 0)) {
+        stepField(battle);
+        stepGaze(battle);
+      }
     }
     stepMammoth(battle,dt);
   }
@@ -375,32 +382,128 @@
     enemy.winterRewindRevision = (enemy.winterRewindRevision || 0) + 1;
   }
 
-  function wave(unit, target, damage, point, phase) {
-    if (unit.n % frost.shots[phase]) return;
+  const canHit = enemy => !enemy.dead && !enemy.po && !inv(enemy);
+  const inside = (enemy,x,y,radius) => {
+    const [ex,ey]=pos(enemy.d);
+    return (ex-x)**2+(ey-y)**2<=radius**2;
+  };
+  const leading = (left,right) => right.d-left.d;
+
+  function wave(target, damage, point, phase, roadAt) {
     const intensity = enemy => (enemy.boss ? frost.bossSlow : frost.slow)[phase];
-    const nearby = [];
-    const distanceSquared = frost.radius[phase] ** 2;
-    for (const enemy of G.en) {
-      if (enemy === target || enemy.dead || enemy.po || inv(enemy)) continue;
-      const [x, y] = pos(enemy.d);
-      const distance = (x - point[0]) ** 2 + (y - point[1]) ** 2;
-      if (distance <= distanceSquared) nearby.push({enemy, distance});
-    }
-    nearby.sort((a, b) => a.distance - b.distance || b.enemy.d - a.enemy.d);
+    const nearby=G.en.filter(enemy=>enemy!==target&&canHit(enemy)&&enemy.ty!=='bat'&&
+      enemy.d>=roadAt-frost.behind[phase]&&enemy.d<=roadAt+frost.ahead[phase]);
+    nearby.sort((a,b)=>Math.abs(a.d-roadAt)-Math.abs(b.d-roadAt)||leading(a,b));
     chill(target, intensity(target), frost.time[phase]);
     rewind(target, phase);
-    for (const {enemy} of nearby.slice(0, frost.sideTargets)) {
-      hit(enemy, damage * frost.splash);
+    for (const enemy of nearby.slice(0,frost.sideTargets[phase])) {
+      hit(enemy,damage*frost.splash[phase]);
       chill(enemy, intensity(enemy), frost.time[phase]);
       rewind(enemy, phase);
     }
+    const [ax,ay]=pos(Math.max(0,roadAt-1)), [bx,by]=pos(Math.min(tot,roadAt+1));
+    effect(G,'sweep',point,phase,Math.atan2(by-ay,bx-ax));
   }
 
   function field(enemy, battle) {
     const zone = battle.winterField;
     if (!zone || enemy.ty === 'bat' || zone.until <= clock(battle)) return null;
-    const [x, y] = pos(enemy.d);
-    return (zone.x - x) ** 2 + (zone.y - y) ** 2 <= zone.radius ** 2 ? zone : null;
+    return inside(enemy,zone.x,zone.y,zone.radius) ? zone : null;
+  }
+
+  function castField(unit,damage,point,phase,angle) {
+    const now=G.winterTime??=0;
+    if (G.winterField || (G.winterFieldReady??0)>now) return false;
+    G.winterField={x:point[0],y:point[1],radius:glacier.radius[phase],phase,at:now,until:now+glacier.time[phase]};
+    G.winterFieldStrike={unit,damage:damage*glacier.damage[phase],nextAt:now+glacier.pulse};
+    G.winterFieldReady=now+glacier.cooldown[phase];
+    effect(G,'rise',point,phase,angle);
+    return true;
+  }
+
+  function stepField(battle) {
+    const zone=battle.winterField, strike=battle.winterFieldStrike, now=clock(battle);
+    if (!zone || !strike || strike.nextAt>now+1e-8) return;
+    strike.nextAt+=glacier.pulse;
+    if (strike.nextAt<=now) strike.nextAt=now+glacier.pulse;
+    const enemies=battle.en.filter(enemy=>canHit(enemy)&&field(enemy,battle)).sort(leading);
+    hitFrom(battle,strike.unit,()=>{
+      for (const enemy of enemies.slice(0,glacier.targets[zone.phase])) {
+        hit(enemy,strike.damage*(enemy.boss?glacier.bossDamage:1));
+      }
+    });
+    effect(battle,'spikes',[zone.x,zone.y],zone.phase);
+  }
+
+  function hitFrom(battle,unit,apply) {
+    const previous=battle.cu;
+    battle.cu=unit;
+    try {apply();}
+    finally {battle.cu=previous;}
+  }
+
+  function gazeTargets(battle,unit,phase) {
+    return battle.en.filter(enemy=>canHit(enemy)&&inside(enemy,unit.x,unit.y,lord.radius[phase])).sort(leading);
+  }
+
+  function markGaze(battle,enemy,phase) {
+    const now=clock(battle), previous=enemy.winterGazeMark;
+    if (enemy.dead || enemy.po || previous && (previous.readyAt==null || previous.readyAt>now)) return;
+    enemy.winterGazeMark={phase,at:now,freezeAt:now+lord.delay,thawAt:null,readyAt:null};
+    (battle.winterGazeTargets??=new Set()).add(enemy);
+  }
+
+  function glazeProgress(mark,now) {
+    return Math.max(0,Math.min(1,(now-mark.at)/lord.delay));
+  }
+
+  function gazeSlow(enemy,now) {
+    const mark=enemy.winterGazeMark;
+    if (!mark || mark.thawAt!=null || enemy.po || enemy.dead) return 1;
+    const start=enemy.boss?lord.bossStartSlow:lord.startSlow;
+    const end=(enemy.boss?lord.bossSlow:lord.slow)[mark.phase];
+    return 1-start-(end-start)*glazeProgress(mark,now);
+  }
+
+  function castGaze(unit,target,damage,point,phase,angle,distance) {
+    if ((unit.n-1)%3!==0) {
+      hit(target,damage);
+      effect(G,'crystal',point,phase,angle,distance);
+      return;
+    }
+    const targets=gazeTargets(G,unit,phase);
+    const primary=targets.indexOf(target);
+    if (primary>0) {
+      targets.splice(primary,1);
+      targets.unshift(target);
+    }
+    const victims=targets.slice(0,lord.targets[phase]);
+    hit(target,damage);
+    effect(G,'gaze',[unit.x,unit.y],phase,angle,lord.radius[phase]);
+    for (const enemy of victims) {
+      if (enemy!==target) hit(enemy,damage*lord.splash[phase]);
+      markGaze(G,enemy,phase);
+    }
+  }
+
+  function stepGaze(battle) {
+    const marked=battle.winterGazeTargets;
+    if (!marked?.size) return;
+    const now=clock(battle);
+    for (const enemy of marked) {
+      const mark=enemy.winterGazeMark;
+      if (enemy.dead || enemy.po || !battle.en.includes(enemy)) {
+        delete enemy.winterGazeMark;
+        marked.delete(enemy);
+      } else if (mark.thawAt!=null) {
+        if (mark.thawAt<=now) marked.delete(enemy);
+      } else if (now+1e-8>=mark.freezeAt) {
+        const duration=enemy.boss?lord.bossFreeze[mark.phase]:lord.freeze;
+        mark.thawAt=now+duration;
+        mark.readyAt=mark.thawAt+lord.reapplyDelay;
+        enemy.stun=Math.max(enemy.stun||0,duration);
+      }
+    }
   }
 
   function chilled(enemy, battle) {
@@ -408,6 +511,7 @@
   }
 
   function slow(enemy, battle, speed = 1) {
+    speed=Math.min(speed,gazeSlow(enemy,clock(battle)));
     if (enemy.ty === 'bat') return speed;
     const wall = battle.winterMammothWall;
     if (wall && battle.units.includes(wall.unit) && wall.blocked.includes(enemy) && canBlock(enemy)) return 0;
@@ -431,26 +535,15 @@
       return;
     }
     if (unit.k === 'ancientfrostlord') {
-      const now = clock(G);
-      const ready = (target.winterShatterReady ?? 0) <= now && (chilled(target, G) || field(target, G));
-      hit(target, ready ? damage * (1 + (target.boss ? shatter.bossPower : shatter.power)) : damage);
-      if (ready) {
-        target.winterShatterReady = now + shatter.cooldown;
-        if (phaseTwo && !target.boss && !target.dead) target.stun = Math.max(target.stun || 0, shatter.stagger);
-      }
-      effect(G, ready ? 'shatter' : 'crystal', point, phase, angle, distance);
+      castGaze(unit,target,damage,point,phase,angle,distance);
       return;
     }
+    const roadAt=target.d;
     hit(target, damage);
     if (unit.k === 'frostity') {
-      const special = unit.n % frost.shots[phase] === 0;
-      if (special) wave(unit, target, damage, point, phase);
-      effect(G, special ? 'sweep' : 'needle', point, phase, angle, distance);
-    } else if (unit.n % glacier.shots[phase] === 0) {
-      const now = G.winterTime ??= 0;
-      G.winterField = {x:point[0], y:point[1], radius:glacier.radius[phase], phase, at:now, until:now + glacier.time[phase]};
-      effect(G, 'rise', point, phase, angle);
-    } else effect(G, 'glint', point, phase, angle, distance);
+      if (unit.n%frost.shots[phase]===0) wave(target,damage,point,phase,roadAt);
+      else effect(G,'needle',point,phase,angle,distance);
+    } else if (!castField(unit,damage,point,phase,angle)) effect(G,'glint',point,phase,angle,distance);
   }
 
   function canAttack(unit) {
@@ -458,13 +551,32 @@
       !(unit.iceLock > 0) && !(G.futurity?.frozen > 0) && !(G.past?.frozen > 0));
   }
 
+  function gazeSnapshot(battle) {
+    const marks=[];
+    if (!battle.winterGazeTargets?.size) return marks;
+    let index=0;
+    for (const enemy of battle.en) {
+      if (enemy.dead) continue;
+      if (index===90 || marks.length===gazeVisualLimit) break;
+      if (battle.winterGazeTargets.has(enemy) && !enemy.po) {
+        const {phase,at,freezeAt,thawAt}=enemy.winterGazeMark;
+        marks.push([index,phase,at,freezeAt,thawAt]);
+      }
+      index++;
+    }
+    return marks;
+  }
+
   function visualSnapshot(battle) {
     const unit = battle.units.find(candidate => candidate.k === mammothKey);
     const state = unit?.winterMammoth;
     const field = battle.winterField;
-    if (!field && !state && !battle.winterEffects?.length) return null;
+    const caster = battle.units.find(candidate => candidate.k === 'ancientfrostlord');
+    const gaze = caster ? {phase:gazePhase(caster,battle)} : null;
+    const gazeMarks = gazeSnapshot(battle);
+    if (!field && !state && !gaze && !gazeMarks.length && !battle.winterEffects?.length) return null;
     const paused = battle.over || battle.iceExpedition?.waiting || battle.past?.paused;
-    return {clock:clock(battle), rate:paused ? 0 : (battle.spd || 1), events:battle.winterEffects || [], field,
+    return {clock:clock(battle), rate:paused ? 0 : (battle.spd || 1), events:battle.winterEffects || [], field, gaze,gazeMarks,
       mammoth:state ? {mode:state.mode, hp:state.hp || 0, max:state.max || 0, broken:Boolean(state.broken), wait:battle.winterMammothWait || 0} : null};
   }
 
@@ -480,9 +592,22 @@
       const duration = effectDuration[event.type];
       const age = values.clock - event.at;
       // A late first snapshot can still show the impact once, without restarting it on subsequent snapshots.
-      return {...event, at:observed?.at ?? (age > duration && age < 1.65 ? values.clock - duration * .36 : event.at)};
+      const replayLateImpact=age>duration && age<1.65;
+      return {...event, at:observed?.at ?? (replayLateImpact ? values.clock - duration * .36 : event.at)};
     });
-    battle.winterVisual = {events, field:values.field, mammoth:values.mammoth, clock:values.clock,
+    const gaze = values.gaze && {phase:Number(Boolean(values.gaze.phase))};
+    const gazeMarks = new Map();
+    if (Array.isArray(values.gazeMarks)) {
+      for (const row of values.gazeMarks.slice(0,gazeVisualLimit)) {
+        if (!Array.isArray(row)) continue;
+        const [index,phase,at,freezeAt,thawAt]=row;
+        const enemy = Number.isInteger(index) && index>=0 && index<90 ? battle.en?.[index] : null;
+        if (!enemy || ![0,1].includes(phase) || !Number.isFinite(at) || !Number.isFinite(freezeAt) ||
+            !(thawAt===null || Number.isFinite(thawAt))) continue;
+        gazeMarks.set(enemy,{phase,at,freezeAt,thawAt});
+      }
+    }
+    battle.winterVisual = {events, field:values.field, gaze,gazeMarks, mammoth:values.mammoth, clock:values.clock,
       rate:Math.max(0,Math.min(3,Number(values.rate ?? 1)||0)), receivedAt:Date.now()};
   }
 
@@ -537,32 +662,98 @@
   function draw(ctx, battle) {
     const now = renderTime(battle);
     drawMammoth(ctx,battle,now);
+    const caster = battle.units.find(unit => unit.k === 'ancientfrostlord');
+    if (caster) {
+      const gaze = battle.guest && battle.winterVisual?.gaze;
+      drawGazeRadius(ctx,caster,gaze ? gaze.phase : gazePhase(caster,battle));
+    }
     const zone = battle.guest ? battle.winterVisual?.field : battle.winterField;
     if (!zone || zone.until <= now) return;
-    const opening = reduceMotion.matches ? 1 : Math.max(.45,Math.min(1,(now - zone.at) / .16));
     ctx.save();
-    ctx.globalAlpha = Math.min(1,(zone.until-now)/.28);
-    const fieldShade = ctx.createRadialGradient(zone.x,zone.y,0,zone.x,zone.y,zone.radius);
-    fieldShade.addColorStop(0,zone.phase ? '#67ceec34' : '#8beac637');
-    fieldShade.addColorStop(1,zone.phase ? '#198bb769' : '#287d8273');
+    ctx.translate(zone.x,zone.y);
+    ctx.globalAlpha = reduceMotion.matches ? 1 : Math.min(1,(zone.until-now)/.22);
+    const radius = zone.radius;
+    const fieldShade = ctx.createRadialGradient(0,0,0,0,0,radius);
+    fieldShade.addColorStop(0,'#51969550');
+    fieldShade.addColorStop(.83,'#2ba5b848');
+    fieldShade.addColorStop(1,'#44cfda83');
     ctx.fillStyle = fieldShade;
     ctx.beginPath();
-    ctx.arc(zone.x,zone.y,zone.radius*opening,0,Math.PI*2);
+    ctx.arc(0,0,radius,0,Math.PI*2);
     ctx.fill();
-    ctx.strokeStyle = zone.phase ? '#92edfa99' : '#a1ffe073';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#0a3b52c2';
+    ctx.lineWidth = 4;
     ctx.stroke();
-    hexagon(ctx,zone.x,zone.y,zone.radius*opening,Math.PI/6);
-    ctx.strokeStyle = zone.phase ? '#c1f3ffd9' : '#a2f9dab3';
-    ctx.lineWidth = zone.phase ? 2 : 1.4;
+    ctx.strokeStyle = zone.phase ? '#aef8ff' : '#89e2e8';
+    ctx.lineWidth = zone.phase ? 2 : 1.5;
     ctx.stroke();
-    if (zone.phase) {
-      hexagon(ctx,zone.x,zone.y,zone.radius*opening*.78);
-      ctx.strokeStyle = '#d7faff76';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    hexagon(ctx,0,0,radius*.79,Math.PI/6);
+    ctx.strokeStyle = '#baf6ff50';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i=0;i<6;i++) {
+      const angle = i*Math.PI/3 + Math.PI/6;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      ctx.moveTo(cos*radius*.24,sin*radius*.24);
+      ctx.lineTo(cos*radius*.68,sin*radius*.68);
+    }
+    ctx.strokeStyle = '#9bfff34f';
+    ctx.stroke();
+    const opening = reduceMotion.matches ? 1 : Math.min(1,Math.max(0,(now-zone.at)/.38));
+    const count = zone.phase ? 8 : 6;
+    for (let i=0;i<count;i++) {
+      const angle = (i+.35)*Math.PI*2/count;
+      const edge = radius*(i%2 ? .72 : .85);
+      const growth = Math.min(1,Math.max(0,opening*1.35-(i%3)*.14));
+      glacierSpike(ctx,Math.cos(angle)*edge,Math.sin(angle)*edge,(i%2 ? 11 : 17)*growth,zone.phase,i%3===0);
     }
     ctx.restore();
+  }
+
+  function gazePhase(unit,battle) {
+    return Number(Boolean((battle.p2 && !(battle.cool>0)) || unit.inf>0));
+  }
+
+  function drawGazeRadius(ctx,unit,phase) {
+    const radius=lord.radius[phase];
+    ctx.save();
+    ctx.translate(unit.x,unit.y);
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.strokeStyle='#173459bd';
+    ctx.lineWidth=3.1;
+    ctx.stroke();
+    ctx.strokeStyle=phase?'#adccffc4':'#99ceec99';
+    ctx.lineWidth=1.35;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function glacierSpike(ctx,x,y,height,phase,amber=false) {
+    if (height<1) return;
+    const width=height*.36;
+    oval(ctx,x,y+1,width*1.3,width*.44,'#1036489e');
+    ctx.beginPath();
+    ctx.moveTo(x-width,y);
+    ctx.lineTo(x-width*.5,y-height*.56);
+    ctx.lineTo(x+width*.28,y-height);
+    ctx.lineTo(x+width,y-height*.21);
+    ctx.lineTo(x+width*.12,y+width*.42);
+    ctx.closePath();
+    ctx.fillStyle=amber?'#ca9965':phase?'#4ca5cc':'#4c9ea9';
+    ctx.fill();
+    ctx.lineWidth=.9;
+    ctx.strokeStyle=amber?'#ffd9a1':'#9ce8f1';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x-width*.5,y-height*.56);
+    ctx.lineTo(x+width*.28,y-height);
+    ctx.lineTo(x+width*.12,y+width*.42);
+    ctx.lineTo(x-width,y);
+    ctx.closePath();
+    ctx.fillStyle=amber?'#ffe4b2':phase?'#aaf4ff':'#a0eade';
+    ctx.fill();
   }
 
   function iceShard(ctx, x, y, angle, length, width, tint) {
@@ -594,39 +785,206 @@
     if (progress>.38) iceShard(ctx,0,0,event.angle+Math.PI*.56,radius*.65,radius*.3,tint);
   }
 
-  function sweep(ctx, phase, progress, angle) {
-    ctx.rotate(angle + Math.PI/2);
-    const radius = frost.radius[phase] * (.33 + .80*progress);
-    const gradient = ctx.createLinearGradient(-radius,0,radius,0);
-    gradient.addColorStop(0,'#d7f7ff0c');
-    gradient.addColorStop(.52,phase ? '#b3f5ff' : '#a3e6ff');
-    gradient.addColorStop(1,'#73bcf621');
-    ctx.strokeStyle = gradient;
-    ctx.lineCap = 'round';
-    ctx.lineWidth = phase ? 7 : 5;
+  function sweep(ctx, event, progress) {
+    const {phase,angle}=event;
+    const width=frost.behind[phase]*(.38+.43*progress);
+    const advance=progress*(frost.behind[phase]+frost.ahead[phase])-frost.ahead[phase]-width*.32;
+    ctx.rotate(angle+Math.PI);
+    ctx.translate(advance,0);
+    const gradient=ctx.createLinearGradient(0,-width,0,width);
+    gradient.addColorStop(0,'#9ccfff10');
+    gradient.addColorStop(.25,'#8bd9ffb6');
+    gradient.addColorStop(.52,'#efffff');
+    gradient.addColorStop(.75,'#9ce6ffc8');
+    gradient.addColorStop(1,'#9ccfff10');
+    ctx.lineCap='round';
     ctx.beginPath();
-    ctx.ellipse(0,0,radius,radius*.56,0,.03,Math.PI*1.04);
+    ctx.moveTo(-width*.47,-width);
+    ctx.quadraticCurveTo(width*1.05,0,-width*.47,width);
+    ctx.quadraticCurveTo(width*.08,0,-width*.47,-width);
+    ctx.fillStyle=phase?'#7edaff79':'#83d9ff61';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-width*.47,-width);
+    ctx.quadraticCurveTo(width*1.05,0,-width*.47,width);
+    ctx.strokeStyle='#164b81b8';
+    ctx.lineWidth=phase?9:7;
     ctx.stroke();
-    if (phase) {
-      ctx.lineWidth = 2.1;
-      ctx.strokeStyle = '#dcfcff';
-      ctx.beginPath();
-      ctx.ellipse(0,-6,radius*.84,radius*.42,0,.21,Math.PI*.88);
-      ctx.stroke();
-    }
-    for (let i=0;i<5;i++) {
-      const a = i * .58 + .36;
-      iceShard(ctx,Math.cos(a)*radius*.97,Math.sin(a)*radius*.53,a+Math.PI/6,(phase?7:5)*(1-progress*.55),1.9,'#94d4ff');
+    ctx.strokeStyle=gradient;
+    ctx.lineWidth=phase?6:4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-width*.48,-width*.59);
+    ctx.quadraticCurveTo(width*.73,0,-width*.48,width*.59);
+    ctx.strokeStyle='#e2fbffc7';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    for (let i=0;i<(phase?9:7);i++) {
+      const fraction=i/(phase?8:6)*2-1;
+      const y=fraction*width*.91;
+      const x=width*(.36-Math.abs(fraction)**2*.81);
+      iceShard(ctx,x+(i%2?7:-3),y,fraction*.70,(phase?8:6)*(1-progress*.35),i%2?2.1:1.55,'#8fd2ff');
     }
   }
 
   function rise(ctx, phase, progress) {
-    const radius = glacier.radius[phase] * (.55 + progress*.43);
+    const radius=glacier.radius[phase]*(.22+progress*.78);
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.strokeStyle='#c1fff1a7';
+    ctx.lineWidth=phase?3:2;
+    ctx.stroke();
+    for (let i=0;i<8;i++) {
+      const angle=i*Math.PI/4+.18;
+      const height=4+Math.sin(progress*Math.PI)*(phase?19:14);
+      glacierSpike(ctx,radius*Math.cos(angle-.08),radius*Math.sin(angle)*.80,height,phase,i%3===0);
+    }
+  }
+
+  function spikes(ctx, phase, progress) {
+    const radius=glacier.radius[phase];
+    ctx.beginPath();
+    ctx.arc(0,0,radius*(.40+.60*progress),0,Math.PI*2);
+    ctx.strokeStyle='#e7ffd1b9';
+    ctx.lineWidth=phase?2.4:1.8;
+    ctx.stroke();
+    for (let i=0;i<5;i++) {
+      const angle=i*Math.PI*2/5+.32;
+      const reach=radius*(i%2?.48:.31);
+      const height=(phase?22:17)*Math.sin(progress*Math.PI);
+      glacierSpike(ctx,Math.cos(angle)*reach,Math.sin(angle)*reach,height,phase,i%3===0);
+    }
+  }
+
+  function gaze(ctx, event, progress) {
+    const {phase,angle}=event;
+    const radius=event.distance>0 ? event.distance : lord.radius[phase];
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.fillStyle=phase?'#7898ff30':'#6aaaff22';
+    ctx.fill();
+    ctx.strokeStyle='#162e67b0';
+    ctx.lineWidth=5;
+    ctx.stroke();
+    ctx.strokeStyle=phase?'#c3d6ff':'#a0dfff';
+    ctx.lineWidth=phase?2.7:1.8;
+    ctx.stroke();
+    hexagon(ctx,0,0,radius*.88,Math.PI/6);
+    ctx.strokeStyle='#aad9ffa1';
+    ctx.lineWidth=1.1;
+    ctx.stroke();
+    ctx.rotate(angle);
+    const heading=(progress-.5)*1.72;
+    const half=phase?.68:.54;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,radius*.97,heading-half,heading+half);
+    ctx.closePath();
+    ctx.fillStyle='#83b9fc64';
+    ctx.fill();
+    ctx.strokeStyle='#e4faff';
+    ctx.lineWidth=phase?3.5:2.5;
+    ctx.stroke();
     for (let i=0;i<6;i++) {
-      const angle = i * Math.PI/3 + Math.PI/6;
-      const px = radius*Math.cos(angle), py = radius*Math.sin(angle);
-      const height = 8 + Math.sin(progress*Math.PI) * (phase ? 18 : 12);
-      iceShard(ctx,px,py-height*.38,-Math.PI/2,height,phase ? 4.4 : 3.6,'#6cc7d6');
+      const a=heading+(i-2.5)*half*.34;
+      const length=radius*(.37+(i%3)*.23);
+      iceShard(ctx,Math.cos(a)*length,Math.sin(a)*length,a,phase?8:6,2.2,'#83bcff');
+    }
+    oval(ctx,3,-4,phase?9:7,3.8,'#e1faff');
+  }
+
+  function drawGazePrism(ctx,phase,elapsed,progress) {
+    const radius=phase?23:20;
+    const opening=reduceMotion.matches?1:Math.min(1,elapsed*6+.30);
+    ctx.scale(opening,opening);
+    ctx.beginPath();
+    ctx.ellipse(0,10,radius+4,10,0,0,Math.PI*2);
+    ctx.strokeStyle='#caf4ff';
+    ctx.lineWidth=1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-radius,9);
+    ctx.lineTo(-radius*.64,-9);
+    ctx.lineTo(1,-29);
+    ctx.lineTo(radius*.76,-12);
+    ctx.lineTo(radius,9);
+    ctx.lineTo(0,18);
+    ctx.closePath();
+    ctx.fillStyle='#75c6ff6e';
+    ctx.fill();
+    ctx.strokeStyle='#dafbff';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1,-29);
+    ctx.lineTo(-7,-3);
+    ctx.lineTo(5,2);
+    ctx.lineTo(0,18);
+    ctx.moveTo(-7,-3);
+    ctx.lineTo(-radius,9);
+    ctx.moveTo(5,2);
+    ctx.lineTo(radius*.76,-12);
+    ctx.strokeStyle='#bcf3ffa7';
+    ctx.lineWidth=1.15;
+    ctx.stroke();
+    if (!reduceMotion.matches && progress>.82) {
+      for (let i=0;i<6;i++) {
+        const angle=i*Math.PI/3;
+        const r=radius*(1+(progress-.82)*3);
+        iceShard(ctx,Math.cos(angle)*r,Math.sin(angle)*r,angle,7,2.5,'#b3d8ff');
+      }
+    }
+  }
+
+  function drawFrostMark(ctx,phase,progress) {
+    const radius=phase?17:15;
+    ctx.beginPath();
+    ctx.ellipse(0,8,radius,6,0,0,Math.PI*2);
+    ctx.strokeStyle='#173653';
+    ctx.lineWidth=2.2;
+    ctx.stroke();
+    ctx.strokeStyle='#a8eaff';
+    ctx.lineWidth=1.35;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0,8,radius,6,0,-Math.PI/2,-Math.PI/2+progress*Math.PI*2);
+    ctx.strokeStyle='#e7fcff';
+    ctx.lineWidth=2.8;
+    ctx.stroke();
+    const height=5+progress*8;
+    iceShard(ctx,-radius*.82,3,-Math.PI*.63,height,2.1,'#8dcdf5');
+    iceShard(ctx,radius*.83,4,-Math.PI*.36,height,2.1,'#a2e8ff');
+    if (progress>.56) iceShard(ctx,0,-14,-Math.PI/2,height*.65,2.2,'#b3d8ff');
+  }
+
+  function drawGazeMark(ctx,enemy,mark,now) {
+    if (now<mark.at || mark.thawAt!=null && now>=mark.thawAt) return;
+    ctx.save();
+    ctx.translate(...pos(enemy.d));
+    if (mark.thawAt==null) {
+      const progress=glazeProgress(mark,now);
+      ctx.globalAlpha=.54+progress*.46;
+      drawFrostMark(ctx,mark.phase,progress);
+    } else {
+      const duration=enemy.boss?lord.bossFreeze[mark.phase]:lord.freeze;
+      const remaining=mark.thawAt-now;
+      ctx.globalAlpha=Math.min(1,remaining*8);
+      drawGazePrism(ctx,mark.phase,Math.max(0,duration-remaining),Math.max(0,1-remaining/duration));
+    }
+    ctx.restore();
+  }
+
+  function drawGazeMarks(ctx,battle,now) {
+    if (battle.guest) {
+      for (const [enemy,mark] of battle.winterVisual?.gazeMarks ?? []) drawGazeMark(ctx,enemy,mark,now);
+      return;
+    }
+    if (!battle.winterGazeTargets?.size) return;
+    let remaining=gazeVisualLimit;
+    for (const enemy of battle.en) {
+      if (!battle.winterGazeTargets.has(enemy) || enemy.dead || enemy.po) continue;
+      drawGazeMark(ctx,enemy,enemy.winterGazeMark,now);
+      if (!--remaining) break;
     }
   }
 
@@ -676,8 +1034,7 @@
   function drawEffects(ctx, battle) {
     const now = renderTime(battle);
     const events = battle.guest ? battle.winterVisual?.events : battle.winterEffects;
-    if (!events) return;
-    for (const event of events) {
+    for (const event of events ?? []) {
       const {x,y,type,angle,phase,at} = event;
       const time = (now-at)/effectDuration[type];
       if (time<0 || time>=1) continue;
@@ -685,8 +1042,10 @@
       ctx.save();
       ctx.translate(x,y);
       ctx.globalAlpha = (1 - time) ** .72;
-      if (type==='sweep') sweep(ctx,phase,progress,angle);
+      if (type==='sweep') sweep(ctx,event,progress);
       else if (type==='rise') rise(ctx,phase,progress);
+      else if (type==='spikes') spikes(ctx,phase,progress);
+      else if (type==='gaze') gaze(ctx,event,progress);
       else if (type==='sword') sword(ctx,phase,progress,angle);
       else if (type==='shatter' || type==='brace' || type==='collapse' || type==='return') fragments(ctx,phase,progress,type);
       else if (type==='glint') shot(ctx,event,progress,'#7cdbbf',8);
@@ -694,6 +1053,7 @@
       else shot(ctx,event,progress,'#b59dff',11);
       ctx.restore();
     }
+    drawGazeMarks(ctx,battle,now);
   }
 
   window.WinterUnits = {units, register, canAttack, attack, step, slow, draw, drawEffects, visualSnapshot, applyVisualSnapshot};

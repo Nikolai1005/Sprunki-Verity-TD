@@ -2,8 +2,8 @@
   'use strict';
 
   const labels = {
-    winter: ['Пробуждение льда', '1–14 декабря', 'Под озером Админити нашёл следы древних Верити. Кто просыпается во льду?'],
-    holiday: ['Сердце праздника', '15 декабря – 10 января', 'Золотая звезда на вершине ёлки ждёт, когда Верития зажжёт её вместе.'],
+    winter: ['Пробуждение льда', '1–13 декабря', 'Под озером Админити нашёл следы древних Верити. Кто просыпается во льду?'],
+    holiday: ['Сердце праздника', '14 декабря – 10 января', 'Направляй праздничную энергию в золотую звезду на верхушке ёлки.'],
     closed: ['Зимний архив', '1 декабря – 10 января', 'Рассмотри находки, собранные за зимние главы.']
   };
   const areas = {tree: 'Ёлка', workshop: 'Подарки', station: 'Станция', amber: 'Магазин янтаря', museum: 'Музей'};
@@ -11,11 +11,6 @@
   const areaIcons = {station: '❄', amber: '◆', museum: '◇', tree: '✦', workshop: '🎁'};
   const rarities = {common: '#a9edf6', rare: '#88a8ff', epic: '#c6adff', legendary: '#ffda8c', mythic: '#ff9fd4', secret: '#84edc7'};
   const artifactArt = ['coins', 'crown', 'staff', 'mechanism', 'heart', 'crystal'];
-  const fieldNotes = {
-    frostity: ['Сдерживает группы', 'Ледяная волна замедляет цель и до трёх соседей, обычных Шумов отталкивает назад по дороге.', 'Волна шире, выходит чаще и сильнее замедляет и отталкивает.', 'Поставь возле поворота, чтобы Verity дольше стрелял по проходящей группе. Боссов волна только замедляет.'],
-    glacierity: ['Усиливает контроль', 'Поле замедляет врагов. Уже замедленные внутри теряют ещё часть скорости.', 'Ледяное поле шире, держится дольше и появляется чаще.', 'Поставь там, где ледяная волна Frostity накрывает больше всего Шумов.'],
-    ancientfrostlord: ['Раскалывает лёд', 'Наносит дополнительный урон по цели под действием Frostity или Glacierity.', 'Раскол ещё и ненадолго оглушает обычного Шума.', 'Поставь так, чтобы древний хранитель и один из ледяных Верити били по одному участку дороги.']
-  };
   const difficulties = {easy:'Лёгкая', medium:'Средняя', hard:'Сложная', insane:'Инсейн'};
   const ru = new Intl.NumberFormat('ru-RU');
   const plurals = new Intl.PluralRules('ru-RU');
@@ -344,14 +339,15 @@
       (next?pic(next.item.unit,1,53):'')+'<span><small>'+ (next?'Следующий Верити':'Верити экспедиции') +'</small><strong>'+safe(summary)+'</strong></span>'+
       '<span class="winter-guide-label">Все 3 Верити</span></summary>'+
       '<div class="winter-units-grid">'+rewards.map(({item,restored,owned,missing})=>{
-        const key=item.unit, unit=TY[key], rarity=RA[key], [role,one,two,tip]=fieldNotes[key];
+        const key=item.unit, unit=TY[key], rarity=RA[key], notes=window.IceExpeditionsProgress?.unitNotes?.[key];
         const status=owned?'В коллекции':restored?'Находка в музее':!canResearch?'Экспедиция откроется 1 декабря':
           missing?'До награды ещё '+shards(missing):'Осколков хватает';
         return '<article class="winter-unit" data-unit="'+key+'" style="--unit-accent:'+rarities[rarity.toLowerCase()]+'">'+
-          '<div class="winter-unit-name"><h4>'+safe(unit.n)+'</h4><span>'+safe(rarity)+'</span></div><p>'+safe(role)+'</p>'+
-          '<div class="winter-unit-phases">'+[one,two].map((line,i)=>'<figure>'+pic(key,i+1,80)+
+          '<div class="winter-unit-name"><h4>'+safe(unit.n)+'</h4><span>'+safe(rarity)+'</span></div>'+
+          (notes?'<p>'+safe(notes.role)+'</p><div class="winter-unit-phases">'+[notes.first,notes.second].map((line,i)=>'<figure>'+pic(key,i+1,80)+
             '<figcaption><b>Фаза '+(i+1)+'</b><span>'+safe(line)+'</span></figcaption></figure>').join('')+'</div>'+
-          '<p class="winter-unit-tip">'+safe(tip)+'</p><p class="winter-unit-source">Находка «'+safe(item.name)+'» · '+shards(item.cost)+'</p>'+
+            '<p class="winter-unit-tip">'+safe(notes.tip)+'</p>':'<p>'+safe(unit.d)+'</p>')+
+          '<p class="winter-unit-source">Находка «'+safe(item.name)+'» · '+shards(item.cost)+'</p>'+
           '<p class="winter-unit-status" data-owned="'+owned+'">'+safe(status)+'</p></article>';
       }).join('')+'</div></details>';
   }
@@ -483,15 +479,15 @@
     const goal=Math.max(1,state.treeTarget);
     const treeLevel=Math.max(0,Math.min(total,state.treeLevel));
     const next=api.treeLevels[treeLevel];
-    const progress=next?{label:'Общая энергия ёлки',value,max:goal}:null;
+    const progress=next?{label:preview?'Общая энергия ёлки':'Энергия твоей ёлки',value,max:goal}:null;
     const party=actionButton('party','Открыть вечеринку');
     return goalCard({symbol:'✦',title:next?'Следующий этап — '+next.name:'Ёлка зажглась полностью',
-      body:next?(active?'До следующего этапа осталось '+fmt(goal-value)+' энергии. Каждый выигранный бой помогает ёлке.':'Праздничная глава открывается 15 декабря.'):
+      body:next?(active?'До следующего этапа осталось '+fmt(goal-value)+' энергии. Каждый выигранный бой помогает ёлке.':'Праздничная глава открывается 14 декабря.'):
         'Открыты все пять уровней. За победы по-прежнему начисляется энергия для личных подарков во время главы.',progress,
       actions:active?(next?battleActions(party):actionButton('tab','Открыть мастерскую',{id:'workshop',primary:true})+party):'',
       extra:active&&next?battleOptions('holiday'):''})+
       '<div class="winter-feature" data-chapter="holiday">'+canvas('detail','','holiday|'+treeLevel) + '<div class="winter-feature-text">' +
-      '<p class="winter-kicker">Уровень '+treeLevel+' из '+total+'</p><h3>Ёлка Веритии</h3><p>Общая энергия · <b>'+fmt(value)+'</b></p>' +
+      '<p class="winter-kicker">Уровень '+treeLevel+' из '+total+'</p><h3>Ёлка Веритии</h3><p>'+(preview?'Общая энергия':'Энергия твоей ёлки')+' · <b>'+fmt(value)+'</b></p>' +
       '<p>Твой вклад · <b>'+fmt(state.totalEnergy)+'</b></p><p>За вклад открываются личные награды. Энергию можно тратить в мастерской.</p>'+
       (preview?'<small>В тесте ёлку развивают профили этого браузера.</small>':'')+'</div></div>' +
       '<div class="winter-milestones" aria-label="Этапы ёлки">'+api.treeLevels.map((level,index) =>
@@ -510,8 +506,8 @@
     const limit=state.giftLimit || 3;
     const next=api.gifts.find(item=>!state.crafted[item.id]);
     const ready=active&&next&&state.energy>=next.cost;
-    const unavailable=chapter==='closed'&&Date.now()>=api.schedule.end?'Праздничная глава завершилась.':'Мастерская открывается 15 декабря.';
-    const body=!active?unavailable:!next?'Все личные подарки собраны. Можно отправить бесплатную посылку другу.':ready?
+    const unavailable=chapter==='closed'&&Date.now()>=api.schedule.end?'Праздничная глава завершилась.':'Мастерская открывается 14 декабря.';
+    const body=!active?unavailable:!next?(preview?'Все личные подарки собраны. Можно отправить бесплатную посылку другу.':'Все подарки мастерской собраны.'):ready?
       'Можно собрать подарок «'+next.name+'».':'Для подарка «'+next.name+'» нужно ещё '+fmt(next.cost-state.energy)+' энергии. Энергию дают за победы.';
     return goalCard({symbol:'🎁',title:'Мастерская подарков',body,
       reward:next?.reward,
@@ -616,7 +612,7 @@
     const cleared=Object.keys(expeditions?.completed||{}).length;
     for(const button of entryButtons) {
       button.dataset.chapter=chapter;
-      button.hidden=!preview&&chapter==='closed'&&!found;
+      button.hidden=!preview&&chapter==='closed'&&!found&&!cleared&&!state.totalEnergy;
       button.querySelector('strong').textContent=heading;
       button.querySelector('small').textContent=chapter==='closed'?'Открыть зимний архив':chapter==='winter'?
         (cleared?'Продолжить экспедицию · '+cleared+' из 12 этапов':'Открыть экспедиции · '+date):'Открыть зимний ивент · '+date;
@@ -715,6 +711,24 @@
     dashboard.showModal();
     dashboard.scrollTop=0;
     if(chapter==='holiday'&&tab==='tree'&&!window.WinterProgress.getState().intro.holiday)openStory();
+  }
+
+  function openHoliday() {
+    const api=window.WinterProgress;
+    if (api.calendarChapter()!=='holiday') return;
+    if (preview) {
+      api.setPreviewChapter('holiday');
+      chapterSelection='holiday';
+    }
+    if (!dashboard?.open) {
+      open('tree');
+      return;
+    }
+    tab='tree';
+    announce('');
+    render();
+    dashboard.scrollTop=0;
+    if (!api.getState().intro.holiday) openStory();
   }
 
   function selectChapter(value) {
@@ -820,9 +834,8 @@
     const api=window.WinterProgress;
     const id=api.profileId==='friend'?'pilot':'friend';
     const name=api.listProfiles().find(profile=>profile.id===api.profileId)?.name;
-    return '<details class="winter-chapter-menu"><summary>Сменить главу</summary><div class="winter-chapter-choices">'+
-      actionButton('chapter','Открыть экспедиции',{id:'winter'})+actionButton('chapter','Открыть Новый год',{id:'holiday'})+
-      actionButton('chapter','Играть по календарю',{id:'calendar'})+'<p>Тестовый профиль · '+safe(name)+'</p><a class="winter-profile-link" href="'+safe(api.profileURL(id))+'">'+
+    return '<details class="winter-chapter-menu"><summary>Тестовый профиль</summary><div class="winter-chapter-choices">'+
+      '<p>'+safe(name)+'</p><a class="winter-profile-link" href="'+safe(api.profileURL(id))+'">'+
       (id==='friend'?'Перейти к профилю исследователя':'Перейти к профилю друга')+'</a></div></details>';
   }
 
@@ -956,5 +969,5 @@
     });
   }
 
-  window.WinterUI={mount,open,selectedBattleMap,expeditionVictory};
+  window.WinterUI={mount,open,openHoliday,selectedBattleMap,expeditionVictory};
 })();

@@ -1,0 +1,267 @@
+#advent-calendar {
+  --advent-paper: #fff1d2;
+  --advent-gold: #ffd18a;
+  --advent-snow: #a7dfe9;
+  --advent-muted: #e7dacb;
+  width: min(875px, calc(100% - 24px));
+  max-width: none;
+  max-height: min(94dvh, calc(100% - 16px));
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #b68b65;
+  border-radius: 20px;
+  color: var(--advent-paper);
+  background: #2b2228;
+  color-scheme: dark;
+  box-shadow: 0 24px 80px #040e23aa;
+  font: 700 1rem/1.45 Nunito, system-ui, sans-serif;
+}
+
+#advent-calendar::backdrop {background:#0d1626cd}
+#advent-calendar :is(button):focus-visible {
+  outline: 2px solid #dcf9ff;
+  outline-offset: 3px;
+}
+
+#advent-calendar .advent-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: 184px;
+  margin: 0;
+  overflow: hidden;
+  padding: 30px clamp(16px,4vw,36px);
+  border-bottom: 1px solid #a87b58;
+  background:
+    radial-gradient(ellipse at 82% 65%, #ce8b4e64, transparent 53%),
+    repeating-linear-gradient(0deg,#af795719 0 1px,transparent 1px 37px),
+    linear-gradient(113deg,#2c252c 9%,#493238 57%,#5f433d);
+}
+
+.advent-hero-copy {max-width: min(100%, 420px); position:relative;z-index:1}
+#advent-calendar h2 {
+  margin: 0;
+  color: #fff5dd;
+  font-size: clamp(2.05rem,5.4vw,3.8rem);
+  font-weight: 1000;
+  line-height: .96;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+  text-shadow: 0 4px 12px #231322b3;
+}
+.advent-hero-copy p {
+  margin: 10px 0 0;
+  color: #ffe0ad;
+  font-size: .95rem;
+}
+#advent-calendar .advent-close {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #e8c69d8f;
+  border-radius: 12px;
+  color: var(--advent-paper);
+  background: #2f222cf2;
+  font: 800 29px/1 system-ui,sans-serif;
+}
+
+.advent-illustration {
+  position:absolute;
+  inset: auto clamp(34px,10vw,109px) -6px auto;
+  width:246px;
+  height:176px;
+  pointer-events:none;
+}
+.advent-window {
+  position: absolute;
+  inset: 3px 40px 32px 38px;
+  overflow: hidden;
+  border: 6px solid #b9855a;
+  border-radius: 64px 64px 7px 7px;
+  background:
+    radial-gradient(circle at 75% 26%,#fee7aa 0 8px, #fee7aa4a 8px 13px,transparent 18px),
+    radial-gradient(circle at 31% 23%,#d1eff5 0 1px,transparent 2.5px),
+    radial-gradient(circle at 57% 35%,#d1eff5 0 1px,transparent 2.5px),
+    radial-gradient(circle at 87% 45%,#d1eff5 0 1.4px,transparent 3px),
+    radial-gradient(circle at 48% 10%,#d1eff5 0 1px,transparent 2.5px),
+    linear-gradient(180deg,#193449 12%,#3c6b7b 72%,#a4ced2);
+  box-shadow: 0 0 30px #f4ad6547, inset 0 0 15px #8cd0e669, 0 4px 6px #23202c9c;
+}
+.advent-window::after,
+.advent-window::before {content:"";position:absolute;inset:auto;z-index:1;background:#845844}
+.advent-window::before {height:100%;width:4px;left:48%}
+.advent-window::after {width:100%;height:4px;top:48%}
+.advent-window i {
+  position:absolute;
+  bottom:-5px;
+  width:45px;
+  height:75px;
+  background:linear-gradient(115deg,#c8e8e4,#6aafa8 48%,#477076 49%);
+  clip-path:polygon(47% 0,68% 28%,60% 27%,83% 50%,72% 48%,100% 82%,60% 79%,60% 98%,42% 98%,42% 80%,0 87%,25% 52%,17% 54%,40% 28%,31% 30%);
+}
+.advent-window i:nth-child(1) {left:4px}
+.advent-window i:nth-child(2) {right:20px;transform:scale(.75)}
+.advent-window i:nth-child(3) {left:49px;transform:scale(.57) translateY(11px)}
+.advent-parcels {position:absolute;inset:auto 0 6px 0;height:65px}
+.advent-parcels i {
+  position:absolute;
+  bottom:0;
+  width:64px;
+  height:42px;
+  border:1px solid #ecc797aa;
+  border-radius:4px;
+  background:
+    linear-gradient(90deg,transparent 42%,#ffd592 42% 58%,transparent 58%),
+    linear-gradient(180deg,#a95051 0 22%,#753c4a 23% 29%,#984c52 30%);
+  box-shadow: 0 5px 13px #321f2a88;
+}
+.advent-parcels i::before,.advent-parcels i::after {
+  content:"";
+  position:absolute;
+  inset:auto auto calc(100% - 1px) 25%;
+  width:25%;
+  height:10px;
+  border:2px solid #ffd592;
+  border-radius:68% 89% 19% 73%;
+  transform:rotate(21deg);
+}
+.advent-parcels i::after {left:50%;border-radius:89% 68% 73% 19%;transform:rotate(-21deg)}
+.advent-parcels i:nth-child(1) {left:30px;transform:rotate(-8deg)}
+.advent-parcels i:nth-child(2) {
+  left:93px;
+  bottom: 3px;
+  width:83px;
+  height:56px;
+  background:
+    linear-gradient(90deg,transparent 43%,#ffd592 43% 55%,transparent 55%),
+    linear-gradient(180deg,#537e7d 0 21%,#344b58 22% 27%,#446c6c 29%);
+  transform: rotate(4deg);
+}
+.advent-parcels i:nth-child(3) {width:48px;height:32px;left:177px;transform:rotate(9deg)}
+
+.advent-content {padding: 15px clamp(12px,4vw,36px) 20px}
+.advent-summary {
+  display:grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+.advent-countdown,.advent-progress {
+  display:flex;
+  min-height: 62px;
+  min-width: 0;
+  align-items:center;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid #9e7770;
+  border-radius: 12px;
+  background: #3c2d34;
+}
+.advent-countdown {border-color:#567a88;background:#273a46}
+.advent-countdown > span {color:var(--advent-snow);font-size:1.55rem}
+.advent-clock-label,.advent-progress label {
+  margin: 0;
+  color: var(--advent-muted);
+  font-size: .82rem;
+}
+.advent-clock {color:#cef0f0;font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.advent-progress {display:grid;align-content:center;gap:4px}
+.advent-progress label {display:flex;justify-content:space-between;gap:6px;align-items:center}
+.advent-progress label strong {color:var(--advent-gold);white-space:nowrap}
+.advent-progress progress {width:100%;height:8px;display:block;accent-color:#ffc77f}
+.advent-progress progress::-webkit-progress-bar {background:#241e27;border-radius:20px}
+.advent-progress progress::-webkit-progress-value {background:#eeb76b;border-radius:20px}
+.advent-hint {margin:11px 0;color:var(--advent-muted);font-size:.875rem}
+.advent-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#advent-calendar .advent-door {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  min-height:54px;
+  margin:0;
+  padding:4px 3px;
+  border:1px solid #a37c75;
+  border-radius:10px;
+  color:#e7d4cb;
+  background:linear-gradient(145deg,#493541,#362c37);
+  font: 900 1.22rem/1 Nunito, system-ui, sans-serif;
+  box-shadow:inset 0 0 0 3px #241c254f;
+  transition: background-color .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.advent-door-icon {color:#d8b6a4;font-size:.88rem}
+#advent-calendar .advent-door[data-status="available"] {
+  border-color:#efb46f;
+  color:#fff1cf;
+  background:linear-gradient(143deg,#795046,#513940);
+}
+.advent-door[data-status="available"] .advent-door-icon {color:var(--advent-gold)}
+#advent-calendar .advent-door[data-status="claimed"] {border-color:#63908d;background:#2c4a4b;color:#daece8}
+.advent-door[data-status="claimed"] .advent-door-icon {color:#a7ead1}
+#advent-calendar .advent-door[aria-pressed="true"] {border-color:#ffdfaa;box-shadow:inset 0 0 0 2px #eeb773,0 0 0 1px #eeb77346}
+#advent-calendar .advent-door:hover,#advent-calendar .advent-close:hover {border-color:#fff1d2}
+.advent-selection {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+  gap:12px;
+  padding:11px 15px;
+  margin-top:12px;
+  border:1px solid #a67e69;
+  border-radius:12px;
+  background:linear-gradient(122deg,#4b3540,#3a2b35);
+}
+#advent-calendar .advent-selection h3 {margin:0 0 5px;color:#ffebcb;font-size:1.09rem}
+.advent-rewards {display:flex;gap:5px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.advent-rewards li {
+  padding:4px 8px;
+  border:1px solid #825f5c;
+  border-radius:6px;
+  color:#ffe4b9;
+  background:#291f2a;
+  font-size:.85rem;
+}
+#advent-calendar .advent-claim {
+  min-height:44px;
+  margin:0;
+  padding:7px 12px;
+  border:1px solid #f1c182;
+  border-radius:9px;
+  color:#392427;
+  background:#ffd599;
+  font: 900 .92rem/1.3 Nunito, system-ui, sans-serif;
+}
+#advent-calendar .advent-claim:disabled {background:#342c36;color:#ead6cb;border-color:#967570}
+.advent-feedback {min-height:1.4em;margin:8px 0 0;color:#ffdfad;font-size:.92rem}
+
+.nc-advent_hearth {color:#ffd196 !important;text-shadow:0 1px 2px #673a36}
+.av.fr-advent_lantern {border:2px solid #ffc883 !important;box-shadow:0 0 0 2px #99583f,0 0 8px #f4bf737a}
+
+@media (max-width:600px) {
+  #advent-calendar .advent-hero {min-height:158px}
+  .advent-illustration {inset:auto 16px -19px auto;transform:scale(.76);transform-origin:bottom right}
+  .advent-hero-copy {max-width:72%}
+  .advent-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:430px) {
+  #advent-calendar .advent-hero {min-height:144px;padding:24px 12px 13px}
+  #advent-calendar {width:calc(100% - 12px);max-height:calc(100% - 12px);border-radius:14px}
+  .advent-illustration {right:-20px;transform:scale(.64);opacity:.73}
+  .advent-hero-copy p {font-size:.84rem}
+  .advent-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #advent-calendar .advent-door {min-height:46px}
+  .advent-selection {grid-template-columns:1fr;gap:8px;padding:10px 12px}
+  .advent-countdown,.advent-progress {padding:6px 8px;gap:5px}
+  .advent-countdown > span {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  #advent-calendar .advent-door {transition:none}
+}
