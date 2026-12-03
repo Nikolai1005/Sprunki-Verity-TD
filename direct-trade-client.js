@@ -102,24 +102,28 @@
 
     const token = test?.token || await onAuth();
     const adminProof = await reviewProof(action, data);
-    const response = await fetch(endpoint, {
-      method:'POST',
-      headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' },
-      body:JSON.stringify({ ...data, action, ...(adminProof ? {adminProof} : {}) }),
-      credentials:'omit',
-      redirect:'error',
-      signal:AbortSignal.timeout(10000)
-    });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result) {
-      const error = Error(result?.error || 'Сервис обмена временно недоступен.');
-      error.status = response.status;
-      throw error;
-    }
-    if (result.inventory && reconcile) {
-      try { syncCollection(result); } catch { /* The next successful poll can apply the receipt. */ }
-    }
-    return result;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(endpoint, {
+        method:'POST',
+        headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' },
+        body:JSON.stringify({ ...data, action, ...(adminProof ? {adminProof} : {}) }),
+        credentials:'omit',
+        redirect:'error',
+        signal:controller.signal
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result) {
+        const error = Error(result?.error || 'Сервис обмена временно недоступен.');
+        error.status = response.status;
+        throw error;
+      }
+      if (result.inventory && reconcile) {
+        try { syncCollection(result); } catch { /* The next successful poll can apply the receipt. */ }
+      }
+      return result;
+    } finally { clearTimeout(deadline); }
   }
 
   function mountDemo() {

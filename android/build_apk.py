@@ -9,11 +9,37 @@ import shutil
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ANDROID = Path(__file__).resolve().parent
 NAMESPACE = "{http://schemas.android.com/apk/res/android}"
+LOCAL_ASSET = re.compile(r"(?:[a-zA-Z0-9][a-zA-Z0-9._-]{0,90}/){0,3}[a-zA-Z0-9][a-zA-Z0-9._-]{0,90}\.(?:js|css)(?:\?[a-zA-Z0-9._=&-]{1,120})?")
+
+
+class GameAssets(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.urls = {}
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "script":
+            reference = attrs.get("src")
+        elif tag == "link" and attrs.get("rel") == "stylesheet":
+            reference = attrs.get("href")
+        else:
+            return
+        if not reference or urlsplit(reference).netloc:
+            return
+        if not LOCAL_ASSET.fullmatch(reference):
+            raise ValueError(f"Unsupported local game asset: {reference}")
+        filename = reference.partition("?")[0]
+        if filename in self.urls and self.urls[filename] != reference:
+            raise ValueError(f"Multiple versions of a game asset: {filename}")
+        self.urls[filename] = reference
 
 
 def run(*command):
@@ -35,6 +61,13 @@ def game_assets(staging):
     version_name = ".".join(number for number in version.groups() if number is not None)
     version_code = numbers[0] * 1_000_000 + numbers[1] * 1000 + numbers[2]
     shutil.copyfile(game, assets / "index.html")
+    dependencies = GameAssets()
+    dependencies.feed(html)
+    for filename in dependencies.urls:
+        destination = assets / "web" / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(game.parent / filename, destination)
+    (assets / "web-assets.txt").write_text("\n".join(dependencies.urls.values()) + "\n", encoding="utf-8")
     drawable = staging / "res" / "drawable-nodpi"
     drawable.mkdir(parents=True)
     (drawable / "launcher.png").write_bytes(base64.b64decode(icon[1], validate=True))

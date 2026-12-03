@@ -85,7 +85,7 @@ test('the game client supplies valid proofs on its admin requests only', async (
   const ON = {uid:null};
   const window = {SVTD_DIRECT_TRADE:{endpoint}};
   runInNewContext(source, {
-    window, URL, location, AbortSignal, crypto, ON,
+    window, URL, location, AbortController, setTimeout, clearTimeout, crypto, ON,
     M:{fb:{nick:'Admin'}}, ADM:privateKey, onOk:() => true,
     onAuth:async () => { ON.uid = uid; return 'test-identity'; },
     u8:input => encoder.encode(input), b64u:bytes => Buffer.from(bytes).toString('base64url'),

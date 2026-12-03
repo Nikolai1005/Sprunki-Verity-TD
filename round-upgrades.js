@@ -43,7 +43,8 @@
   function refreshUpgradeButton(){
     const button=$('round-upgrade'), unit=G?.selU;
     if(!button||!unit)return;
-    button.disabled=!!G.over||!!unit.og||!supported(unit)||level(unit)>=3||G.coins<cost(unit);
+    const disabled=!!G.over||!!unit.og||!supported(unit)||level(unit)>=3||G.coins<cost(unit);
+    if(button.disabled!==disabled)button.disabled=disabled;
   }
 
   const originalShow=showU;
@@ -63,7 +64,7 @@
   };
 
   const originalHUD=hud;
-  hud=function(){originalHUD();if(G&&ROUND_WAVES[G.key])$('wmx').textContent='/'+battleWaveLimit();refreshUpgradeButton()};
+  hud=function(){originalHUD();refreshUpgradeButton()};
 
   const originalApply=coApply;
   coApply=function(action){
