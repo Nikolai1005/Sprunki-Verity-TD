@@ -734,8 +734,9 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="winter-ui.css?v=6">
 <link rel="stylesheet" href="winter-expeditions.css?v=2">
 <link rel="stylesheet" href="advent-calendar.css?v=1">
-<link rel="stylesheet" href="winter-season-entry.css?v=1">
+<link rel="stylesheet" href="winter-season-entry.css?v=3">
 <link rel="stylesheet" href="winter-party.css?v=3">
+<link rel="stylesheet" href="lantern-event.css?v=1">
 <link rel="stylesheet" href="community-center.css?v=2">
 <link rel="stylesheet" href="direct-trade.css?v=1">
 <link rel="stylesheet" href="trade-enrollment.css?v=1">
@@ -921,9 +922,10 @@ body.ap-arena #modal {z-index:500}
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
 <script src="winter-units.js?v=7"></script>
+<script src="lantern-units.js?v=1"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.84.1"></script>
-<script src="adminity-units.js?v=1.84.1"></script>
+<script src="adminity-units.js?v=1.84.2"></script>
 <script src="vault-ticket-shop.js?v=1.83.1"></script>
 <script>
 var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),C=40,G=null,cur='menu',prev='menu';
@@ -1205,7 +1207,7 @@ function upd(dt){
  }
  if(G.past)PastMachine.tickTowers(dt);
  window.BossityBattle?.tick(dt);
- G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.iceLock>0||u.k==='cashity'||WinterUnits.canAttack?.(u)===false)return;if(u.curse>0){u.curse-=dt;return}if(u.k==='pressity')return;if(u.k=='lord'&&P2)lordPhasePulse(u,dt);u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
+ G.units.forEach(function(u){var t=TY[u.k],P2=G.p2||u.inf>0;if(u.inf>0)u.inf-=dt;if(u.dr>0)u.dr-=dt;if(u.wl>0)u.wl-=dt;if(u.deb>0)u.deb-=dt;if(u.po&&u.po.dead){u.po=null;u.cd=4;say('Demonity вернулся в свою форму.')}if(u.po||u.pastLock>0||u.iceLock>0||AdminityShop.isFarm(u.k)||WinterUnits.canAttack?.(u)===false)return;if(u.curse>0){u.curse-=dt;return}if(u.k==='pressity')return;if(u.k=='lord'&&P2)lordPhasePulse(u,dt);u.cd-=dt;if(u.cd>0||G.cool>0)return;var tg=null,bd=-1;
  if(u.k=='demonity'&&P2){
    let vessel=null;
    for(const enemy of G.en){
@@ -1223,7 +1225,7 @@ function upd(dt){
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
   G.en.forEach(function(e){if(e.dead||e.po||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
   G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();
-  const customShot=TH_UNITS[u.k]||WinterUnits.units[u.k]||u.k==='monster'||u.k==='reaper'||u.k==='skel'||u.k==='raidverity'||
+  const customShot=u.k==='gingerbreadity'||TH_UNITS[u.k]||WinterUnits.units[u.k]||u.k==='monster'||u.k==='reaper'||u.k==='skel'||u.k==='raidverity'||
     (P2&&(u.k==='batv'||u.k==='verity'))||(u.k==='1x1xty'&&RiftReward.phase(u,P2)!==1);
   if(!customShot)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){
@@ -1242,6 +1244,7 @@ function upd(dt){
   else if(u.k==='chronosity')window.PastMachine.attack(u,tg,d,p,P2);
   else if(u.k==='futurity')window.FuturityBattle.attack(u,tg,d,p,P2);
   else if(u.k==='1x1xty')RiftReward.attack(u,tg,d,p,P2);
+  else if(u.k==='gingerbreadity')LanternUnits.attack(u,tg,d,p,P2);
   else if(AdminityShop.units[u.k])AdminityShop.attack(u,tg,d,p,P2);
   else if(TicketLimitedUnits[u.k])TicketLimitedBattle.attack(u,tg,d,p,P2);
   else if(WinterUnits.units[u.k])WinterUnits.attack(u,tg,d,p,P2);
@@ -1721,7 +1724,7 @@ $('col').addEventListener('click',function(event){
 function cvPos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*400/r.height]}
 function cell(p){return[Math.floor(p[0]/C),Math.floor(p[1]/C)]}
 function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&!thTableCell(cx,cy)&&cx>=0&&cy>=0&&cx<16&&cy<10&&!road[cx+','+cy]&&!G.units.some(function(u){return u!==ig&&u.cx==cx&&u.cy==cy})}
-function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy,null,k))return say('Сюда ставить нельзя.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.');battleTutorial.placed()}
+function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy,null,k))return say('Сюда ставить нельзя.');if(AdminityShop.farmConflict(k,G.units))return say('Можно поставить одну ферму на команду: Cashity или SantaFarmity.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.');battleTutorial.placed()}
 function movePlacedVerity(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.');battleTutorial.placed()}
 function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,press=u.k==='pressity'?pressityStats(u,ph):null,rr=Math.round(press?.range??(u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
  b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'% макс. HP цели':press?press.damage.toLocaleString('ru-RU',{maximumFractionDigits:1}):t.dmg)+' · Скорость: '+(press?press.interval.toLocaleString('ru-RU',{maximumFractionDigits:2}):t.rate)+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
@@ -1737,12 +1740,12 @@ function drawUI(){G.units.forEach(function(u){if(G.selU===u){x.strokeStyle='#fff
   if(u.sr){const press=u.k==='pressity';ring(u.x,press?u.y:u.y-4,press?pressityStats(u).range:(u.k==='1x1xty'?RiftReward.range(u,(G.p2&&G.cool<=0)||u.inf>0):TY[u.k].rng)*(lordN(u)?1.15:1)*xR(u),'#ffffff');if(u.k=='lord')ring(u.x,u.y-4,170,'#ff2a3d')}})}
 function chkc(u,id){var h=7,q=u+id;for(var i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))%1679616;var r=h.toString(36).toUpperCase();while(r.length<4)r='0'+r;return r}
 function tm(t){$('tmsg').textContent=t}
-function trd(){var h='';for(var k in TY)if(M.own[k]&&!window.DirectTrade?.manages(k)&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty'&&!WinterUnits.units[k])h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('');window.DirectTradeUI?.renderTradeEntry()}
-$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(window.DirectTrade?.manages(k))return tm('Эту копию можно передать в онлайн-обмене.');if(TH_UNITS[k]||WinterUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='1x1xty')return tm('1x1xty открывается за победу в финале «Машины прошлого».');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
+function trd(){var h='';for(var k in TY)if(M.own[k]&&!window.DirectTrade?.manages(k)&&k!=='simonity'&&k!=='bossity'&&k!=='chronosity'&&k!=='futurity'&&k!=='1x1xty'&&!WinterUnits.units[k]&&!LanternUnits.units[k])h+='<option value="'+k+'">'+TY[k].n+' ('+RA[k]+')</option>';$('tsel').innerHTML=h;$('tcode').textContent='';tm('');window.DirectTradeUI?.renderTradeEntry()}
+$('tgo').onclick=function(){var k=$('tsel').value;if(!k||!M.own[k])return tm('Выбери Верити.');if(window.DirectTrade?.manages(k))return tm('Эту копию можно передать в онлайн-обмене.');if(TH_UNITS[k]||WinterUnits.units[k]||LanternUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='1x1xty')return tm('1x1xty открывается за победу в финале «Машины прошлого».');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(Object.keys(M.own).length<2)return tm('Нельзя отдать единственного Верити.');
  var id=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X'),c='VTD-'+k.toUpperCase()+'-'+id+'-'+chkc(k,id);delete M.own[k];M.used[id]=1;save();$('tcode').textContent=c;
  try{cpy(c);tm('Код скопирован. '+TY[k].n+' убран из твоей коллекции.')}catch(e){tm('Скопируй код. '+TY[k].n+' убран из твоей коллекции.')}
- var h='';for(var q in TY)if(M.own[q]&&!window.DirectTrade?.manages(q)&&q!=='simonity'&&q!=='bossity'&&q!=='chronosity'&&q!=='futurity'&&q!=='1x1xty'&&!WinterUnits.units[q])h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
-$('tacc').onclick=function(){var m=$('tin').value.trim().toUpperCase().match(/^VTD-([A-Z]+)-([A-Z0-9]{5,6})-([A-Z0-9]{4})$/);if(!m)return tm('Неверный код.');var k=m[1].toLowerCase();if(!TY.hasOwnProperty(k)||chkc(k,m[2])!==m[3])return tm('Неверный код.');if(TH_UNITS[k]||WinterUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(M.used[m[2]])return tm('Этот код уже использован на этом устройстве.');
+ var h='';for(var q in TY)if(M.own[q]&&!window.DirectTrade?.manages(q)&&q!=='simonity'&&q!=='bossity'&&q!=='chronosity'&&q!=='futurity'&&q!=='1x1xty'&&!WinterUnits.units[q]&&!LanternUnits.units[q])h+='<option value="'+q+'">'+TY[q].n+' ('+RA[q]+')</option>';$('tsel').innerHTML=h};
+$('tacc').onclick=function(){var m=$('tin').value.trim().toUpperCase().match(/^VTD-([A-Z]+)-([A-Z0-9]{5,6})-([A-Z0-9]{4})$/);if(!m)return tm('Неверный код.');var k=m[1].toLowerCase();if(!TY.hasOwnProperty(k)||chkc(k,m[2])!==m[3])return tm('Неверный код.');if(TH_UNITS[k]||WinterUnits.units[k]||LanternUnits.units[k])return tm('Этого праздничного Верити нельзя передать.');if(k==='bossity')return tm('Bossity — награда за мастерство боссов.');if(k==='chronosity')return tm('Chronosity открывается за участие в Хранилище времени.');if(k==='futurity')return tm('Futurity открывается после 40 миссий «Ивента прошлого».');if(k==='simonity')return tm('Simonity можно получить за квест «Сигнал в метели».');if(M.used[m[2]])return tm('Этот код уже использован на этом устройстве.');
  M.used[m[2]]=1;if(M.own[k]){M.bank+=120;tm('Такой Верити уже есть: +120 монет.')}else{M.own[k]=1;tm('Получен: '+TY[k].n+'!')}save();$('tin').value='';trd()};
 $('trb').onclick=function(){scr('trade')};
 var SPRI=new Image();SPRI.src=SPR;var FBI=new Image();FBI.src=FACEB;var BGI=new Image();BGI.src=ST_BG;
@@ -3808,7 +3811,7 @@ async function coHostTick(){
   }catch(e){}finally{CO.busy=0}
 }
 function coApply(a){if(!G||G.over)return;if(G.past&&a.ty==='m'&&a.m===6){PastMachine.freeze(G);return}var nm=G.coop.gn||'Друг';
- if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y,null,a.k)){var t=TY[a.k];if((a.k=='lord'||a.k=='jack'||a.k=='reaper'||a.k=='hacker'||a.k=='manip'||a.k==='chronosity'||a.k==='pressity'||t.unique)&&G.units.some(function(u){return u.k==a.k}))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
+ if(a.ty=='p'&&TY[a.k]&&okCell(a.x,a.y,null,a.k)){var t=TY[a.k];if(AdminityShop.farmConflict(a.k,G.units))return;if((a.k=='lord'||a.k=='jack'||a.k=='reaper'||a.k=='hacker'||a.k=='manip'||a.k==='chronosity'||a.k==='pressity'||t.unique)&&G.units.some(function(u){return u.k==a.k}))return;if((G.gc||0)<t.cost)return;G.gc-=t.cost;G.units.push({k:a.k,cx:a.x,cy:a.y,x:(a.x+.5)*C,y:(a.y+.5)*C,cd:0,n:0,og:1});hud()}
  else if(a.ty=='s'){var u=G.units.filter(function(o){return o.og&&o.cx==a.x&&o.cy==a.y})[0];if(u){G.units.splice(G.units.indexOf(u),1);G.gc+=Math.floor(TY[u.k].cost*.7);if(G.selU===u){G.selU=null;showU()}}}
  else if(a.ty=='m'&&COPH[a.m]){frToast(onAv(nm)+'<b>'+esc(nm)+':</b> '+esc(COPH[a.m]));say(nm+': '+COPH[a.m])}}
 (function(){var sn=startNow;startNow=function(k){coClose();sn(k);if(M.coop&&coOkMode(k)&&!CO.joining)coOpen();coBar()}})();
@@ -4093,7 +4096,7 @@ function prFireworks(){var o=$('prain');o.className='on fw';var n=0,iv=setInterv
 function prAdd(v,raid){prFix();var mult=prOn()?1:.5;v=Math.max(1,Math.round(v*(raid?mult:1)));M.pty.c+=v;if(raid&&prOn()){M.pty.sv+=v;PR.pend=1;if(M.pty.sv>=300)trGive('saver')}save();prBar()}
 async function prFetch(){if(!onOk()||M.ptyPrev)return;var r=await db('party/pool');if(!r.ok)return;var a=[];for(var u in(r.j||{}))a.push(Object.assign({u:u},r.j[u]));a.sort(function(x,y){return y.v-x.v});PR.pool=a;PR.sum=a.reduce(function(s,x){return s+(x.v||0)},0);PR.lastF=Date.now()}
 async function prPush(){if(!PR.pend||!onOk()||M.ptyPrev||!M.fb||!M.fb.nick)return;PR.pend=0;try{await onAuth();await db('party/pool/'+ON.uid,{m:'PUT',b:{n:M.fb.nick,v:M.pty.sv,t:{'.sv':'timestamp'}}})}catch(e){PR.pend=1}}
-async function prCmds(){if(!onOk())return;try{await onAuth();var r=await db('party/cmd');if(!r.ok||!r.j)return;prFix();for(var id in r.j){var c=r.j[id];if(M.pty.cmd[id])continue;M.pty.cmd[id]=1;save();if(c.ty=='msg'){if(Date.now()-c.t<12e4)anShow(c.x);continue}if(!(c.t>=prS()-6e4&&c.t<prS()+PRL+6e4)||Date.now()-c.t>12e4)continue;
+async function prCmds(){if(!onOk())return;try{await onAuth();var r=await db('party/cmd');if(!r.ok||!r.j)return;prFix();for(var id in r.j){var c=r.j[id];if(M.pty.cmd[id]){window.LanternOnline?.restoreRain(id,c);continue}M.pty.cmd[id]=1;save();if(c.ty=='msg'){if(Date.now()-c.t<12e4)anShow(c.x,true,{id:id,at:c.t});continue}if(!(c.t>=prS()-6e4&&c.t<prS()+PRL+6e4)||Date.now()-c.t>12e4)continue;
   if(c.ty=='rain')prRain();if(c.ty=='boss')prBoss();if(c.ty=='gift'){M.bank+=300;M.seeds+=20;save();prBan('🎁 ПОДАРОК ОТ АВТОРА','+300 🪙 и +20 🎃')}if(c.ty=='crate'){M.pty.free=(M.pty.free||0)+1;save();prBan('🎁 ЯЩИК ОТ АВТОРА','Бесплатное открытие ящика питомцев в «Питомцах 🐾»')}if(c.ty=='shop'){M.pty.shop=1;save();prBan('🛒 ЛАВКА ОТКРЫТА РАНЬШЕ!','Goodbye, Halloweenity! за 400 🍭')}if(c.ty=='cut')prCut();}}catch(e){}}
 async function prSendCmd(ty,msg){if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:ty,t:{'.sv':'timestamp'}}});msg.textContent=r.ok?'✔ Отправлено всем на вечеринке.':'Сервер не принял. Проверь admins и правила Firebase.';if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();if(ty=='rain')prRain();if(ty=='boss')prBoss();if(ty=='gift'){M.bank+=300;M.seeds+=20;save()}if(ty=='crate'){M.pty.free=(M.pty.free||0)+1;save()}if(ty=='shop'){M.pty.shop=1;save()}if(ty=='cut'){mClose();prCut()}}}catch(e){msg.textContent='Нет связи с сервером.'}}
 function prShopOn(){return M.pty&&(M.pty.shop||prMin()>=23)&&Date.now()<prS()+PRX}
@@ -5716,9 +5719,11 @@ setInterval(function(){var w=pmWant();if(w&&!PM.on)pmStart();else if(!w&&PM.on)p
 document.addEventListener('visibilitychange',function(){if(document.hidden&&PM.on)pmStop()});
 /* ---------- сообщения автора сверху экрана ---------- */
 var ANQ=[],ANB=0,ANLOG=[];
-function anShow(t){t=String(t||'').slice(0,140);if(!t)return;ANLOG.unshift({x:t,t:Date.now()});ANLOG=ANLOG.slice(0,6);ANQ.push(t);if(!ANB)anNext();if(cur=='pty')prRender()}
+function anShow(t,fromAuthor,metadata){t=String(t||'').slice(0,140);if(!t)return;
+ if(fromAuthor)window.LanternOnline?.receive(t,metadata);
+ ANLOG.unshift({x:t,t:Date.now()});ANLOG=ANLOG.slice(0,6);ANQ.push(t);if(!ANB)anNext();if(cur=='pty')prRender()}
 function anNext(){var t=ANQ.shift(),b=$('anb');if(!t){ANB=0;b.className='';return}ANB=1;b.innerHTML='<span class="ancr">👑</span><div><small>Автор игры</small><b></b></div>';b.querySelector('b').textContent=t;b.className='show';tone(880,.1,'triangle',.08,1320);tone(1320,.15,'triangle',.06,0,.1);setTimeout(function(){b.className='';setTimeout(anNext,450)},Math.min(12e3,4500+t.length*70))}
-async function admSay(t,msg){t=String(t||'').trim().slice(0,140);if(!t){msg.textContent='Напиши сообщение.';return}if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:'msg',x:t,t:{'.sv':'timestamp'}}});if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();msg.textContent='✔ Сообщение показано всем, кто в игре.';anShow(t)}else msg.textContent='Сервер не принял. Проверь admins и правила Firebase.'}catch(e){msg.textContent='Нет связи с сервером.'}}
+async function admSay(t,msg){t=String(t||'').trim().slice(0,140);if(!t){msg.textContent='Напиши сообщение.';return}if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:'msg',x:t,t:{'.sv':'timestamp'}}});if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();msg.textContent='✔ Сообщение показано всем, кто в игре.';anShow(t,true,{id:r.j.name,at:Date.now()})}else msg.textContent='Сервер не принял. Проверь admins и правила Firebase.'}catch(e){msg.textContent='Нет связи с сервером.'}}
 setInterval(function(){if(prOn()||prAfter())return;if(onOk()&&M.fb&&M.fb.nick&&!document.hidden)prCmds()},8000);
 (function(){var pr=prRender;prRender=function(){pr();if(!ANLOG.length)return;var d=document.createElement('div');d.className='prtl anlog';d.innerHTML='<div class="prgh"><b>👑 Сообщения автора</b></div>'+ANLOG.map(function(m){return'<div class="anl"><span>'+new Date(m.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span><p></p></div>'}).join('');[].forEach.call(d.querySelectorAll('.anl p'),function(p,i){p.textContent=ANLOG[i].x});var B=$('prbody');B.insertBefore(d,B.children[1]||null)}})();
 </script>
@@ -7610,6 +7615,7 @@ for(const key of Object.keys(VAULT_TD_UNITS)){
 }
 TicketLimitedBattle.register();
 AdminityShop.register();
+LanternUnits.register();
 WinterUnits.register({hideUnowned:true});
 thInitArt();
 thUpgradePass();
@@ -8291,6 +8297,8 @@ function apRefreshArena(){
     arPut(1);apNav();lmTick();
   }
   if(cur==='arn'&&AR.party&&!live)arExit('Вечеринка закончилась.',true);
+  var winterHost=$('winter-host-panel');
+  if(winterHost)refreshWinterHostPanel(winterHost);
   var clock=$('ap-panel-clock');
   if(clock){
     clock.textContent=apEventStatus();
@@ -8728,6 +8736,30 @@ async function apMarketBuy(id){
   if(apMarketIsOpen())apMarket('Получено · '+offer.name);
 }
 
+function lanternHostLive(){
+  const phase=window.LanternLedger?.windowAt().phase;
+  return !window.WINTER_PREVIEW&&(phase==='mission'||phase==='shop');
+}
+
+function refreshWinterHostPanel(panel){
+  panel.hidden=!lanternHostLive();
+  const rain=panel.querySelector('[data-lantern-rain]');
+  rain.disabled=!window.LanternOnline?.allowRain()||!!window.LanternOnline.rainCurrent()||rain.dataset.sending==='1';
+}
+
+function winterHostPanel(){
+  return '<section class="ap-card" aria-label="Предпросмотр Базы Фонаря"><h3>Зачистка Базы Фонаря · предпросмотр</h3>'+
+    '<p>Пройди маршрут с начала или проверь покупки в лавке. Пробные пряники и Верити доступны до выхода из репетиции.</p>'+
+    '<button type="button" class="go" data-lantern-preview="mission">Начать у саней</button>'+
+    '<button type="button" data-lantern-preview="shop">Посмотреть лавку</button></section>'+
+    '<div id="winter-host-panel"'+(lanternHostLive()?'':' hidden')+'><section class="ap-card" aria-label="Пульт ведущего">'+
+    '<h3>База Фонаря · пульт ведущего</h3>'+
+    '<p>Дождь доступен во время зачистки, чат — до закрытия лавки.</p>'+
+    '<button type="button" data-lantern-rain'+(window.LanternOnline?.allowRain()&&!window.LanternOnline.rainCurrent()?'':' disabled')+'>Дождь из пряников</button>'+
+    '<label class="adsay">Чат ведущего <input id="lantern-host-text" type="text" maxlength="140" placeholder="Обращение к хранителям"></label>'+
+    '<button type="button" data-lantern-say>Отправить в чат</button><p role="status" id="winter-host-status"></p></section></div>';
+}
+
 function apTabs(){
   return '<div class="ap-tabs" role="group" aria-label="Админ-панель"><button type="button" data-ap-tab="main" aria-pressed="'+(AP.tab==='main')+'">Основное</button><button type="button" data-ap-tab="party" aria-pressed="'+(AP.tab==='party')+'">🎉 Вечеринка</button></div>';
 }
@@ -8745,7 +8777,7 @@ function apControls(message){
     var used=AP.commands[kind];
     return '<button type="button" data-ap-command="'+kind+'"'+(!apControlOpen(kind)||AP.busy||used?' disabled':'')+'>'+text+(used?' ✓':'')+'</button>';
   }
-  return apTabs()+'<div class="ap-card"><h3>🎉 Вечеринка на Арене</h3><p>'+AP_SCHEDULE+'</p><p id="ap-panel-clock">'+
+  return apTabs()+winterHostPanel()+'<div class="ap-card"><h3>🎉 Вечеринка на Арене</h3><p>'+AP_SCHEDULE+'</p><p id="ap-panel-clock">'+
     apEventStatus()+'</p><button type="button" data-ap-item="arena"'+(!live?' disabled':'')+'>'+(cur==='arn'?'Вернуться на арену':'Зайти на арену')+'</button>'+
     '<small id="ap-attendees">'+apAttendeesLabel()+'</small></div>'+
     '<div class="ap-card"><h3>Подарки участникам</h3>'+button('coins','Раздать 500 🪙 и 20 💎')+button('turkey','Раздать Turkey-ящик')+
@@ -8849,7 +8881,7 @@ async function apAdminAction(kind){
     if(tab==='main')AP.tab='main';
     if(AP.tab==='party'){apShowPanel();return}
     normal.apply(this,arguments);
-    $('mc').insertAdjacentHTML('afterbegin',apTabs());
+    $('mc').insertAdjacentHTML('afterbegin',apTabs()+winterHostPanel());
   };
   scr=function(n){
     var out=screen.apply(this,arguments);
@@ -8871,6 +8903,23 @@ $('mc').addEventListener('click',function(event){
     apItems();return;
   }
   if(!ADM||$('mt').textContent!=='🛠 Админ-панель')return;
+  if(button.hasAttribute('data-lantern-preview')){
+    window.LanternEvent.open({rehearse:true, startAtShop:button.dataset.lanternPreview==='shop'});
+    return;
+  }
+  if(button.hasAttribute('data-lantern-rain')||button.hasAttribute('data-lantern-say')){
+    if(!button.closest('#winter-host-panel'))return;
+    const rain=button.hasAttribute('data-lantern-rain');
+    if(!lanternHostLive())return;
+    if(rain&&(!window.LanternOnline?.allowRain()||window.LanternOnline.rainCurrent()))return;
+    const text=rain?window.LanternOnline.rainText:$('lantern-host-text').value;
+    button.disabled=true;button.dataset.sending='1';
+    admSay(text,$('winter-host-status')).finally(()=>{
+      delete button.dataset.sending;
+      button.disabled=rain&&(!window.LanternOnline?.allowRain()||!!window.LanternOnline.rainCurrent());
+    });
+    return;
+  }
   if(button.dataset.apTab){AP.tab=button.dataset.apTab;admPanel();return}
   if(button.dataset.apItem==='arena'){mClose();if(cur!=='arn')arEnter({party:true});return}
   if(button.dataset.apCommand)apAdminAction(button.dataset.apCommand);
@@ -9630,22 +9679,27 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<script src="winter-progress.js?v=3"></script>
+<script src="winter-progress.js?v=6"></script>
+<script src="lantern-ledger.js?v=3"></script>
+<script src="lantern-art.js?v=1"></script>
+<script src="lantern-battle.js?v=1"></script>
+<script src="lantern-online.js?v=1"></script>
+<script src="lantern-event.js?v=2"></script>
 <script src="winter-party.js?v=3"></script>
 <script src="winter-expeditions-data.js?v=1"></script>
 <script src="winter-expeditions-progress.js?v=5"></script>
 <script src="winter-expeditions-ui.js?v=4"></script>
 <script src="winter-ui.js?v=9"></script>
 <script src="winter-battle.js?v=6"></script>
-<script src="winter-expeditions-battle.js?v=3"></script>
+<script src="winter-expeditions-battle.js?v=4"></script>
 <script src="advent-calendar.js?v=1"></script>
 <script src="advent-calendar-ui.js?v=1"></script>
-<script src="winter-season-entry.js?v=1"></script>
+<script src="winter-season-entry.js?v=5"></script>
 <script src="community-center-store.js?v=2"></script>
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>
 <script src="hacker-verity-effects.js?v=1"></script>
-<script src="special-verity-effects.js?v=1"></script>
+<script src="special-verity-effects.js?v=2"></script>
 <script src="thanksgiving-verity-effects.js?v=1"></script>
 <script>window.SVTD_DIRECT_TRADE??={endpoint:'https://svtd-cloud-progress-api.confidenttapioca2.chatgpt.site/api/direct-trade'}</script>
 <script src="direct-trade-client.js?v=5"></script>

@@ -117,7 +117,8 @@
       artifacts: {...asRecord(raw.artifacts)}, crafted: {...asRecord(raw.crafted)},
       titles: {...asRecord(raw.titles)}, cosmetics: {...asRecord(raw.cosmetics)},
       victories: copyKeys(raw.victories), claimedGifts: copyKeys(raw.claimedGifts),
-      personal: {...asRecord(raw.personal)}, intro: {...asRecord(raw.intro)}
+      personal: {...asRecord(raw.personal)}, intro: {...asRecord(raw.intro)},
+      ...(raw.lantern ? {lantern: {...asRecord(raw.lantern)}} : {})
     };
   }
 
@@ -246,6 +247,15 @@
       if (value === undefined) delete M[key];
       else M[key] = value;
     }
+  }
+
+  function changeLantern(update) {
+    return changeSeason(state => {
+      const event = {...asRecord(state.lantern)};
+      const result = update(event, M.own);
+      if (result.ok) state.lantern = event;
+      return result;
+    });
   }
 
   function grant(state, reward) {
@@ -384,7 +394,7 @@
   }
 
   const portal = window.WinterProgress = {chapter, calendarChapter, setPreviewChapter, getState, recordVictory, awardFor,
-    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, conflicts, artifacts, stations, gifts,
+    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, changeLantern, conflicts, artifacts, stations, gifts,
     treeLevels, milestones, schedule, dates, profileId, profileURL, listProfiles};
 
   window.addEventListener('storage', event => {
