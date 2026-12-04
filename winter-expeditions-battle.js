@@ -519,6 +519,7 @@
       G.gc < unit.cost || G.units.some(other => other.cx === cx && other.cy === cy)) return;
     const onRoad = Boolean(road[cx+','+cy]);
     if (onRoad !== (key === 'pressity')) return;
+    if (AdminityShop.farmConflict(key,G.units)) return;
     const unique = unit.unique || ['lord','jack','reaper','hacker','manip','chronosity','pressity'].includes(key) || FUSM[key]?.u;
     if (unique && G.units.some(other=>other.k===key)) return;
     G.gc -= unit.cost;
@@ -620,10 +621,10 @@
     tickSkills(ice, dt);
     const locked = G.units.filter(unit=>unit.iceLock>0);
     for (const unit of locked) unit.iceLock = Math.max(0,unit.iceLock-dt);
-    const before = G.coins;
+    const before = G.coins, farmIncome = G.cashHostIncome || 0;
     previous.call(context, dt);
     if (ice.pairId) {
-      G.gc += Math.max(0,G.coins-before);
+      G.gc += Math.max(0,G.coins-before-((G.cashHostIncome||0)-farmIncome));
       sendSnapshot();
     }
   }
@@ -755,8 +756,8 @@
         if (!unit.mine) return say('Этого Верити поставил напарник.');
         const level = unit.upgradeLevel || 1;
         const options = [['Продать',()=>{mClose();guestAction({type:'sell',cx,cy});}],['Закрыть',mClose]];
-        if (level<3 && TY[unit.k]?.dmg>0) {
-          const price=unit.k==='pressity' ? window.RoundUpgrades?.price?.(unit) : 0;
+        if (level<3 && (TY[unit.k]?.dmg>0 || AdminityShop.isFarm(unit.k))) {
+          const price=window.RoundUpgrades?.price?.(unit);
           const label=price ? 'Улучшить · '+price+' 🪙' : 'Улучшить';
           options.unshift([label,()=>{mClose();guestAction({type:'upgrade',cx,cy,level});}]);
         }

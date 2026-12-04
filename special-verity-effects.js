@@ -5,7 +5,7 @@
   const lifetimes = {
     gum: 360, propeller: 250, bubble: 410, impact: 490, mimic: 440,
     iceHit: 270, iceBurst: 450, bomb: 470, magnet: 330,
-    binary: 380, pumpkinBomb: 430, candyHit: 390, orbitRewind: 430
+    binary: 380, pumpkinBomb: 430, candyHit: 390, orbitRewind: 430, gingerStar: 560, parcelPay: 900
   };
   const fullTurn = Math.PI * 2;
   const historyMs = 1300;
@@ -226,6 +226,8 @@
         line(ctx,'#a95930',1.4,[0,-size*.66],[0,size*.66]);
       }
     },
+    gingerStar(ctx,fx,p) { LanternUnits.drawThrow(ctx,fx,reducedMotion.matches?.74:p); },
+    parcelPay(ctx,fx,p) { LanternUnits.drawIncome(ctx,fx,p); },
     orbitRewind(ctx,fx,p) {
       trail(ctx,fx,'#9bfff1',3);
       ctx.translate(fx.x,fx.y);

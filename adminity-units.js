@@ -9,7 +9,7 @@
     voltity:{n:'Voltity',rar:'Legendary',limited:true,unlockTickets:1000,cost:380,dmg:28,rate:1.07,rng:113,col:'#7deaff',
       ability:'Цепная молния',d:'После попадания молния перескакивает на пять следующих врагов позади цели, по 36% урона. В фазе 2 вертикальный разряд бьёт цель и всех врагов от неё в сторону базы до следующего поворота на 200% базового урона. На горизонтальном участке остаётся цепь.'},
     cashity:{n:'Cashity',rar:'Epic',limited:true,unique:true,unlockTickets:800,cost:330,dmg:0,rate:1,rng:0,col:'#a8e470',
-      ability:'Касса раунда',d:'Ферма без атаки. В конце каждой волны приносит владельцу 44 / 76 / 120 монет раунда. Улучшения стоят 180 и 290 монет. Один Cashity на команду.'},
+      ability:'Касса раунда',d:'Ферма без атаки. В конце каждой волны приносит владельцу 44 / 76 / 120 монет раунда. Улучшения стоят 180 и 290 монет. У Cashity и SantaFarmity один общий слот на команду.'},
     discolordity:{n:'Discolordity',rar:'Mythic',limited:true,unique:true,unlockTickets:1500,cost:520,dmg:26,rate:1.12,rng:107,col:'#fb92fd',
       ability:'Четыре такта',d:'По кругу: двойной урон, оглушение, отбрасывание обычной цели, усиливающий удар (+50%). Во второй фазе поле 6×6 клеток даёт другим Верити в нём +12% урона и −10% к интервалу атак, а врагов замедляет на 38%. Боссы меньше замедляются и оглушаются.'}
   };
@@ -20,11 +20,18 @@
   };
   const offers = Object.freeze({...units,...fashion});
   const level = tower => Math.max(1,Math.min(3,Number(tower.upgradeLevel)||1));
-  const special = tower => tower?.k===keys.cash ? {
-    cost:farm.upgrades[level(tower)-1]||0,
-    text:level(tower)<3?'Доход: '+farm.income[level(tower)-1]+' → '+farm.income[level(tower)]+' 🪙 за волну':
-      'Максимум · '+farm.income[2]+' 🪙 за волну'
-  } : null;
+  const isFarm = key => key===keys.cash || key==='santafarmity';
+  function farmConflict(key, towers) {
+    return isFarm(key) && towers.some(tower => isFarm(tower.k));
+  }
+  function special(tower) {
+    if(!isFarm(tower?.k))return null;
+    const plan=tower.k===keys.cash?farm:LanternUnits.farm;
+    const current=level(tower)-1;
+    const text=current<2?'Доход: '+plan.income[current]+' → '+plan.income[current+1]+' 🪙 за волну':
+      'Максимум · '+plan.income[2]+' 🪙 за волну';
+    return {cost:plan.upgrades[current]||0,text:text+(plan.festiveBonus?' · каждая 4-я волна +'+plan.festiveBonus[current]+' 🪙':'')};
+  }
 
   function drawArt(c,key,p){
     const phase=p===2, color=units[key].col;
@@ -232,12 +239,15 @@
   function pay(battle){
     if(battle.guest||battle.adminTest||battle.cashPaidWave===battle.wave||battle.wave<1)return;
     battle.cashPaidWave=battle.wave;
-    const tower=battle.units.find(unit=>unit.k===keys.cash);
+    const tower=battle.units.find(unit=>isFarm(unit.k));
     if(!tower)return;
-    const wallet=tower.og&&battle.coop?.g?'gc':'coins';
-    const amount=farm.income[level(tower)-1];
+    const paired=battle.coop?.g || battle.iceExpedition?.pairId;
+    const wallet=tower.og&&paired?'gc':'coins';
+    const plan=tower.k===keys.cash?farm:LanternUnits.farm, tier=level(tower)-1;
+    const amount=plan.income[tier]+(plan.festiveBonus && battle.wave%4===0 ? plan.festiveBonus[tier] : 0);
     battle[wallet]+=amount;
-    if(wallet==='coins'&&battle.coop?.g)battle.cashHostIncome=(battle.cashHostIncome||0)+amount;
+    if(wallet==='coins'&&paired)battle.cashHostIncome=(battle.cashHostIncome||0)+amount;
+    if(tower.k==='santafarmity')SpecialVerityEffects.emit(battle,'parcelPay',[tower.x,tower.y]);
     effect(battle,{kind:'payment',life:1.1,point:[tower.x,tower.y],amount});
   }
   function owned(profile,key){
@@ -252,5 +262,5 @@
     else profile.cos.own[cosmetic.type+cosmetic.id]=value;
   }
 
-  window.AdminityShop = {offers,units,fashion,register,attack,special,pay,slow,draw,drawEffects,boosts,owned,setOwned};
+  window.AdminityShop = {offers,units,fashion,register,attack,special,isFarm,farmConflict,pay,slow,draw,drawEffects,boosts,owned,setOwned};
 })();

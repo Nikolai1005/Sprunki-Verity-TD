@@ -27,22 +27,26 @@
     const opening = season.opening(now);
     const before = opening.phase === 'before';
     const live = opening.phase === 'live';
-    const target = before ? opening.startsAt : opening.endsAt;
+    const mission = window.LanternLedger.windowAt(now);
+    const target = before ? opening.startsAt : mission.phase === 'mission' ? mission.shopAt : opening.endsAt;
     const next = target - now;
     for (const card of cards) {
       card.root.hidden = opening.phase === 'closed' && !card.rehearsal;
       card.advent.hidden = now >= calendar.endsAt;
       card.counter.hidden = !before && !live;
       card.join.hidden = !live;
+      card.lake.hidden = !live;
       card.holiday.hidden = opening.phase !== 'replay';
       if (before || live) {
         card.time.textContent = remainingTime(next);
-        if (card.root.dataset.phase !== opening.phase) {
-          card.label.textContent = before ? 'До вечеринки «Первая звезда»' : 'До открытия «Сердца праздника»';
+        if (card.root.dataset.phase !== mission.phase) {
+          card.label.textContent = before ? 'До выезда саней на Базу Фонаря' :
+            mission.phase === 'mission' ? 'До открытия пряничной лавки' : 'Лавка закроется через';
           card.date.textContent = before ? moscowStamp(target) + ' · Глава откроется ' + moscowStamp(opening.endsAt) : moscowStamp(target);
+          card.join.textContent = mission.phase === 'shop' ? 'На Базу Фонаря · лавка открыта' : 'На зачистку Базы Фонаря';
         }
       }
-      card.root.dataset.phase = opening.phase;
+      card.root.dataset.phase = mission.phase;
     }
     const nextBoundary = Math.min(...[opening.nextAt, calendar.endsAt, season.schedule.end].filter(t => t > now));
     if (Number.isFinite(nextBoundary) && !document.hidden) {
@@ -58,15 +62,26 @@
     root.innerHTML =
       '<button class="winter-season-advent" type="button"><span aria-hidden="true">✦</span> Адвент-календарь</button>'+
       '<div class="winter-season-counter" hidden><span></span><strong role="timer"></strong><small></small></div>'+
-      '<button class="winter-season-join" type="button" hidden>Войти на вечеринку «Первая звезда»</button>'+
+      '<button class="winter-season-join" type="button" hidden>На зачистку Базы Фонаря</button>'+
+      '<button class="winter-season-lake" type="button" hidden>На озеро к DJ</button>'+
       '<button class="winter-season-holiday" type="button" hidden>Открыть «Сердце праздника»</button>';
     const advent = root.querySelector('.winter-season-advent');
     const holiday = root.querySelector('.winter-season-holiday');
     const join = root.querySelector('.winter-season-join');
+    const lake = root.querySelector('.winter-season-lake');
     join.onclick = () => {
-      if (window.WinterProgress.opening().phase === 'live') window.WinterParty?.open();
+      if (window.WinterProgress.opening().phase === 'live') window.LanternEvent?.open();
       else refresh();
     };
+    lake.onclick = () => window.WinterParty?.open();
+    if (window.LanternLedger.practiceAvailable && (showRehearsal || container.id === 'menu')) {
+      const practice = document.createElement('button');
+      practice.type = 'button';
+      practice.className = 'winter-lantern-practice';
+      practice.textContent = 'Репетиция зачистки Базы Фонаря';
+      practice.onclick = () => window.LanternEvent?.open({rehearse:true});
+      root.append(practice);
+    }
     if (window.WinterProgress.preview && showRehearsal) {
       const rehearsal = document.createElement('button');
       rehearsal.type = 'button';
@@ -78,7 +93,7 @@
     advent.onclick = () => window.SVTDAdventUI?.open();
     holiday.onclick = () => window.WinterUI?.openHoliday();
     const counter = root.querySelector('.winter-season-counter');
-    cards.push({root,advent,holiday,join,counter,rehearsal:root.querySelector('.winter-season-rehearse'),
+    cards.push({root,advent,holiday,join,lake,counter,rehearsal:root.querySelector('.winter-season-rehearse, .winter-lantern-practice'),
       time:counter.querySelector('strong'),label:counter.querySelector('span'),date:counter.querySelector('small')});
     container.prepend(root);
   }
