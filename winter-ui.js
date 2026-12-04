@@ -480,7 +480,7 @@
     const treeLevel=Math.max(0,Math.min(total,state.treeLevel));
     const next=api.treeLevels[treeLevel];
     const progress=next?{label:preview?'Общая энергия ёлки':'Энергия твоей ёлки',value,max:goal}:null;
-    const party=actionButton('party','Открыть вечеринку');
+    const party=actionButton('party','На вечеринку «Первая звезда»');
     return goalCard({symbol:'✦',title:next?'Следующий этап — '+next.name:'Ёлка зажглась полностью',
       body:next?(active?'До следующего этапа осталось '+fmt(goal-value)+' энергии. Каждый выигранный бой помогает ёлке.':'Праздничная глава открывается 14 декабря.'):
         'Открыты все пять уровней. За победы по-прежнему начисляется энергия для личных подарков во время главы.',progress,
@@ -700,7 +700,7 @@
     if(isIce)iceUI.mountContent(content);
   }
 
-  function open(wanted) {
+  function open(wanted, showIntro=true) {
     if(!dashboard||dashboard.open)return;
     const chapter=window.WinterProgress.chapter();
     battleMap??=Object.hasOwn(MP,M.map)?M.map:'meadow';
@@ -710,25 +710,32 @@
     render();
     dashboard.showModal();
     dashboard.scrollTop=0;
-    if(chapter==='holiday'&&tab==='tree'&&!window.WinterProgress.getState().intro.holiday)openStory();
+    if(showIntro&&chapter==='holiday'&&tab==='tree'&&!window.WinterProgress.getState().intro.holiday)openStory();
   }
 
-  function openHoliday() {
+  function openHoliday(fromParty=false) {
     const api=window.WinterProgress;
-    if (api.calendarChapter()!=='holiday') return;
-    if (preview) {
-      api.setPreviewChapter('holiday');
+    if (!dashboard) return false;
+    const previewHoliday=preview&&api.chapter()==='holiday';
+    if (api.calendarChapter()!=='holiday'&&!(fromParty&&previewHoliday)) return false;
+    if (preview&&!previewHoliday) {
+      if (!api.setPreviewChapter('holiday')) return false;
       chapterSelection='holiday';
     }
-    if (!dashboard?.open) {
-      open('tree');
-      return;
+    if (!dashboard.open) {
+      open('tree',!fromParty);
+    } else {
+      tab='tree';
+      announce('');
+      render();
+      dashboard.scrollTop=0;
+      if (!fromParty&&!api.getState().intro.holiday) openStory();
     }
-    tab='tree';
-    announce('');
-    render();
-    dashboard.scrollTop=0;
-    if (!api.getState().intro.holiday) openStory();
+    if (fromParty) {
+      dashboard.querySelector('.winter-nav [aria-current]')?.focus({preventScroll:true});
+      if (!api.getState().intro.holiday) void api.markIntro('holiday');
+    }
+    return true;
   }
 
   function selectChapter(value) {
@@ -969,5 +976,5 @@
     });
   }
 
-  window.WinterUI={mount,open,openHoliday,selectedBattleMap,expeditionVictory};
+  window.WinterUI={mount,open,openHoliday,openHolidayFromParty:()=>openHoliday(true),selectedBattleMap,expeditionVictory};
 })();

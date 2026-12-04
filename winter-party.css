@@ -260,3 +260,31 @@
 @media (prefers-reduced-motion: reduce) {
   #winter-party-dialog button { transition: none; }
 }
+
+#winter-party-dialog .wp-programme {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:9px clamp(14px,3vw,24px);
+  border-bottom:1px solid #42576a;
+  background:#243343;
+}
+#winter-party-dialog .wp-programme[hidden],
+#winter-party-dialog .wp-host-message:empty { display:none; }
+#winter-party-dialog .wp-cue,
+#winter-party-dialog .wp-countdown { display:block; }
+#winter-party-dialog .wp-cue { color:var(--wp-gold); font-size:.94rem; }
+#winter-party-dialog .wp-countdown { color:var(--wp-dim); font-size:.8rem; font-variant-numeric:tabular-nums; }
+#winter-party-dialog .wp-host-message {
+  position:sticky;
+  top:0;
+  z-index:1;
+  margin:0;
+  padding:9px clamp(14px,3vw,24px);
+  color:#fff1ce;
+  background:#493b2c;
+  border-bottom:1px solid #957446;
+  overflow-wrap:anywhere;
+}

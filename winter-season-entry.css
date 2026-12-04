@@ -15,7 +15,7 @@
 .winter-season-panel {padding:8px clamp(8px,2.4vw,24px) 0}
 .winter-season-panel .winter-season-entry {margin:0}
 .winter-season-entry [hidden],.winter-season-entry[hidden] {display:none!important}
-.winter-season-entry .winter-season-advent,.winter-season-entry .winter-season-holiday {
+.winter-season-entry button {
   min-height:44px;
   padding:6px 12px;
   border:1px solid #f1c981;
@@ -25,7 +25,7 @@
   font:900 .875rem/1.2 Nunito,system-ui,sans-serif;
 }
 .winter-season-advent > span {color:#ffd58b}
-.winter-season-entry .winter-season-holiday {background:#ffe0a6;color:#332533}
+.winter-season-entry .winter-season-join,.winter-season-entry .winter-season-holiday {background:#ffe0a6;color:#332533}
 .winter-season-entry button:focus-visible {outline:2px solid #f8f2d8;outline-offset:3px}
 .winter-season-counter {
   display:grid;
@@ -39,4 +39,9 @@
   .winter-season-entry {padding:8px;gap:8px}
   .winter-season-counter {grid-template-columns:1fr}
   .winter-season-counter small {grid-column:auto}
+}
+
+.winter-season-entry[data-phase="live"] {
+  border-color:#e6bc76;
+  background:linear-gradient(112deg,#183d50,#293851 64%,#523e3d);
 }

@@ -12,6 +12,12 @@
     {name:'Снежинка', glyph:'❄', color:'#9ae9ff'},
     {name:'Луна', glyph:'☾', color:'#d3b6ff'}
   ];
+  const CUES = {
+    welcome: ['У пульта DJ Админити', '«Хранители, слышите меня? Изо льда мы достали золотую звезду. До ёлки её нужно донести тёплой. Включайте музыку, проверяем огни!»'],
+    gifts: ['Дождь подарков', '«Снегопад разметал подарки по озеру! Вставайте на дорожку под коробкой и ловите. В пяти коробках хватит огоньков для звезды».'],
+    cave: ['Руны подо льдом', '«Видите свет под озером? Спускайтесь в пещеру. Повторите узор из четырёх рун, чтобы согреть звезду».'],
+    finale: ['Звезда на верхушке', '«Получилось, хранители! Несите звезду на площадь. Последний огонь зажжём у ёлки».']
+  };
   const FINALE = [
     ['Звезда набрала силу', 'Админити поднимает звезду над ёлкой. Гирлянды зажигаются от нижних ветвей до самой верхушки.'],
     ['Верития зажигает огни', 'Над замёрзшим озером вспыхивает тихий салют. «Эти огни зажгли вы», — говорит Админити.'],
@@ -28,6 +34,10 @@
   let frame = 0, lastFrame = 0, time = 0, mode = 'stage', game = null, cave = null, finale = 0;
   let qualified = false, rewardBusy = false;
   let audio = null, musicToggle;
+  let programme, programmeCue, programmeTime, rehearsalButton, hostMessage, brand;
+  let opening = null, clockTimer = 0, hostTimer = 0, rehearsalOffset = null;
+  let activeProfile = null, qualificationSave = null, hostFireworkAt = null;
+
 
   function rect(c,x,y,w,h,r,fill) {
     c.fillStyle=fill;
@@ -196,7 +206,8 @@
     polygon(c,[[316,260],[100,56],[241,37],[415,247]],'#66d9f6');
     polygon(c,[[499,254],[657,28],[808,78],[576,261]],'#f69ab9');
     c.globalAlpha=1;
-    tree(c,122,316,.92,true);tree(c,782,329,1.3,true);
+    const lit=opening?.phase!=='live'||opening.cue==='finale';
+    tree(c,122,316,.92,lit);tree(c,782,329,1.3,lit);
     for(let i=0;i<2;i++){
       const edge=i?900:0, direction=i?-1:1;
       c.strokeStyle='#344158';c.lineWidth=2;
@@ -227,7 +238,8 @@
       circle(c,x,y,14+i%3*3,['#2a5668','#3b577d','#766292'][i%3]);
       rect(c,x-10,y+14,20,8,4,['#e6a77f','#a2dde4','#ebb3ca'][i%3]);
     }
-    fireworks(c,age,true);
+    if(lit)fireworks(c,age,true);
+    if(opening?.phase==='live' && opening.cue!=='gifts')return;
     for(let i=0;i<4;i++){
       const y=motion.matches ? 142+i*31 : (age*(31+i*4)+i*91)%372-12;
       gift(c,[96,182,707,813][i],y,i,.49);
@@ -273,11 +285,11 @@
 
   function finaleScene(c,age) {
     sky(c);
-    tree(c,491,374,2.13,true);
+    tree(c,491,374,2.13,finale>0);
     adminity(c,277,288,.96);
     if(finale===0){
-      const height=motion.matches ? 110 : 180-Math.min(age,2)*35;
-      star(c,477,height,19,'#ffe5a2');
+      const progress=motion.matches ? 1 : Math.min(age/2.5,1);
+      star(c,293+198*progress,251-190*progress,19,'#ffe5a2');
     }
     if(finale>0)fireworks(c,age);
     for(let i=0;i<3;i++)gift(c,260+i*68,365+i%2*10,i,.72);
@@ -363,7 +375,7 @@
     game.falling=game.falling.filter(item=>!item.done);
     updateScore();
     if(t>=CATCH_SECONDS){
-      qualified ||= game.score>=GIFT_TARGET;
+      if(game.score>=GIFT_TARGET)qualify();
       mode='result';
       show();
       body.querySelector('button')?.focus();
@@ -392,6 +404,11 @@
     else if(mode==='finale')finaleScene(c,time);
     else stage(c,time);
     if(mode!=='cave')snow(c,time);
+    if(hostFireworkAt!==null){
+      const age=(performance.now()-hostFireworkAt)/1000;
+      if(age>=3)hostFireworkAt=null;
+      else fireworks(c,age,mode==='catch');
+    }
     frame=requestAnimationFrame(animate);
   }
 
@@ -405,10 +422,104 @@
       '</small></span><span class="wp-chevron" aria-hidden="true">›</span></button>';
   }
 
+  function profileKey() {
+    const season=window.WinterProgress;
+    if(season.preview)return 'preview-'+season.profileId;
+    return typeof M!=='undefined' && M.fb?.uid ? 'online-'+M.fb.uid : 'local-vtd';
+  }
+
+  function saveQualification() {
+    if(!qualificationSave){
+      qualificationSave=Promise.resolve().then(()=>window.WinterProgress.qualifyParty())
+        .finally(()=>{qualificationSave=null});
+    }
+    return qualificationSave;
+  }
+
+  function qualify() {
+    qualified=true;
+    if(rehearsalOffset!==null || activeProfile!==profileKey())return;
+    const state=window.WinterProgress.getState();
+    if(state.personal?.['party-spark-ready']||state.titles?.['party-spark'])return;
+    saveQualification().then(result=>{
+      if(!result?.ok && dialog.open && rehearsalOffset===null){
+        notice.textContent=result?.message||'Прогресс пока не сохранён. У ёлки можно попробовать ещё раз.';
+      }
+    }).catch(()=>{
+      if(dialog.open && rehearsalOffset===null)notice.textContent='Не удалось сохранить результат. У ёлки можно попробовать ещё раз.';
+    });
+  }
+
+  function available(action) {
+    if(opening?.phase!=='live')return true;
+    if(action==='cave')return opening.cue==='cave'||opening.cue==='finale';
+    if(action==='finale')return opening.cue==='finale';
+    return true;
+  }
+
+  function syncProgramme() {
+    clearTimeout(clockTimer);
+    const season=window.WinterProgress;
+    const now=Date.now()+(rehearsalOffset??0);
+    const previous=opening;
+    opening=season.opening(now);
+    const live=opening.phase==='live';
+    if(!live && opening.phase!=='replay' && (rehearsalOffset!==null || !season.preview || season.chapter()!=='holiday')){
+      dialog.close();return;
+    }
+    const changed=previous?.cue!==opening.cue || previous?.phase!==opening.phase;
+    programme.hidden=!live;
+    rehearsalButton.hidden=!live||rehearsalOffset===null;
+    if(live){
+      const seconds=Math.max(0,Math.ceil((opening.nextAt-now)/1000));
+      const following=season.opening(opening.nextAt).cue;
+      const nextName=following?CUES[following][0]:'Открытие главы';
+      programmeTime.textContent=nextName+' через '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    }
+    if(changed){
+      const active=document.activeElement, key=active?.dataset?.partyAction;
+      if(previous?.phase==='live' && !live){
+        hostFireworkAt=null;hostMessage.textContent='';
+        if(mode==='stage' || mode==='result'){mode='finale';finale=0;time=0;}
+        notice.textContent=rehearsalOffset===null?'Открыта глава «Сердце праздника».':'Репетиция завершена.';
+      }
+      show();
+      if(key && !active.isConnected){
+        (body.querySelector('[data-party-action="'+key+'"]')||body.querySelector('button'))?.focus({preventScroll:true});
+      }
+    }
+    if(dialog.open && (live||!season.preview && opening.phase==='replay')){
+      const wait=live?1000-(now%1000):Math.min(86400000,Math.max(1,opening.nextAt-now));
+      clockTimer=setTimeout(syncProgramme,wait);
+    }
+  }
+
+  function announce(text,effect) {
+    if(!dialog?.open || rehearsalOffset!==null || window.WinterProgress.opening().phase!=='live')return false;
+    const message=String(text??'').trim().slice(0,160);
+    if(!message)return false;
+    if(effect==='fireworks')hostFireworkAt=performance.now();
+    hostMessage.textContent='Админити в эфире · '+message;
+    clearTimeout(hostTimer);
+    hostTimer=setTimeout(()=>{hostMessage.textContent=''},12000);
+    return true;
+  }
+
   function show() {
+    const live=opening.phase==='live';
+    brand.textContent=live?'Операция «Первая звезда»':'Новогодняя вечеринка';
+    if(live){
+      const index=Object.keys(CUES).indexOf(opening.cue)+1;
+      const label=(rehearsalOffset===null?'Прямой эфир':'Репетиция')+' · '+
+        (mode==='stage'?index+' из 4':CUES[opening.cue][0]);
+      if(programmeCue.textContent!==label)programmeCue.textContent=label;
+    }
     score.hidden=mode!=='catch';
-    const titleOwned=Boolean(window.WinterProgress?.getState?.()?.titles?.['party-spark']);
-    const titleReady=qualified&&!titleOwned;
+    const rehearsal=rehearsalOffset!==null;
+    const titleOwned=!rehearsal && Boolean(window.WinterProgress?.getState?.()?.titles?.['party-spark']);
+    const titleReady=qualified&&!titleOwned&&!rehearsal;
+    const finaleButton=available('finale')?button('finale','Смотреть финал',true):'';
+    const caveButton=available('cave')?button('cave','Открыть пещеру'):'';
     let heading, description, controls='', detail='';
     switch(mode){
       case 'catch':
@@ -421,19 +532,16 @@
         break;
       case 'result':
         heading='Поймано подарков · '+game.score;
-        if(titleOwned)description='Можно сыграть ещё раз, зайти в пещеру или посмотреть финал.';
-        else description=titleReady?'Титул «Искра праздника» можно забрать в финале у ёлки.':
-          'Для титула нужно поймать '+GIFT_TARGET+' подарков за раунд или решить загадку в пещере.';
-        controls='<div class="wp-actions">'+(titleReady?
-          button('finale','Смотреть финал',true)+button('catch','Сыграть ещё раз')+button('cave','Открыть пещеру'):
-          button('catch','Сыграть ещё раз',true)+button('cave','Открыть пещеру')+button('finale','Смотреть финал'))+
+        description=rehearsal?'Это пробный забег.':titleReady?'Ты собрал огоньки для титула «Искра праздника». Забери его в финале у ёлки.':
+          titleOwned?'Можно попробовать ещё раз.':'Для титула нужно поймать '+GIFT_TARGET+' подарков за раунд или решить загадку в пещере.';
+        controls='<div class="wp-actions">'+finaleButton+button('catch','Сыграть ещё раз',!finaleButton)+caveButton+
           button('stage','К выбору занятий')+'</div>';
         break;
       case 'cave':
         heading='Ледяная пещера';
         if(cave.done){
-          description=titleOwned?'Ты зажёг руны. Админити ждёт у ёлки.':'Ты зажёг руны. Забери титул «Искра праздника» в финале у ёлки.';
-          controls='<div class="wp-actions">'+button('finale','Смотреть финал',true)+button('stage','К выбору занятий')+'</div>';
+          description=rehearsal||titleOwned?'Ты зажёг все четыре руны.':'Ты зажёг руны. Забери титул «Искра праздника» в финале у ёлки.';
+          controls='<div class="wp-actions">'+finaleButton+button('stage','К выбору занятий',!finaleButton)+'</div>';
         }
         else{
           description='Начни с первой руны слева. Нажимай руны в указанном порядке. На клавиатуре используй 1, 2 и 3.';
@@ -453,21 +561,27 @@
         if(finale<FINALE.length-1){
           controls='<div class="wp-actions">'+button('next','Следующая сцена',true)+button('stage','К выбору занятий')+'</div>';
         }else{
-          const rewardHint=titleOwned?'Титул «Искра праздника» уже получен.':titleReady?
+          const rewardHint=rehearsal?'Пробный финал. Титул можно заработать на вечеринке.':titleOwned?'Титул «Искра праздника» уже получен.':titleReady?
             'Титул «Искра праздника» готов к получению.':
             'Титул пока закрыт. Чтобы открыть его, поймай '+GIFT_TARGET+' подарков за раунд или реши загадку в пещере.';
+          const chapterOpen=!rehearsal && opening.phase!=='live' && window.WinterProgress.chapter()==='holiday';
           controls='<p class="wp-reward-hint">'+rewardHint+'</p><div class="wp-actions">'+
-            (titleReady?button('reward','Получить титул',true)+button('stage','К выбору занятий'):button('stage','К выбору занятий',true))+'</div>';
+            (titleReady?button('reward','Получить титул',true):'')+
+            (chapterOpen?button('chapter','Открыть «Сердце праздника»',!titleReady):'')+
+            (rehearsal && opening.phase==='replay'?button('close','Завершить репетицию',true):button('stage','К выбору занятий'))+'</div>';
         }
         break;
       default:
         heading='Праздник на замёрзшем озере';
         description=titleOwned?'Титул «Искра праздника» уже получен.':
           'Поймай '+GIFT_TARGET+' подарков за раунд или реши загадку в пещере. Затем забери титул «Искра праздника» у ёлки.';
+        if(opening?.phase==='live'){
+          [heading,description]=CUES[opening.cue];
+        }
         controls='<div class="wp-activities">'+
-          activity('catch','✧','Поймать подарки',CATCH_SECONDS+' сек. · три дорожки',true)+
-          activity('cave','❄','Открыть ледяную пещеру','Загадка из четырёх рун')+
-          activity('finale','✦','Смотреть финал у ёлки',titleOwned?'Сцена с Админити и салют':'Сцену можно посмотреть сразу')+'</div>';
+          activity('catch','✧',opening?.cue==='welcome'?'Попробовать ловлю подарков':'Поймать подарки',CATCH_SECONDS+' сек. · три дорожки',!opening?.cue||['welcome','gifts'].includes(opening.cue))+
+          (available('cave')?activity('cave','❄','Открыть ледяную пещеру','Загадка из четырёх рун',opening?.cue==='cave'):'')+
+          (available('finale')?activity('finale','✦','Смотреть финал у ёлки','Сцена с Админити и салют',opening?.cue==='finale'):'')+'</div>';
     }
     body.innerHTML=detail+'<h2 id="wp-title">'+heading+'</h2><p class="wp-description">'+description+'</p>'+controls;
   }
@@ -488,7 +602,7 @@
       notice.textContent=cave.position+' из '+cave.sequence.length+' рун';
       if(cave.position===cave.sequence.length){
         cave.done=true;
-        qualified=true;
+        qualify();
       }
       if(audio?.enabled)synth(520+cave.position*105,audio.ctx.currentTime,.22,.11,'sine');
     }else{
@@ -500,10 +614,20 @@
   }
 
   async function reward() {
-    if(rewardBusy||!qualified)return;
+    if(rewardBusy||!qualified||activeProfile!==profileKey()||rehearsalOffset!==null||!available('finale'))return;
     rewardBusy=true;
     try{
-      const result=await window.WinterProgress?.partyReward();
+      const season=window.WinterProgress;
+      const state=season.getState();
+      if(!state.personal?.['party-spark-ready'] && !state.titles?.['party-spark']){
+        const proof=await saveQualification();
+        if(!proof?.ok && !season.getState().personal?.['party-spark-ready']){
+          if(dialog.open)notice.textContent=proof?.message||'Не удалось сохранить результат. Попробуй ещё раз.';
+          return;
+        }
+      }
+      if(activeProfile!==profileKey()||rehearsalOffset!==null)return;
+      const result=await season.partyReward();
       if(dialog.open){
         notice.textContent=result?.message||'Спасибо за участие в празднике!';
         const button=body.querySelector('[data-party-action="reward"]');
@@ -520,6 +644,15 @@
   }
 
   function action(key) {
+    if(key==='rehearsal-next'){
+      if(rehearsalOffset===null||opening.phase!=='live')return;
+      rehearsalOffset=opening.nextAt-Date.now();syncProgramme();return;
+    }
+    if(key==='chapter'){
+      if(rehearsalOffset!==null || window.WinterProgress.chapter()!=='holiday')return;
+      previousFocus=null;dialog.close();window.WinterUI.openHolidayFromParty();return;
+    }
+    if(!available(key))return;
     if(key==='close')return dialog.close();
     if(key==='music')return toggleMusic();
     if(key==='reward')return reward();
@@ -547,18 +680,24 @@
     dialog=document.createElement('dialog');
     dialog.id='winter-party-dialog';
     dialog.setAttribute('aria-labelledby','wp-title');
-    dialog.innerHTML='<div class="wp-header"><span class="wp-brand"><span aria-hidden="true">✦</span> Новогодняя вечеринка</span>'+
+    dialog.innerHTML='<div class="wp-header"><span class="wp-brand"><span aria-hidden="true">✦</span> <b>Новогодняя вечеринка</b></span>'+
       '<div class="wp-controls"><button type="button" data-party-action="music">Включить музыку</button>'+
       '<button type="button" data-party-action="close">К зимнему меню</button></div></div>'+
       '<div class="wp-stage"><canvas width="'+WIDTH+'" height="'+HEIGHT+'" aria-hidden="true"></canvas>'+
       '<output class="wp-score" aria-live="off" hidden><span><small>Время</small><b class="wp-time"></b></span>'+
       '<span><small>Поймано</small><b class="wp-caught"></b></span></output></div>'+
-      '<div class="wp-content"><div class="wp-body"></div><p class="wp-status" role="status"></p></div>';
+      '<div class="wp-programme" hidden><div><strong class="wp-cue" role="status"></strong><small class="wp-countdown" role="timer"></small></div>'+
+      '<button type="button" data-party-action="rehearsal-next" hidden>Следующая часть репетиции</button></div>'+
+      '<p class="wp-host-message" role="status"></p><div class="wp-content"><div class="wp-body"></div><p class="wp-status" role="status"></p></div>';
     document.body.append(dialog);
     canvas=dialog.querySelector('canvas');context=canvas.getContext('2d');
     skyCanvas=document.createElement('canvas');
     skyCanvas.width=WIDTH;skyCanvas.height=HEIGHT;
     drawSky(skyCanvas.getContext('2d'));
+    brand=dialog.querySelector('.wp-brand b');
+    programme=dialog.querySelector('.wp-programme');
+    programmeCue=programme.querySelector('.wp-cue');programmeTime=programme.querySelector('.wp-countdown');
+    rehearsalButton=programme.querySelector('button');hostMessage=dialog.querySelector('.wp-host-message');
     body=dialog.querySelector('.wp-body');score=dialog.querySelector('.wp-score');
     remainingTime=score.querySelector('.wp-time');giftsCaught=score.querySelector('.wp-caught');
     notice=dialog.querySelector('.wp-status');musicToggle=dialog.querySelector('[data-party-action="music"]');
@@ -581,7 +720,10 @@
         event.preventDefault();pressRune(Number(event.key)-1);
       }
     });
+    document.addEventListener('visibilitychange',()=>{if(dialog.open&&!document.hidden)syncProgramme()});
     dialog.addEventListener('close',()=>{
+      clearTimeout(clockTimer);clearTimeout(hostTimer);
+      hostFireworkAt=null;hostMessage.textContent='';
       cancelAnimationFrame(frame);frame=0;
       if(audio){
         audio.ctx.close().catch(()=>{});
@@ -592,19 +734,26 @@
     });
   }
 
-  function open() {
-    const chapter=window.WinterProgress?.chapter();
-    if(chapter&&chapter!=='holiday')return false;
+  function open(options={}) {
+    const season=window.WinterProgress;
+    if(!season || typeof season.opening!=='function')return false;
+    const slot=season.opening();
+    const rehearsing=options.rehearse===true;
+    if(rehearsing && !season.preview)return false;
+    if(!rehearsing && slot.phase!=='live' && slot.phase!=='replay' && !(season.preview && season.chapter()==='holiday'))return false;
     if(!dialog)setup();
     if(dialog.open)return true;
     previousFocus=document.activeElement;
-    mode='stage';time=0;lastFrame=0;qualified=false;notice.textContent='';
-    show();
+    rehearsalOffset=rehearsing?slot.startsAt-Date.now():null;
+    activeProfile=profileKey();
+    qualified=!rehearsing && Boolean(season.getState().personal?.['party-spark-ready']);
+    opening=null;mode='stage';time=0;lastFrame=0;notice.textContent='';
     dialog.showModal();
+    syncProgramme();
     body.querySelector('button')?.focus();
     frame=requestAnimationFrame(animate);
     return true;
   }
 
-  window.WinterParty={open};
+  window.WinterParty={open,announce};
 })();

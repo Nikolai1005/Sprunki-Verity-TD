@@ -734,8 +734,8 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="winter-ui.css?v=6">
 <link rel="stylesheet" href="winter-expeditions.css?v=2">
 <link rel="stylesheet" href="advent-calendar.css?v=1">
-<link rel="stylesheet" href="winter-season-entry.css?v=1">
-<link rel="stylesheet" href="winter-party.css?v=3">
+<link rel="stylesheet" href="winter-season-entry.css?v=2">
+<link rel="stylesheet" href="winter-party.css?v=4">
 <link rel="stylesheet" href="community-center.css?v=2">
 <link rel="stylesheet" href="direct-trade.css?v=1">
 <link rel="stylesheet" href="trade-enrollment.css?v=1">
@@ -4093,7 +4093,7 @@ function prFireworks(){var o=$('prain');o.className='on fw';var n=0,iv=setInterv
 function prAdd(v,raid){prFix();var mult=prOn()?1:.5;v=Math.max(1,Math.round(v*(raid?mult:1)));M.pty.c+=v;if(raid&&prOn()){M.pty.sv+=v;PR.pend=1;if(M.pty.sv>=300)trGive('saver')}save();prBar()}
 async function prFetch(){if(!onOk()||M.ptyPrev)return;var r=await db('party/pool');if(!r.ok)return;var a=[];for(var u in(r.j||{}))a.push(Object.assign({u:u},r.j[u]));a.sort(function(x,y){return y.v-x.v});PR.pool=a;PR.sum=a.reduce(function(s,x){return s+(x.v||0)},0);PR.lastF=Date.now()}
 async function prPush(){if(!PR.pend||!onOk()||M.ptyPrev||!M.fb||!M.fb.nick)return;PR.pend=0;try{await onAuth();await db('party/pool/'+ON.uid,{m:'PUT',b:{n:M.fb.nick,v:M.pty.sv,t:{'.sv':'timestamp'}}})}catch(e){PR.pend=1}}
-async function prCmds(){if(!onOk())return;try{await onAuth();var r=await db('party/cmd');if(!r.ok||!r.j)return;prFix();for(var id in r.j){var c=r.j[id];if(M.pty.cmd[id])continue;M.pty.cmd[id]=1;save();if(c.ty=='msg'){if(Date.now()-c.t<12e4)anShow(c.x);continue}if(!(c.t>=prS()-6e4&&c.t<prS()+PRL+6e4)||Date.now()-c.t>12e4)continue;
+async function prCmds(){if(!onOk())return;try{await onAuth();var r=await db('party/cmd');if(!r.ok||!r.j)return;prFix();for(var id in r.j){var c=r.j[id];if(M.pty.cmd[id])continue;M.pty.cmd[id]=1;save();if(c.ty=='msg'){if(Date.now()-c.t<12e4)anShow(c.x,true);continue}if(!(c.t>=prS()-6e4&&c.t<prS()+PRL+6e4)||Date.now()-c.t>12e4)continue;
   if(c.ty=='rain')prRain();if(c.ty=='boss')prBoss();if(c.ty=='gift'){M.bank+=300;M.seeds+=20;save();prBan('🎁 ПОДАРОК ОТ АВТОРА','+300 🪙 и +20 🎃')}if(c.ty=='crate'){M.pty.free=(M.pty.free||0)+1;save();prBan('🎁 ЯЩИК ОТ АВТОРА','Бесплатное открытие ящика питомцев в «Питомцах 🐾»')}if(c.ty=='shop'){M.pty.shop=1;save();prBan('🛒 ЛАВКА ОТКРЫТА РАНЬШЕ!','Goodbye, Halloweenity! за 400 🍭')}if(c.ty=='cut')prCut();}}catch(e){}}
 async function prSendCmd(ty,msg){if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:ty,t:{'.sv':'timestamp'}}});msg.textContent=r.ok?'✔ Отправлено всем на вечеринке.':'Сервер не принял. Проверь admins и правила Firebase.';if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();if(ty=='rain')prRain();if(ty=='boss')prBoss();if(ty=='gift'){M.bank+=300;M.seeds+=20;save()}if(ty=='crate'){M.pty.free=(M.pty.free||0)+1;save()}if(ty=='shop'){M.pty.shop=1;save()}if(ty=='cut'){mClose();prCut()}}}catch(e){msg.textContent='Нет связи с сервером.'}}
 function prShopOn(){return M.pty&&(M.pty.shop||prMin()>=23)&&Date.now()<prS()+PRX}
@@ -5716,9 +5716,11 @@ setInterval(function(){var w=pmWant();if(w&&!PM.on)pmStart();else if(!w&&PM.on)p
 document.addEventListener('visibilitychange',function(){if(document.hidden&&PM.on)pmStop()});
 /* ---------- сообщения автора сверху экрана ---------- */
 var ANQ=[],ANB=0,ANLOG=[];
-function anShow(t){t=String(t||'').slice(0,140);if(!t)return;ANLOG.unshift({x:t,t:Date.now()});ANLOG=ANLOG.slice(0,6);ANQ.push(t);if(!ANB)anNext();if(cur=='pty')prRender()}
+function anShow(t,fromAuthor){t=String(t||'').slice(0,140);if(!t)return;
+ if(fromAuthor&&winterHostLive())window.WinterParty?.announce?.(t,t===WINTER_HOST_CUES.fireworks.text?'fireworks':null);
+ ANLOG.unshift({x:t,t:Date.now()});ANLOG=ANLOG.slice(0,6);ANQ.push(t);if(!ANB)anNext();if(cur=='pty')prRender()}
 function anNext(){var t=ANQ.shift(),b=$('anb');if(!t){ANB=0;b.className='';return}ANB=1;b.innerHTML='<span class="ancr">👑</span><div><small>Автор игры</small><b></b></div>';b.querySelector('b').textContent=t;b.className='show';tone(880,.1,'triangle',.08,1320);tone(1320,.15,'triangle',.06,0,.1);setTimeout(function(){b.className='';setTimeout(anNext,450)},Math.min(12e3,4500+t.length*70))}
-async function admSay(t,msg){t=String(t||'').trim().slice(0,140);if(!t){msg.textContent='Напиши сообщение.';return}if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:'msg',x:t,t:{'.sv':'timestamp'}}});if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();msg.textContent='✔ Сообщение показано всем, кто в игре.';anShow(t)}else msg.textContent='Сервер не принял. Проверь admins и правила Firebase.'}catch(e){msg.textContent='Нет связи с сервером.'}}
+async function admSay(t,msg){t=String(t||'').trim().slice(0,140);if(!t){msg.textContent='Напиши сообщение.';return}if(!onOk()){msg.textContent='Сервер не подключён.';return}try{await onAuth();var r=await db('party/cmd',{m:'POST',b:{ty:'msg',x:t,t:{'.sv':'timestamp'}}});if(r.ok){prFix();M.pty.cmd[r.j.name]=1;save();msg.textContent='✔ Сообщение показано всем, кто в игре.';anShow(t,true)}else msg.textContent='Сервер не принял. Проверь admins и правила Firebase.'}catch(e){msg.textContent='Нет связи с сервером.'}}
 setInterval(function(){if(prOn()||prAfter())return;if(onOk()&&M.fb&&M.fb.nick&&!document.hidden)prCmds()},8000);
 (function(){var pr=prRender;prRender=function(){pr();if(!ANLOG.length)return;var d=document.createElement('div');d.className='prtl anlog';d.innerHTML='<div class="prgh"><b>👑 Сообщения автора</b></div>'+ANLOG.map(function(m){return'<div class="anl"><span>'+new Date(m.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span><p></p></div>'}).join('');[].forEach.call(d.querySelectorAll('.anl p'),function(p,i){p.textContent=ANLOG[i].x});var B=$('prbody');B.insertBefore(d,B.children[1]||null)}})();
 </script>
@@ -8291,6 +8293,8 @@ function apRefreshArena(){
     arPut(1);apNav();lmTick();
   }
   if(cur==='arn'&&AR.party&&!live)arExit('Вечеринка закончилась.',true);
+  var winterHost=$('winter-host-panel');
+  if(winterHost)winterHost.hidden=!winterHostLive();
   var clock=$('ap-panel-clock');
   if(clock){
     clock.textContent=apEventStatus();
@@ -8728,6 +8732,27 @@ async function apMarketBuy(id){
   if(apMarketIsOpen())apMarket('Получено · '+offer.name);
 }
 
+const WINTER_HOST_CUES = {
+  welcome:{label:'Поприветствовать игроков', text:'Хранители, с первым снегом! Это Админити. Встретимся у пульта на замёрзшем озере!'},
+  gifts:{label:'Позвать ловить подарки', text:'Подарки над озером! Выберите дорожку и поймайте пять подарков за один раунд.'},
+  cave:{label:'Позвать в пещеру', text:'В пещере зажглись руны. Запомните порядок и зажгите все четыре, чтобы вернуть свет звезде!'},
+  fireworks:{label:'Запустить салют', text:'Хранители, посмотрите в небо над озером! Этот салют — для вас!'}
+};
+
+function winterHostLive(){
+  const season=window.WinterProgress;
+  return !season?.preview&&season?.opening?.().phase==='live';
+}
+
+function winterHostPanel(){
+  const buttons=Object.entries(WINTER_HOST_CUES).map(([cue,{label}])=>
+    '<button type="button" data-winter-host="'+cue+'">'+label+'</button>').join('');
+  return '<div id="winter-host-panel"'+(winterHostLive()?'':' hidden')+'><section class="ap-card" aria-labelledby="winter-host-title">'+
+    '<h3 id="winter-host-title">Первая звезда · пульт ведущего</h3>'+
+    '<p>Здесь можно обратиться к игрокам в онлайне. Салют увидят участники на озере.</p>'+
+    '<div class="row">'+buttons+'</div><p role="status" id="winter-host-status"></p></section></div>';
+}
+
 function apTabs(){
   return '<div class="ap-tabs" role="group" aria-label="Админ-панель"><button type="button" data-ap-tab="main" aria-pressed="'+(AP.tab==='main')+'">Основное</button><button type="button" data-ap-tab="party" aria-pressed="'+(AP.tab==='party')+'">🎉 Вечеринка</button></div>';
 }
@@ -8745,7 +8770,7 @@ function apControls(message){
     var used=AP.commands[kind];
     return '<button type="button" data-ap-command="'+kind+'"'+(!apControlOpen(kind)||AP.busy||used?' disabled':'')+'>'+text+(used?' ✓':'')+'</button>';
   }
-  return apTabs()+'<div class="ap-card"><h3>🎉 Вечеринка на Арене</h3><p>'+AP_SCHEDULE+'</p><p id="ap-panel-clock">'+
+  return apTabs()+winterHostPanel()+'<div class="ap-card"><h3>🎉 Вечеринка на Арене</h3><p>'+AP_SCHEDULE+'</p><p id="ap-panel-clock">'+
     apEventStatus()+'</p><button type="button" data-ap-item="arena"'+(!live?' disabled':'')+'>'+(cur==='arn'?'Вернуться на арену':'Зайти на арену')+'</button>'+
     '<small id="ap-attendees">'+apAttendeesLabel()+'</small></div>'+
     '<div class="ap-card"><h3>Подарки участникам</h3>'+button('coins','Раздать 500 🪙 и 20 💎')+button('turkey','Раздать Turkey-ящик')+
@@ -8849,7 +8874,7 @@ async function apAdminAction(kind){
     if(tab==='main')AP.tab='main';
     if(AP.tab==='party'){apShowPanel();return}
     normal.apply(this,arguments);
-    $('mc').insertAdjacentHTML('afterbegin',apTabs());
+    $('mc').insertAdjacentHTML('afterbegin',apTabs()+winterHostPanel());
   };
   scr=function(n){
     var out=screen.apply(this,arguments);
@@ -8871,6 +8896,14 @@ $('mc').addEventListener('click',function(event){
     apItems();return;
   }
   if(!ADM||$('mt').textContent!=='🛠 Админ-панель')return;
+  if(button.dataset.winterHost){
+    const cue=WINTER_HOST_CUES[button.dataset.winterHost];
+    const panel=button.closest('#winter-host-panel');
+    if(!cue||!panel||!winterHostLive())return;
+    button.disabled=true;
+    admSay(cue.text,$('winter-host-status')).finally(()=>{button.disabled=false});
+    return;
+  }
   if(button.dataset.apTab){AP.tab=button.dataset.apTab;admPanel();return}
   if(button.dataset.apItem==='arena'){mClose();if(cur!=='arn')arEnter({party:true});return}
   if(button.dataset.apCommand)apAdminAction(button.dataset.apCommand);
@@ -9630,17 +9663,17 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<script src="winter-progress.js?v=3"></script>
-<script src="winter-party.js?v=3"></script>
+<script src="winter-progress.js?v=4"></script>
+<script src="winter-party.js?v=4"></script>
 <script src="winter-expeditions-data.js?v=1"></script>
 <script src="winter-expeditions-progress.js?v=5"></script>
 <script src="winter-expeditions-ui.js?v=4"></script>
-<script src="winter-ui.js?v=9"></script>
+<script src="winter-ui.js?v=10"></script>
 <script src="winter-battle.js?v=6"></script>
 <script src="winter-expeditions-battle.js?v=3"></script>
 <script src="advent-calendar.js?v=1"></script>
 <script src="advent-calendar-ui.js?v=1"></script>
-<script src="winter-season-entry.js?v=1"></script>
+<script src="winter-season-entry.js?v=2"></script>
 <script src="community-center-store.js?v=2"></script>
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>

@@ -13,6 +13,26 @@
     end: Date.parse('2027-01-11T00:00:00+03:00')
   };
   const dates = {winter: '1–13 декабря', holiday: '14 декабря — 10 января'};
+  // Minutes from the last half-hour of the ice chapter. The whole programme uses the same deadline as the holiday.
+  const openingCues = [
+    {minute: 0, id: 'welcome'},
+    {minute: 3, id: 'gifts'},
+    {minute: 12, id: 'cave'},
+    {minute: 25, id: 'finale'}
+  ];
+
+  function opening(now = Date.now()) {
+    const endsAt = schedule.holiday;
+    const startsAt = endsAt - 30 * 60000;
+    if (now < startsAt) return {phase:'before', cue:null, startsAt, endsAt, nextAt:startsAt};
+    if (now >= schedule.end) return {phase:'closed', cue:null, startsAt, endsAt, nextAt:null};
+    if (now >= endsAt) return {phase:'replay', cue:null, startsAt, endsAt, nextAt:schedule.end};
+    const elapsed = (now - startsAt) / 60000;
+    const next = openingCues.findIndex(cue => cue.minute > elapsed);
+    const current = next === -1 ? openingCues.length - 1 : next - 1;
+    const nextAt = next === -1 ? endsAt : startsAt + openingCues[next].minute * 60000;
+    return {phase:'live', cue:openingCues[current].id, startsAt, endsAt, nextAt};
+  }
   const campaign = {
     winter: {easy: 6, medium: 10, hard: 15, insane: 30},
     holiday: {easy: 4, medium: 6, hard: 9, insane: 18}
@@ -365,11 +385,26 @@
     });
   }
 
+  function partyOpen() {
+    return chapter() === 'holiday' || opening().phase === 'live';
+  }
+
+  function qualifyParty() {
+    return changeSeason(state => {
+      if (!partyOpen()) return fail('Вечеринка сейчас закрыта.');
+      if (state.titles['party-spark']) return fail('Титул «Искра праздника» уже открыт.');
+      state.personal['party-spark-ready'] = true;
+      return success('Огонёк сохранён. Забери титул у ёлки.');
+    });
+  }
+
   function partyReward() {
     return changeSeason(state => {
-      if (chapter() !== 'holiday') return fail('Вечеринка сейчас закрыта.');
+      if (!partyOpen()) return fail('Вечеринка сейчас закрыта.');
       if (state.titles['party-spark']) return fail('Титул «Искра праздника» уже открыт.');
+      if (!state.personal['party-spark-ready']) return fail('Поймай пять подарков за раунд или зажги руны в пещере.');
       grant(state, {title: ['party-spark', 'Искра праздника']});
+      delete state.personal['party-spark-ready'];
       return success('Получен титул «Искра праздника».');
     });
   }
@@ -383,8 +418,8 @@
     });
   }
 
-  const portal = window.WinterProgress = {chapter, calendarChapter, setPreviewChapter, getState, recordVictory, awardFor,
-    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, conflicts, artifacts, stations, gifts,
+  const portal = window.WinterProgress = {chapter, calendarChapter, opening, preview, setPreviewChapter, getState, recordVictory, awardFor,
+    research, craft, sendGift, giftAvailability, collectGifts, qualifyParty, partyReward, markIntro, conflicts, artifacts, stations, gifts,
     treeLevels, milestones, schedule, dates, profileId, profileURL, listProfiles};
 
   window.addEventListener('storage', event => {
