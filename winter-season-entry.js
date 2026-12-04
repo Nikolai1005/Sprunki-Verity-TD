@@ -25,32 +25,53 @@
     if (!calendar || !season) return;
     const now = Date.now();
     const opening = season.opening(now);
-    const before = opening.phase === 'before';
-    const live = opening.phase === 'live';
     const mission = window.LanternLedger.windowAt(now);
-    const target = before ? opening.startsAt : mission.phase === 'mission' ? mission.shopAt : opening.endsAt;
-    const next = target - now;
+    const lanternLive = mission.phase === 'mission' || mission.phase === 'shop';
+    const lakeLive = opening.phase === 'live';
+    let target, label, phase;
+    if (mission.phase !== 'closed') {
+      phase = 'lantern-' + mission.phase;
+      if (mission.phase === 'before') {
+        target = mission.startsAt;
+        label = 'До выезда саней на Базу Фонаря';
+      } else if (mission.phase === 'mission') {
+        target = mission.shopAt;
+        label = 'До открытия пряничной лавки';
+      } else {
+        target = mission.endsAt;
+        label = 'Лавка закроется через';
+      }
+    } else {
+      phase = opening.phase;
+      if (opening.phase === 'before') {
+        target = opening.startsAt;
+        label = 'До вечеринки «Первая звезда»';
+      } else if (lakeLive) {
+        target = opening.endsAt;
+        label = 'До открытия «Сердца праздника»';
+      }
+    }
     for (const card of cards) {
-      card.root.hidden = opening.phase === 'closed' && !card.rehearsal;
       card.advent.hidden = now >= calendar.endsAt;
-      card.counter.hidden = !before && !live;
-      card.join.hidden = !live;
-      card.lake.hidden = !live;
+      card.root.hidden = !target && opening.phase === 'closed' && card.advent.hidden && !card.rehearsal;
+      card.counter.hidden = !target;
+      card.join.hidden = !lanternLive;
+      card.lake.hidden = !lakeLive;
       card.holiday.hidden = opening.phase !== 'replay';
-      if (before || live) {
-        card.time.textContent = remainingTime(next);
-        if (card.root.dataset.phase !== mission.phase) {
-          card.label.textContent = before ? 'До выезда саней на Базу Фонаря' :
-            mission.phase === 'mission' ? 'До открытия пряничной лавки' : 'Лавка закроется через';
-          card.date.textContent = before ? moscowStamp(target) + ' · Глава откроется ' + moscowStamp(opening.endsAt) : moscowStamp(target);
+      if (target) {
+        card.time.textContent = remainingTime(target - now);
+        if (card.root.dataset.phase !== phase) {
+          card.label.textContent = label;
+          card.date.textContent = moscowStamp(target);
+          if (mission.phase === 'before') card.date.textContent += ' · до ' + moscowTime.format(mission.endsAt);
           card.join.textContent = mission.phase === 'shop' ? 'На Базу Фонаря · лавка открыта' : 'На зачистку Базы Фонаря';
         }
       }
-      card.root.dataset.phase = mission.phase;
+      card.root.dataset.phase = phase;
     }
-    const nextBoundary = Math.min(...[opening.nextAt, calendar.endsAt, season.schedule.end].filter(t => t > now));
+    const nextBoundary = Math.min(...[target,opening.nextAt,calendar.endsAt,season.schedule.end].filter(t => t > now));
     if (Number.isFinite(nextBoundary) && !document.hidden) {
-      const delay = before || live ? next % 1000 || 1000 : nextBoundary - now;
+      const delay = target ? (target - now) % 1000 || 1000 : nextBoundary - now;
       tick = setTimeout(refresh, Math.min(delay, nextBoundary - now, 2147483647));
     }
   }
@@ -70,10 +91,14 @@
     const join = root.querySelector('.winter-season-join');
     const lake = root.querySelector('.winter-season-lake');
     join.onclick = () => {
-      if (window.WinterProgress.opening().phase === 'live') window.LanternEvent?.open();
+      const {phase} = window.LanternLedger.windowAt();
+      if (phase === 'mission' || phase === 'shop') window.LanternEvent?.open();
       else refresh();
     };
-    lake.onclick = () => window.WinterParty?.open();
+    lake.onclick = () => {
+      if (window.WinterProgress.opening().phase === 'live') window.WinterParty?.open();
+      else refresh();
+    };
     if (window.LanternLedger.practiceAvailable && (showRehearsal || container.id === 'menu')) {
       const practice = document.createElement('button');
       practice.type = 'button';

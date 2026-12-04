@@ -8299,11 +8299,7 @@ function apRefreshArena(){
   }
   if(cur==='arn'&&AR.party&&!live)arExit('Вечеринка закончилась.',true);
   var winterHost=$('winter-host-panel');
-  if(winterHost){
-    winterHost.hidden=!winterHostLive();
-    var rainButton=winterHost.querySelector('[data-lantern-rain]');
-    if(rainButton)rainButton.disabled=!window.LanternOnline?.allowRain()||!!window.LanternOnline.rainCurrent()||rainButton.dataset.sending==='1';
-  }
+  if(winterHost)refreshWinterHostPanel(winterHost);
   var clock=$('ap-panel-clock');
   if(clock){
     clock.textContent=apEventStatus();
@@ -8753,13 +8749,30 @@ function winterHostLive(){
   return !season?.preview&&season?.opening?.().phase==='live';
 }
 
+function lanternHostLive(){
+  const phase=window.LanternLedger?.windowAt().phase;
+  return !window.WinterProgress?.preview&&(phase==='mission'||phase==='shop');
+}
+
+function refreshWinterHostPanel(panel){
+  const star=winterHostLive(), lantern=lanternHostLive();
+  panel.hidden=!star&&!lantern;
+  panel.querySelector('[data-host-star]').hidden=!star;
+  panel.querySelector('[data-host-lantern]').hidden=!lantern;
+  const rain=panel.querySelector('[data-lantern-rain]');
+  rain.disabled=!window.LanternOnline?.allowRain()||!!window.LanternOnline.rainCurrent()||rain.dataset.sending==='1';
+}
+
 function winterHostPanel(){
   const buttons=Object.entries(WINTER_HOST_CUES).map(([cue,{label}])=>
     '<button type="button" data-winter-host="'+cue+'">'+label+'</button>').join('');
-  return '<div id="winter-host-panel"'+(winterHostLive()?'':' hidden')+'><section class="ap-card" aria-labelledby="winter-host-title">'+
-    '<h3 id="winter-host-title">Первая звезда · пульт ведущего</h3>'+
-    '<p>Здесь можно обратиться к игрокам в онлайне. Салют увидят участники на озере.</p>'+
-    '<div class="row">'+buttons+'<button type="button" data-lantern-rain>Дождь из пряников</button></div>'+
+  const star=winterHostLive(), lantern=lanternHostLive();
+  return '<div id="winter-host-panel"'+(star||lantern?'':' hidden')+'><section class="ap-card" aria-label="Пульт ведущего">'+
+    '<div data-host-star'+(star?'':' hidden')+'><h3>Первая звезда · пульт ведущего</h3>'+
+    '<p>Здесь можно обратиться к игрокам в онлайне. Салют увидят участники на озере.</p><div class="row">'+buttons+'</div></div>'+
+    '<div data-host-lantern'+(lantern?'':' hidden')+'><h3>База Фонаря · пульт ведущего</h3>'+
+    '<p>Дождь доступен во время зачистки, чат — до закрытия лавки.</p>'+
+    '<button type="button" data-lantern-rain'+(window.LanternOnline?.allowRain()&&!window.LanternOnline.rainCurrent()?'':' disabled')+'>Дождь из пряников</button></div>'+
     '<label class="adsay">Чат ведущего <input id="lantern-host-text" type="text" maxlength="140" placeholder="Обращение к хранителям"></label>'+
     '<button type="button" data-lantern-say>Отправить в чат</button><p role="status" id="winter-host-status"></p></section></div>';
 }
@@ -8908,9 +8921,10 @@ $('mc').addEventListener('click',function(event){
   }
   if(!ADM||$('mt').textContent!=='🛠 Админ-панель')return;
   if(button.hasAttribute('data-lantern-rain')||button.hasAttribute('data-lantern-say')){
-    if(!winterHostLive()||!button.closest('#winter-host-panel'))return;
+    if(!button.closest('#winter-host-panel'))return;
     const rain=button.hasAttribute('data-lantern-rain');
-    if(rain&&(!window.LanternOnline?.allowRain()||window.LanternOnline.rainCurrent()))return;
+    if(!lanternHostLive()&&!winterHostLive())return;
+    if(rain&&(!lanternHostLive()||!window.LanternOnline?.allowRain()||window.LanternOnline.rainCurrent()))return;
     const text=rain?window.LanternOnline.rainText:$('lantern-host-text').value;
     button.disabled=true;button.dataset.sending='1';
     admSay(text,$('winter-host-status')).finally(()=>{
@@ -9687,7 +9701,7 @@ function lrSceneCage(c,t){
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
 <script src="winter-progress.js?v=5"></script>
-<script src="lantern-ledger.js?v=1"></script>
+<script src="lantern-ledger.js?v=2"></script>
 <script src="lantern-art.js?v=1"></script>
 <script src="lantern-battle.js?v=1"></script>
 <script src="lantern-online.js?v=1"></script>
@@ -9701,7 +9715,7 @@ function lrSceneCage(c,t){
 <script src="winter-expeditions-battle.js?v=4"></script>
 <script src="advent-calendar.js?v=1"></script>
 <script src="advent-calendar-ui.js?v=1"></script>
-<script src="winter-season-entry.js?v=3"></script>
+<script src="winter-season-entry.js?v=4"></script>
 <script src="community-center-store.js?v=2"></script>
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>
