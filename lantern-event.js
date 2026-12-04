@@ -534,6 +534,9 @@
       const target = event.target.closest('[data-lantern]');
       if (target && !target.disabled) act(target.dataset.lantern);
     });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') event.stopPropagation();
+    });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       serial++; busy = false; writing = false; expiryPending = false;
@@ -550,11 +553,13 @@
     window.addEventListener('blur', resetInput);
   }
 
-  function open({rehearse = false} = {}) {
-    if (!window.LanternLedger || (rehearse && !window.LanternLedger.practiceAvailable)) return false;
+  function open({rehearse = false, startAtShop = false} = {}) {
+    if (!window.LanternLedger) return false;
+    if (rehearse && !window.LanternLedger.practiceAvailable && !window.ADM) return false;
+    if (startAtShop && !(rehearse && window.ADM)) return false;
     if (!dialog) setup();
     if (dialog.open) return true;
-    const selected = window.LanternLedger.session(rehearse);
+    const selected = window.LanternLedger.session(rehearse, startAtShop);
     const timing = selected?.window();
     if (!timing || !['mission','shop'].includes(timing.phase)) return false;
     serial++; busy = false; writing = false; expiryPending = false;

@@ -99,6 +99,34 @@ test('practice routes, retries and reward rain keep the event economy bounded', 
   assert.equal((await live.buy('santafarmity')).ok,false);
 });
 
+test('opening a shop rehearsal starts a fresh ten-minute shop with only practice rewards', async () => {
+  const {clock, ledger, profile} = boot();
+  const before = JSON.stringify(profile);
+  const live = ledger.session(false, true);
+  assert.equal(live.window().phase, 'before');
+  const preview = ledger.session(true, true);
+  assert.equal(preview.window().phase, 'shop');
+  assert.equal(preview.window().endsAt - preview.window().now, 600_000);
+  assert.equal(preview.state().balance, 132);
+  assert.equal((await preview.buy('gingerbreadity')).ok, true);
+  assert.equal((await preview.buy('gingerbreadity')).ok, false);
+  assert.equal((await preview.buy('santafarmity')).ok, true);
+  assert.equal(preview.state().balance, 0);
+  clock.now += 600_000;
+  assert.equal(preview.window().phase, 'closed');
+  const reopened = ledger.session(true, true);
+  assert.equal(reopened.window().phase, 'shop');
+  assert.equal(reopened.state().balance, 132);
+  assert.equal(reopened.state().owned.length, 0);
+  const raid = ledger.session(true);
+  assert.equal(raid.window().phase, 'mission');
+  assert.equal(raid.state().balance, 0);
+  assert.equal(JSON.stringify(profile), before);
+  clock.now = live.window().shopAt;
+  assert.equal(live.state().balance, 0);
+  assert.equal((await live.buy('santafarmity')).ok, false);
+});
+
 test('old saves keep collections and a delivered gift survives reload and other winter transactions',async()=>{
   const {clock,ledger,window,profile}=boot({own:{verity:1,lovity:1},bank:887,gem:13,cos:{own:{}},winter:{personal:{spark:true},artifacts:{crown:true}}});
   const run=ledger.session();

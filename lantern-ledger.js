@@ -44,10 +44,13 @@
   const fail = message => ({ok:false,message});
   const success = message => ({ok:true,message});
 
-  function session(rehearse = false) {
+  function session(rehearse = false, startAtShop = false) {
     const initial = windowAt();
-    let offset = rehearse ? initial.startsAt - initial.now : 0;
-    const training = {}, practiceCollection = {};
+    const shopPreview = rehearse && startAtShop;
+    const practiceStart = shopPreview ? initial.shopAt : initial.startsAt;
+    let offset = rehearse ? practiceStart - initial.now : 0;
+    const training = shopPreview ? {delivered:deliveryPay.length, baseWon:true} : {};
+    const practiceCollection = {};
     const clock = () => windowAt(Date.now() + offset);
     const state = () => rehearse ? summary(training, practiceCollection) : summary(M.winter?.lantern, M.own);
 
