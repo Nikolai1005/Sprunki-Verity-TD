@@ -2,6 +2,7 @@
   'use strict';
 
   const WIDTH = 900, HEIGHT = 440;
+  const WAVE_BREAK = 1.5;
   const FLOOR = {left:32, right:868, top:140, bottom:402};
   const TYPES = {
     scout:   {hp:42, speed:67, reach:36, damage:6, windup:.5, interval:1.55, radius:17},
@@ -38,7 +39,7 @@
     ctx.fillStyle=color;ctx.fillRect(x-width/2+1,y+1,(width-2)*clamp(ratio,0,1),3);
   }
 
-  function start({canvas,house,team,onUpdate,onWin,onLose}) {
+  function start({canvas,house,team,onUpdate,onCue,onWin,onLose}) {
     const ctx=canvas.getContext('2d');
     const base=house===3;
     const waves=base?1:3;
@@ -61,10 +62,14 @@
     const enemies=[],effects=[];
     let queue=[],wave=0,spawnTimer=0,breakTime=0,heroStrike=false,reinforced=false;
     let alive=true,finished=false,frame=0,last=0,elapsed=0,hudTimer=0,hudKey='',blast=null;
+    let banner=null;
     canvas.width=WIDTH;canvas.height=HEIGHT;
 
     function effect(kind,x,y,endX,endY,color,ttl,radius=0) {
       effects.push({kind,x,y,endX,endY,color,ttl,total:ttl,radius});
+    }
+    function showBanner(text,urgent=false) {
+      banner={text,urgent,start:elapsed};
     }
     function strike() {
       if(player.cool>0 || !alive || finished)return;
@@ -99,6 +104,8 @@
         queue=Array.from({length:count},(_,i)=>i===0?preferred:types[Math.floor(Math.random()*types.length)]);
       }
       spawnTimer=.25;breakTime=0;
+      showBanner(base?'Санто-Фонарь':'Волна '+wave+' из '+waves,base);
+      onCue?.('wave');
     }
     function hitPlayer(dmg) {
       if(player.hurt>0)return;
@@ -150,12 +157,15 @@
           reinforced=true;
           queue.push('thrower','scout');
           effect('ring',e.x,e.y,0,0,'#ffb451',.65,68);
+          showBanner('Подкрепление Фонаря!',true);
+          onCue?.('reinforcements');
         }
         e.blastClock-=dt;
         if(e.blastClock<=0 && !blast){
           const hardened=e.hp<e.maxHp/2;
           blast={x:player.x,y:player.y,radius:hardened?94:78,left:1.45,total:1.45};
           e.blastClock=hardened?5:7;
+          onCue?.('danger');
         }
       }
       if(e.attack){
@@ -182,8 +192,9 @@
     function updateHud() {
       const boss=enemies.find(e=>e.kind==='boss'&&e.hp>0);
       const model={wave,waves,hp:Math.ceil(player.hp),maxHp:player.maxHp,remaining:Math.max(0,enemies.length+queue.length),
-        bossHp:boss?Math.ceil(boss.hp):0,bossMax:boss?.maxHp||0,house,
-        warning:blast?'Фонарь заряжается! Выйди из золотого круга.':breakTime>0 && wave<waves?'Передышка перед следующей волной.':''};
+        bossHp:boss?Math.ceil(boss.hp):0,bossMax:boss?.maxHp||0,house,danger:Boolean(blast),
+        warning:blast?'Фонарь заряжается! Выйди из золотого круга.':breakTime>0?
+          'До следующей волны '+String(Math.ceil(breakTime*2)/2).replace('.',',')+' с':''};
       const next=JSON.stringify(model);
       if(hudKey!==next){hudKey=next;onUpdate?.(model);}
     }
@@ -221,7 +232,7 @@
       if(player.hp<=0){finish(false);return;}
       if(!enemies.length && !queue.length){
         if(wave===waves){finish(true);return;}
-        if(breakTime===0){breakTime=2;player.hp=Math.min(player.maxHp,player.hp+14);}
+        if(breakTime===0){breakTime=WAVE_BREAK;player.hp=Math.min(player.maxHp,player.hp+14);}
         else if((breakTime-=dt)<=0){beginWave();}
       }
       hudTimer-=dt;
@@ -232,6 +243,26 @@
       circle(ctx,x,y,r,large?'rgba(234,167,48,.20)':'rgba(224,74,57,.15)');
       ring(ctx,x,y,r,color,large?4:2);
       ring(ctx,x,y,Math.max(2,r*(1-fraction)),color,2);
+    }
+    function drawBanner() {
+      if(!banner)return;
+      const age=elapsed-banner.start;
+      if(age>=2){banner=null;return;}
+      ctx.save();
+      const slide=motion?0:8*Math.max(0,1-age/.2);
+      ctx.translate(WIDTH/2,36-slide);
+      ctx.globalAlpha=motion?1:Math.min(1,(2-age)/.3);
+      ctx.font='bold 34px system-ui';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const half=Math.ceil(ctx.measureText(banner.text).width/2)+27;
+      ctx.fillStyle=banner.urgent?'#67283a':'#17463a';
+      ctx.strokeStyle='#ffcf79';ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(-half+11,-23);ctx.lineTo(half-11,-23);ctx.lineTo(half,0);
+      ctx.lineTo(half-11,23);ctx.lineTo(-half+11,23);ctx.lineTo(-half,0);ctx.closePath();
+      ctx.fill();ctx.stroke();
+      ctx.fillStyle='#ffefd1';ctx.fillText(banner.text,0,0);
+      ctx.restore();
     }
     function draw() {
       const art=window.LanternArt;
@@ -269,6 +300,7 @@
         }else ring(ctx,f.x,f.y,Math.max(2,f.radius*(.2+.8*phase)),f.color);
         ctx.restore();
       }
+      drawBanner();
     }
     function loop(stamp) {
       if(!alive || finished)return;

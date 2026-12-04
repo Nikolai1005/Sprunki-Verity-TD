@@ -2349,7 +2349,7 @@ var WALTZ='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMA
 function musLoad(a){if(MUSD)return;MUSD=1;try{var bin=atob(WALTZ.split(',')[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var pr=a.decodeAudioData(u.buffer,function(b){MUSB=b;if(MUS.on&&!MUS.src){musStop();setTimeout(musTick,750)}},function(){MUSD=2});if(pr&&pr.catch)pr.catch(function(){MUSD=2})}catch(e){MUSD=2}}
 var MUS={on:0,g:null,t:0,b:0};var MB=[];for(var i=0;i<96;i++)MB.push([]);SCW.mel.forEach(function(n){var b=Math.floor(n[1]+1e-6);MB[b].push([n[0],n[1]-b,n[2]])});
 function mhz(n){return 440*Math.pow(2,(n-69)/12)}
-function musWant(){return SND&&M.set.mus&&!document.hidden&&(cur=='hw'||(cur=='game'&&G&&G.key=='hw'&&!G.over))}
+function musWant(){return !window.LanternEvent?.active&&SND&&M.set.mus&&!document.hidden&&(cur=='hw'||(cur=='game'&&G&&G.key=='hw'&&!G.over))}
 function mv(a,type,f,t,dur,vol,att,dec,fc,vib){var o=a.createOscillator(),g=a.createGain(),dst=g;o.type=type;o.frequency.setValueAtTime(f,t);if(vib){var l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.007,t+.25);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
  if(fc){var fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=fc;o.connect(fl);fl.connect(g)}else o.connect(g);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);g.connect(MUS.g);o.start(t);o.stop(t+att+dec+.05)}
 function musStart(){var a=au();if(!a)return;musLoad(a);if(MUSB){MUS.g=a.createGain();MUS.g.gain.value=.5*VOL;MUS.g.connect(a.destination);var src=a.createBufferSource();src.buffer=MUSB;src.loop=true;src.loopStart=1;src.loopEnd=33;src.connect(MUS.g);src.start(0,1);MUS.src=src;MUS.fx=[];MUS.on=1;return}MUS.src=null;MUS.g=a.createGain();MUS.g.gain.value=.75*VOL;var dl=a.createDelay(1),fb=a.createGain(),wet=a.createGain(),lo=a.createBiquadFilter();dl.delayTime.value=.29;fb.gain.value=.33;wet.gain.value=.35;lo.type='lowpass';lo.frequency.value=3000;MUS.g.connect(a.destination);MUS.g.connect(dl);dl.connect(lo);lo.connect(fb);fb.connect(dl);lo.connect(wet);wet.connect(a.destination);MUS.fx=[dl,fb,wet,lo];MUS.on=1;MUS.t=a.currentTime+.15;MUS.b=0}
@@ -5697,7 +5697,7 @@ function prCut(){if($('cutov').className=='on')return;var o=$('cutov'),i=-1,tw=n
 <script>
 /* ===== Музыка вечеринки (своя, синтезатор) и сообщения автора ===== */
 var PM={on:0,g:null,t:0,step:0,iv:null,nz:null};
-function pmWant(){return SND&&M.set.mus&&!document.hidden&&VOL>0&&(prOn()||cur=='pty')&&!musWant()&&cur!='hw'&&cur!='th-event'&&cur!=='past'&&cur!=='vault-abuse'&&cur!=='timeline'&&!(cur==='game'&&G?.past)&&!(cur==='arn'&&AR.party)}
+function pmWant(){return !window.LanternEvent?.active&&SND&&M.set.mus&&!document.hidden&&VOL>0&&(prOn()||cur=='pty')&&!musWant()&&cur!='hw'&&cur!='th-event'&&cur!=='past'&&cur!=='vault-abuse'&&cur!=='timeline'&&!(cur==='game'&&G?.past)&&!(cur==='arn'&&AR.party)}
 function pmNoise(a){if(PM.nz)return PM.nz;var b=a.createBuffer(1,a.sampleRate*.5,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return PM.nz=b}
 function pmStart(){var a=au();if(!a)return;PM.g=a.createGain();PM.g.gain.value=.0001;PM.g.gain.setTargetAtTime(.38*VOL,a.currentTime,.4);PM.g.connect(a.destination);PM.t=a.currentTime+.1;PM.step=0;PM.on=1;PM.iv=setInterval(pmSched,60)}
 function pmStop(){PM.on=0;clearInterval(PM.iv);var g=PM.g;PM.g=null;if(g&&AC){try{g.gain.setTargetAtTime(0,AC.currentTime,.2)}catch(e){}setTimeout(function(){try{g.disconnect()}catch(e){}},900)}}
@@ -5856,7 +5856,7 @@ function hpTxt(o){var p=[];if(o.b)p.push('+'+o.b+' 💾');if(o.k)p.push('+'+o.k+
 if(typeof TRO!='undefined'&&!TROM.hkelite){var _e={id:'hkelite',n:'Элита взлома',t:'g',top:'mon',h:'Дойти до 40 уровня элитного хакерского пропуска',ev:1};TRO.splice(TRO.findIndex(function(t){return t.id=='hkpass'})+1,0,_e);TROM.hkelite=_e;var _p=TROM.hkpass;if(_p)_p.h='Дойти до 40 уровня хакерского пропуска'}
 /* ===== хакерская музыка ===== */
 var HM={buf:null,ld:0,src:null,g:null,on:0};
-function hmWant(){return SND&&M.set.mus&&!document.hidden&&VOL>0&&(cur=='hk'||(cur=='game'&&G&&G.key=='hk'&&!G.over))&&!musWant()&&!(typeof pmWant=='function'&&pmWant())}
+function hmWant(){return !window.LanternEvent?.active&&SND&&M.set.mus&&!document.hidden&&VOL>0&&(cur=='hk'||(cur=='game'&&G&&G.key=='hk'&&!G.over))&&!musWant()&&!(typeof pmWant=='function'&&pmWant())}
 function hmLoad(a){if(HM.ld)return;HM.ld=1;try{var bin=atob(HKMP3.split(',')[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var p=a.decodeAudioData(u.buffer,function(b){HM.buf=b},function(){HM.ld=2});if(p&&p.catch)p.catch(function(){HM.ld=2})}catch(e){HM.ld=2}}
 function hmStart(){var a=au();if(!a)return;hmLoad(a);if(!HM.buf)return;HM.g=a.createGain();HM.g.gain.value=.0001;HM.g.gain.setTargetAtTime(.4*VOL,a.currentTime,.5);HM.g.connect(a.destination);var s=a.createBufferSource();s.buffer=HM.buf;s.loop=true;s.connect(HM.g);s.start(0);HM.src=s;HM.on=1}
 function hmStop(){HM.on=0;var g=HM.g,s=HM.src;HM.g=null;HM.src=null;if(g&&AC){try{g.gain.setTargetAtTime(0,AC.currentTime,.25)}catch(e){}setTimeout(function(){try{s&&s.stop()}catch(e){}try{g.disconnect()}catch(e){}},1200)}}
@@ -5898,6 +5898,7 @@ var AP_TENSION={data:'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjY
 var LMSCR=['menu','lobby','market','friends','pets','mail','ldb','tro','tasks','promo','trade','lo','inf'];
 function lmWantedTrack(){
   if(!SND||!M.set?.mus||document.hidden||VOL<=0)return null;
+  if(window.LanternEvent?.active)return window.LanternEvent.music();
    if(cur==='past'||cur==='game'&&G?.past)return window.PastMachine?.music()??null;
   if(cur==='th-event'&&thOn())return THANKSGIVING_MUSIC;
   if(cur==='arn'&&AR.raid)return VerityRaid.music();
@@ -9682,9 +9683,9 @@ function lrSceneCage(c,t){
 <script src="winter-progress.js?v=6"></script>
 <script src="lantern-ledger.js?v=3"></script>
 <script src="lantern-art.js?v=1"></script>
-<script src="lantern-battle.js?v=1"></script>
+<script src="lantern-battle.js?v=2"></script>
 <script src="lantern-online.js?v=1"></script>
-<script src="lantern-event.js?v=2"></script>
+<script src="lantern-event.js?v=3"></script>
 <script src="winter-party.js?v=3"></script>
 <script src="winter-expeditions-data.js?v=1"></script>
 <script src="winter-expeditions-progress.js?v=5"></script>

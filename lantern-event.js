@@ -10,6 +10,11 @@
     simonity: 'Сигнал задевает соседей'
   };
   const COOKIE = '🍪';
+  const score = {
+    sleigh:{data:'lantern-sleigh.mp3', volume:.48},
+    house:{data:'lantern-house.mp3', volume:.49},
+    boss:{data:'lantern-boss.mp3', volume:.50}
+  };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let dialog, canvas, stage, header, wallet, clock, body, notice, host, rainButton, standings, rows, shopLink;
   let session, rehearsal, view, squad = [], offers = [], house = 0, lastPhase, lastFocus;
@@ -17,6 +22,38 @@
   let clockTimer = 0, artFrame = 0, artStart = 0, scene = 'sleigh', sceneOptions = {};
   let activeRain, rainTimer = 0, hostTimer = 0, busy = false, writing = false, serial = 0, expiryPending = false;
   let lastBoardRead = 0, boardQuery = 0, boardStatus, trainingRain;
+  let musicButton, musicEnabled = true;
+
+  function music() {
+    if (!dialog?.open || !musicEnabled || view === 'end') return null;
+    if (house === 3 && (view === 'squad' || view === 'battle')) return score.boss;
+    if (view === 'battle' || view === 'flight') return score.house;
+    return score.sleigh;
+  }
+
+  function refreshMusicButton() {
+    const available = !!(SND && M.set?.mus && VOL > 0);
+    musicButton.disabled = !available;
+    const enabled = available && musicEnabled;
+    musicButton.setAttribute('aria-pressed', String(enabled));
+    musicButton.textContent = enabled ? '♫ Музыка вкл.' : '♫ Музыка выкл.';
+    musicButton.title = available ? 'Музыка Базы Фонаря' : 'Звук и музыку можно включить в настройках игры';
+  }
+
+  function playCue(cue) {
+    if (!dialog?.open || document.hidden || !SND || VOL <= 0) return;
+    if (cue === 'danger') {
+      tone(880,.13,'sine',.14,550);
+      tone(660,.17,'triangle',.11,440,.17);
+    } else if (cue === 'wave' || cue === 'reinforcements') {
+      const pitch = cue === 'wave' ? 392 : 196;
+      tone(pitch,.09,'triangle',.1);
+      tone(pitch*1.5,.15,'triangle',.1,0,.1);
+    } else if (cue === 'gift' || cue === 'victory') {
+      const notes = cue === 'gift' ? [587.33,739.99,880] : [392,493.88,587.33,783.99];
+      notes.forEach((pitch,i) => tone(pitch,.2,'sine',.085,0,i*.08));
+    }
+  }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -127,7 +164,9 @@
 
   function navigate(next, focus = true) {
     if (view === 'battle' && next !== 'battle') stopBattle();
+    score.boss.volume = .50;
     view = next;
+    lmTick();
     render();
     if (focus) {
       const title = body.querySelector('h2');
@@ -287,6 +326,13 @@
 
   function updateHud(state) {
     if (view !== 'battle' || !combatHud) return;
+    if (house === 3) {
+      const level = state.danger ? .20 : .50;
+      if (level !== score.boss.volume) {
+        score.boss.volume = level;
+        lmTick();
+      }
+    }
     const low = state.hp > 0 && state.hp < state.maxHp;
     if (healthLow !== low) {
       healthLow = low;
@@ -336,7 +382,7 @@
     cancelAnimationFrame(artFrame);
     navigate('battle');
     const current = serial;
-    battle = window.LanternBattle.start({canvas, house, team:squad.slice(), onUpdate:updateHud,
+    battle = window.LanternBattle.start({canvas, house, team:squad.slice(), onUpdate:updateHud, onCue:playCue,
       onWin() {
         if (current !== serial || view !== 'battle') return;
         navigate('victory');
@@ -347,7 +393,10 @@
   }
 
   function saveWin() {
-    return operation(() => session.win(house), () => navigate(house === 3 ? 'map' : 'gift'));
+    return operation(() => session.win(house), () => {
+      navigate(house === 3 ? 'map' : 'gift');
+      if (house === 3) playCue('victory');
+    });
   }
 
   async function readBoard() {
@@ -376,6 +425,7 @@
   function tick() {
     clearTimeout(clockTimer);
     if (!dialog?.open || !session) return;
+    refreshMusicButton();
     const timing = session.window();
     const {phase, now, shopAt, endsAt} = timing;
     const remaining = Math.max(0, Math.ceil(((phase === 'mission' ? shopAt : endsAt) - now) / 1000));
@@ -428,11 +478,17 @@
     return true;
   }
 
-  function afterDelivery() { navigate('delivered'); }
+  function afterDelivery() { navigate('delivered'); playCue('gift'); }
 
   function act(key) {
     if (!session) return;
     if (key === 'close') return dialog.close();
+    if (key === 'music') {
+      musicEnabled = !musicEnabled;
+      refreshMusicButton();
+      lmTick();
+      return;
+    }
     if (busy) return;
     const state = session.state();
     if (key === 'strike') return battle?.attack();
@@ -505,7 +561,9 @@
     wallet = el('b','ln-wallet');
     shopLink = button('shop','В лавку','ln-open-shop');
     trainingRain = button('practice-rain','Пробный дождь');
-    strip.append(clock, wallet, shopLink, trainingRain);
+    musicButton = button('music','♫ Музыка','ln-music');
+    musicButton.setAttribute('aria-label','Музыка Базы Фонаря');
+    strip.append(clock, wallet, musicButton, shopLink, trainingRain);
     stage = el('div','ln-stage');
     canvas = el('canvas'); canvas.width = 900; canvas.height = 440;
     canvas.setAttribute('aria-hidden','true');
@@ -540,6 +598,7 @@
       serial++; busy = false; writing = false; expiryPending = false;
       stopBattle(); clearRain(); clearTimeout(clockTimer); clearTimeout(hostTimer); cancelAnimationFrame(artFrame);
       session = null;
+      lmTick();
       const top = [...document.querySelectorAll('dialog[open]')].pop();
       if (lastFocus?.isConnected && (!top || top.contains(lastFocus))) lastFocus.focus({preventScroll:true});
     });
@@ -569,6 +628,8 @@
     const state = session.state();
     view = timing.phase === 'shop' ? 'shop' : state.delivered || state.cleared || state.baseWon ? 'map' : 'intro';
     dialog.showModal();
+    score.boss.volume = .50;
+    lmTick();
     render(); tick(); dialog.scrollTop = 0;
     if (!rehearsal) {
       const drop = window.LanternOnline?.rainCurrent();
@@ -578,5 +639,5 @@
     return true;
   }
 
-  window.LanternEvent = Object.freeze({open, announce});
+  window.LanternEvent = Object.freeze({open, announce, music, get active() { return !!dialog?.open; }});
 })();
