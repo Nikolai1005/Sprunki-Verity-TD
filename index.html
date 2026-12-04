@@ -794,7 +794,7 @@ body.ap-arena #modal {z-index:500}
 <div id="ust" class="hide"></div><div id="shop"></div>
 <div class="row"><button id="ph">Фаза 2: выкл</button><button id="sk">Пропустить ожидание</button><button id="sp">Скорость ×1</button><span class="chip" id="cd"></span></div>
 <div id="msg" role="status"></div></section>
-<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
+<section id="lobby" class="hide p"><h2>Лобби</h2><p>Банк: <b id="bk"></b> 🪙 · Семечки: <b id="bs"></b> 🎃</p><div class="row"><button id="c1">Ящик Верити: 400 🪙</button><button id="c2">Тыквенный ящик: 60 🎃</button><button id="back">Назад</button><button id="hwl" class="hwbtn">🎃 Хэллоуинский пропуск</button><button id="ulb">📜 Обновления</button><button id="th-lobby" type="button">🍂 День благодарения</button><button id="th-feast-link" type="button">🍽️ Застолье</button><button id="ap-items" class="hide" type="button">🎒 Предметы вечеринки<b class="ap-items-count"></b></button><button id="ap-lobby-market" type="button" class="hide">🎟 Рынок вечеринки <b id="ap-lobby-tokens"></b></button><button id="setl">⚙ Настройки</button><button id="ex">Сохранить код</button><button id="im">Войти по коду</button></div><div id="lm" role="status"></div><details id="regular-case-details"><summary>Шансы ящика Верити</summary><div id="regular-case-chances"></div></details><div class="grid" id="col"></div><span id="hid" style="opacity:.1;cursor:pointer;float:right;user-select:none;padding:8px">🎃</span></section>
 <section id="story" class="hide p"><h2 id="sth">История</h2><div class="sw"><canvas id="scv" width="640" height="360"></canvas><div id="ssub"></div></div>
 <div id="sdlgw"><div id="sdlg"></div><div id="sch"></div></div>
 <div id="sctl" class="hide"><button id="sbl">◀</button><button id="sbj">Прыжок</button><button id="sbd">Рывок</button><button id="sbr">▶</button></div>
@@ -923,6 +923,8 @@ body.ap-arena #modal {z-index:500}
 </section>
 <script src="winter-units.js?v=7"></script>
 <script src="lantern-units.js?v=1"></script>
+<script src="regular-verity-units.js?v=1"></script>
+<script src="regular-verity-art.js?v=1"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.84.1"></script>
 <script src="adminity-units.js?v=1.84.2"></script>
@@ -1225,7 +1227,7 @@ function upd(dt){
   const targetRange=(u.k==='1x1xty'?RiftReward.range(u,P2):t.rng)*(lordN(u)?1.15:1)*petR(u)*xR(u);
   G.en.forEach(function(e){if(e.dead||e.po||(inv(e)&&u.k!='demonity'&&u.k!='ghostv'&&!(u.k=='gumity'&&u.gf==1)))return;var p=pos(e.d);if(Math.hypot(p[0]-u.x,p[1]-u.y)<=targetRange&&e.d>bd){bd=e.d;tg=e}});if(!tg)return;
   G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();
-  const customShot=u.k==='gingerbreadity'||TH_UNITS[u.k]||WinterUnits.units[u.k]||u.k==='monster'||u.k==='reaper'||u.k==='skel'||u.k==='raidverity'||
+  const customShot=RegularVerityUnits.units[u.k]||u.k==='gingerbreadity'||TH_UNITS[u.k]||WinterUnits.units[u.k]||u.k==='monster'||u.k==='reaper'||u.k==='skel'||u.k==='raidverity'||
     (P2&&(u.k==='batv'||u.k==='verity'))||(u.k==='1x1xty'&&RiftReward.phase(u,P2)!==1);
   if(!customShot)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){
@@ -1244,6 +1246,7 @@ function upd(dt){
   else if(u.k==='chronosity')window.PastMachine.attack(u,tg,d,p,P2);
   else if(u.k==='futurity')window.FuturityBattle.attack(u,tg,d,p,P2);
   else if(u.k==='1x1xty')RiftReward.attack(u,tg,d,p,P2);
+  else if(RegularVerityUnits.units[u.k])RegularVerityUnits.attack(u,tg,d,p,P2);
   else if(u.k==='gingerbreadity')LanternUnits.attack(u,tg,d,p,P2);
   else if(AdminityShop.units[u.k])AdminityShop.attack(u,tg,d,p,P2);
   else if(TicketLimitedUnits[u.k])TicketLimitedBattle.attack(u,tg,d,p,P2);
@@ -1695,6 +1698,7 @@ function drawAdminBoss(enemy,[px,py]){
 }
 function lobby(){
   $('bk').textContent=Math.floor(M.bank);
+  if($('regular-case-details').open)renderRegularCaseChances();
   $('bs').textContent=M.seeds;
   const canCount=window.DirectTrade?.available();
   let html=window.DirectTrade?.configured?'<div class="trade-enrollment-entry"><button type="button" class="sm" data-trade-enrollment>'+(canCount?'Подать заявку на обмен':'Настроить профиль для обмена')+'</button></div>':'';
@@ -1703,7 +1707,7 @@ function lobby(){
     const portraits=pic(key,1,40)+pic(key,2,40)+(key==='1x1xty'?pic(key,3,40):'');
     const unitName='<b>'+esc(unit.n)+'</b>';
     const heading=canCount?'<button type="button" class="direct-trade-card" data-direct-count="'+esc(key)+'" aria-expanded="false">'+portraits+'<br>'+unitName+'</button>':portraits+'<br>'+unitName;
-    html+='<div class="cu fc'+(/Mythic|Secret/.test(rarity)?' my'+(rarity==='Secret'?' sec':''):'')+(M.own[key]?'':' no')+'" style="--rc:'+RC[rarity]+'">'+heading+'<br>'+rarity+'<br>Урон '+(key==='demonity'?'% макс. HP':unit.dmg)+' · '+unit.rate+' с · дальн. '+unit.rng+'<br>'+unit.d+pkEx(key)+(canCount?'<div class="direct-trade-card-count" hidden></div>':'')+'</div>';
+    html+='<div class="cu fc'+(/Mythic|Secret/.test(rarity)?' my'+(rarity==='Secret'?' sec':''):'')+(M.own[key]?'':' no')+'" style="--rc:'+RC[rarity]+'">'+heading+'<br>'+rarity+(unit.role?' · '+esc(unit.role):'')+'<br>Урон '+(key==='demonity'?'% макс. HP':unit.dmg)+' · '+unit.rate+' с · дальн. '+unit.rng+'<br>'+unit.d+pkEx(key)+(canCount?'<div class="direct-trade-card-count" hidden></div>':'')+'</div>';
   }
   $('col').innerHTML=html;
 }
@@ -1727,7 +1731,7 @@ function okCell(cx,cy,ig){return (!G?.past?.rift||RiftFinale.allowCell(cx,cy))&&
 function tryPlace(k,cx,cy){var t=TY[k];if(!okCell(cx,cy,null,k))return say('Сюда ставить нельзя.');if(AdminityShop.farmConflict(k,G.units))return say('Можно поставить одну ферму на команду: Cashity или SantaFarmity.');if((k=='lord'||k=='jack'||k=='reaper'||k=='hacker'||k=='manip'||k==='chronosity'||t.unique)&&G.units.some(function(u){return u.k==k}))return say(TY[k].n+' может стоять на карте только один.');if(G.coins<t.cost)return say('Не хватает монет.');G.coins-=t.cost;G.units.push({k:k,cx:cx,cy:cy,x:(cx+.5)*C,y:(cy+.5)*C,cd:0,n:0});hud();say(t.n+' поставлен.');battleTutorial.placed()}
 function movePlacedVerity(u,c){u.cx=c[0];u.cy=c[1];u.x=(c[0]+.5)*C;u.y=(c[1]+.5)*C;G.mvu=null;say('Верити перемещён.');battleTutorial.placed()}
 function showU(){var u=G&&G.selU,b=$('ust');if(!u){b.className='hide';return}var t=TY[u.k],rar=RA[u.k],ph=(G.p2&&G.cool<=0)||u.inf>0,press=u.k==='pressity'?pressityStats(u,ph):null,rr=Math.round(press?.range??(u.k==='1x1xty'?RiftReward.range(u,ph):t.rng)*(lordN(u)?1.15:1));
- b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'% макс. HP цели':press?press.damage.toLocaleString('ru-RU',{maximumFractionDigits:1}):t.dmg)+' · Скорость: '+(press?press.interval.toLocaleString('ru-RU',{maximumFractionDigits:2}):t.rate)+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
+ b.className='p ust fc'+(/Mythic|Secret/.test(rar)?' my'+(rar=='Secret'?' sec':''):'');b.style.setProperty('--rc',RC[rar]);b.innerHTML=pic(u.k,u.k==='1x1xty'?RiftReward.phase(u,ph):RegularVerityUnits.units[u.k]&&ph?2:1,56)+'<div style="flex:1 1 180px"><b>'+t.n+'</b> · <span style="color:'+RC[rar]+'">'+rar+'</span><br>Урон: '+(u.k=='demonity'?'% макс. HP цели':press?press.damage.toLocaleString('ru-RU',{maximumFractionDigits:1}):t.dmg)+' · Скорость: '+(press?press.interval.toLocaleString('ru-RU',{maximumFractionDigits:2}):t.rate)+' с<br>Дальность: '+rr+(u.k=='lord'?' · Аура: 170':'')+(t.role?'<br>Класс: '+esc(t.role):'')+'<br><small>'+t.d+'</small></div><div class="row" style="margin:0"><button id="ub1">Продать +'+Math.floor(t.cost*.7)+' 🪙</button><button id="ub2">Переставить</button><button id="ub3">Радиус: '+(u.sr?'вкл':'выкл')+'</button></div>';
  $('ub1').onclick=function(){G.coins+=Math.floor(t.cost*.7);G.units=G.units.filter(function(o){return o!==u});G.selU=null;showU();hud();say('Продан: '+t.n);battleTutorial.placed()};
  $('ub2').onclick=function(){G.mvu=u;say('Нажми на новую клетку.')};
  $('ub3').onclick=function(){u.sr=!u.sr;showU()}}
@@ -2022,18 +2026,75 @@ $('pb').onclick=async function(){
 };
 $('tk').onclick=function(){scr('tasks')};$('pmb').onclick=function(){scr('promo')};
 $('hid').onclick=function(){lm('Ты нашёл секрет! Промокод: VERITYTD')};
-function opn(c){var r=Math.random(),pool,k,guaranteed=false;
- if(c==1){if(M.bank<400)return lm('Не хватает монет.');M.bank-=400;pool=r<.55?['moggity','sadity','lovity']:r<.88?['cruelity','falsity']:['galaxity','demonity']}
- else{if(M.seeds<60)return lm('Нужно 60 семечек.');M.seeds-=60;pool=r<.5?['cruelity','falsity','sadity']:['moggity','lovity','galaxity','demonity']}
+const REGULAR_CASE_TIERS = [
+  {chance:.55, keys:['moggity','sadity','lovity','speedity']},
+  {chance:.33, keys:['cruelity','falsity','nerdity','freakity']},
+  {chance:.12, keys:['galaxity','demonity','godverity']}
+];
+
+function regularCaseChances(){
+  const next=M.opens+1;
+  const outcomes=[];
+  let remaining=1, gumShare=0;
+  const gumChance=!M.own.gumity&&typeof EXU!=='undefined' ? .05 : 0;
+  // Gumity can replace any non-guaranteed result, including a lucky Lord or Phonk.
+  function addNonGuaranteed(key,chance){
+    outcomes.push({key,chance:chance*(1-gumChance)});
+    gumShare+=chance*gumChance;
+  }
+  const specials=[
+    {key:'lord',eligible:M.done.hard&&next>=8,chance:.015,guarantee:60},
+    {key:'phonk',eligible:true,chance:.01,guarantee:40}
+  ];
+  for(const special of specials){
+    if(M.own[special.key]||!special.eligible)continue;
+    if(next>=special.guarantee){
+      outcomes.push({key:special.key,chance:remaining});
+      remaining=0;
+      break;
+    }
+    addNonGuaranteed(special.key,remaining*special.chance);
+    remaining*=1-special.chance;
+  }
+  if(remaining>0){
+    for(const tier of REGULAR_CASE_TIERS){
+      for(const key of tier.keys)addNonGuaranteed(key,remaining*tier.chance/tier.keys.length);
+    }
+  }
+  if(gumShare>0)outcomes.push({key:'gumity',chance:gumShare});
+  return outcomes;
+}
+
+function renderRegularCaseChances(){
+  const odds=regularCaseChances();
+  const format=new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2});
+  const rows=odds.map(({key,chance})=>'<li>'+esc(TY[key].n)+' · '+RA[key]+' · '+format.format(chance)+'</li>');
+  $('regular-case-chances').innerHTML='<p>Следующее открытие № '+(M.opens+1)+'. За повтор вернётся 120 🪙. Проценты округлены.</p><ul>'+rows.join('')+'</ul>';
+}
+
+$('regular-case-details').addEventListener('toggle',function(){
+  if(this.open)renderRegularCaseChances();
+});
+
+function opn(c){
+ let k;
  if(c==1){
-   M.opens++;
-   if(!M.own.lord&&M.done.hard&&M.opens>=8&&(Math.random()<.015||M.opens>=60)){
-     pool=['lord'];guaranteed=M.opens>=60;
-   }else if(!M.own.phonk&&(Math.random()<.01||M.opens>=40)){
-     pool=['phonk'];guaranteed=M.opens>=40;
+   if(M.bank<400)return lm('Не хватает монет.');
+   const odds=regularCaseChances();
+   let roll=Math.random();
+   k=odds[odds.length-1].key;
+   for(const outcome of odds){
+     roll-=outcome.chance;
+     if(roll<0){k=outcome.key;break;}
    }
+   M.bank-=400;
+   M.opens++;
+ }else{
+   if(M.seeds<60)return lm('Нужно 60 семечек.');
+   M.seeds-=60;
+   const pool=Math.random()<.5?['cruelity','falsity','sadity']:['moggity','lovity','galaxity','demonity'];
+   k=pool[Math.floor(Math.random()*pool.length)];
  }
- if(c==1&&!guaranteed&&!M.own.gumity&&typeof EXU!='undefined'&&Math.random()<.05)pool=['gumity'];k=pool[Math.floor(Math.random()*pool.length)];
  if(M.own[k]){M.bank+=120;lm('Дубликат: '+TY[k].n+'. Вернули 120 монет.')}else{M.own[k]=1;lm((k=='phonk'?'СЕКРЕТНЫЙ ':'')+'Новый Верити: '+TY[k].n+' ('+RA[k]+')!');if(k=='phonk')fxPhonk(1)}
  save();lobby()}
 $('lb').onclick=function(){if(cur!='lobby'){lm('Монеты копятся в банк за волны и победу.');scr('lobby')}};
@@ -7616,6 +7677,8 @@ for(const key of Object.keys(VAULT_TD_UNITS)){
 TicketLimitedBattle.register();
 AdminityShop.register();
 LanternUnits.register();
+RegularVerityUnits.register();
+RegularVerityArt.register();
 WinterUnits.register({hideUnowned:true});
 thInitArt();
 thUpgradePass();
@@ -9699,7 +9762,7 @@ function lrSceneCage(c,t){
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>
 <script src="hacker-verity-effects.js?v=1"></script>
-<script src="special-verity-effects.js?v=2"></script>
+<script src="special-verity-effects.js?v=3"></script>
 <script src="thanksgiving-verity-effects.js?v=1"></script>
 <script>window.SVTD_DIRECT_TRADE??={endpoint:'https://svtd-cloud-progress-api.confidenttapioca2.chatgpt.site/api/direct-trade'}</script>
 <script src="direct-trade-client.js?v=5"></script>
