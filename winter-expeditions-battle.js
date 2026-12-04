@@ -573,6 +573,7 @@
       peer.lastSeq = payload.seq;
       if (payload.type==='place') placeGuest(payload);
       else if (payload.type==='upgrade') coApply({ty:'u',x:payload.cx,y:payload.cy,level:payload.level});
+      else if (payload.type==='nerd') coApply({ty:'nerd',x:payload.cx,y:payload.cy,mode:payload.mode});
       else if (payload.type==='sell') coApply({ty:'s',x:payload.cx,y:payload.cy});
       else if (payload.type==='phase') phaseClick();
     }
@@ -787,6 +788,7 @@
   }
 
   window.IceExpeditionsBattle = {launch,join,room:readRoom,subscribe,mount,finish,waveCleared,
+    sendNerdCommand(cx,cy,mode) { guestAction({type:'nerd',cx,cy,mode}); },
     onReturn(callback) { onReturn = callback; }, spawnBoss, drawBoard, drawEnemy,
     leakDamage(enemy) { return enemy.boss ? 10 : enemies[enemy.ty]?.leak || 1; }};
   document.addEventListener('DOMContentLoaded',mount,{once:true});
