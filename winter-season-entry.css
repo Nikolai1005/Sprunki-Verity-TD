@@ -40,3 +40,50 @@
   .winter-season-counter {grid-template-columns:1fr}
   .winter-season-counter small {grid-column:auto}
 }
+
+/* The November party filled one row of the normal difficulty grid. */
+#lantern-departure {
+  position:relative; isolation:isolate; overflow:hidden; grid-column:1 / -1;
+  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  grid-template-rows:auto auto 1fr auto; gap:0;
+  min-height:194px; padding:0; border:4px solid transparent; border-radius:8px;
+  color:#fff9dc;
+  background:linear-gradient(115deg,#902e39 0%,#a0333c 22%,#562d36 64%,#174b44 100%) padding-box,
+    repeating-linear-gradient(130deg,#fff1bc 0 7px,#e64e50 7px 17px,#ffdb77 17px 20px,#187961 20px 31px) border-box;
+  box-shadow:inset 0 0 0 1px #eeb966,4px 5px 0 #15292bd9;
+  text-shadow:0 2px 2px #4e1927; text-transform:none;
+}
+#lantern-departure:focus-visible {outline:3px solid #ffdc80;outline-offset:3px}
+#lantern-departure .ln-departure-art {
+  position:absolute; z-index:-1; right:1px; top:1px;
+  width:52%;height:calc(100% - 39px); display:block; object-fit:cover; object-position:57% 60%;
+  margin:0; padding:0; border:none; border-radius:0; background:transparent; box-shadow:none;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 14%);
+}
+#lantern-departure .ln-departure-heading {
+  grid-column:1; margin:15px 0 0 17px;
+  color:#ffdf8a; font:900 clamp(22px,3.8vw,31px)/1.07 Nunito,system-ui,sans-serif;
+  letter-spacing:-.025em; text-shadow:0 2px 0 #57212d,0 3px 4px #4d1f25;
+}
+#lantern-departure .ln-departure-heading strong {display:block;color:#fff4d5;font:inherit}
+#lantern-departure .ln-departure-sub {grid-column:1;margin:7px 0 0 18px;font:900 14px/1.2 Nunito,system-ui,sans-serif;color:#fff6e5}
+#lantern-departure .ln-departure-date {grid-column:1;margin:4px 0 13px 18px;font:800 13px/1.35 Nunito,system-ui,sans-serif;color:#ffdd9b}
+#lantern-departure .ln-departure-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1 / -1;
+  min-height:38px; padding:6px 15px; border-top:2px dashed #cda75d;
+  background:#12463d; color:#fff5d5;text-shadow:none;
+  font:900 14px/1.25 Nunito,system-ui,sans-serif;
+}
+#lantern-departure .ln-departure-clock {color:#ffe49e;font:800 14px/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#lantern-departure[data-phase="mission"] .ln-departure-state::after,
+#lantern-departure[data-phase="shop"] .ln-departure-state::after {content:' ›';color:#ffdc81}
+@media (hover:hover) {
+  #lantern-departure:hover {filter:brightness(1.07)}
+}
+@media (max-width:480px) {
+  #lantern-departure {grid-template-columns: minmax(0,1.22fr) minmax(0,1fr); min-height:159px}
+  #lantern-departure .ln-departure-art {width:46%;object-fit:cover;object-position:44% 60%}
+  #lantern-departure .ln-departure-heading {margin:12px 0 0 10px;font-size:clamp(20px,5.25vw,25px)}
+  #lantern-departure .ln-departure-sub,#lantern-departure .ln-departure-date {margin-left:11px}
+  #lantern-departure .ln-departure-footer {padding-inline:10px;flex-wrap:wrap}
+}

@@ -444,5 +444,34 @@
     c.restore();
   }
 
-  window.LanternArt=Object.freeze({draw,background,enemy,hero,snow});
+  // The menu keeps one still illustration across timer ticks and difficulty-menu redraws.
+  function departureCard(canvas) {
+    const c=canvas.getContext('2d');
+    if (!c) return;
+    c.save();
+    c.scale(canvas.width/480,canvas.height/256);
+    c.lineJoin='round'; c.lineCap='round';
+    box(c,0,0,480,256,shade(c,0,256,'#123c48','#178377'));
+    halo(c,360,64,100,'#ffcb6852');
+    oval(c,364,55,26,26,'#ffe9a7');
+    for(let i=0;i<32;i++) {
+      const x=(i*67+23)%480, y=(i*43+21)%152;
+      if(i%6===0)glint(c,x,y,4.5,'#fff4c8');
+      else oval(c,x,y,1.3,1.3,'#c7e9df');
+    }
+    path(c,'M0 164 Q75 109 148 140 T282 117 T480 107 V256 H0Z','#1d625d');
+    path(c,'M0 189 Q109 151 220 165 T371 148 T480 145 V256 H0Z','#174e4c');
+    for(let i=0;i<11;i++)fir(c,i*49,183+(i%3)*6,.23+(i%4)*.06);
+    fortress(c,353,171,.47);
+    path(c,'M0 207 Q132 160 272 185 T480 172 V256 H0Z','#abe3d9');
+    path(c,'M0 221 Q89 188 208 198 T393 193 T480 193 V256 H0Z','#d4f1de');
+    fir(c,472,214,.66,true);
+    oval(c,189,233,111,8,'#75b6ac');
+    sleigh(c,189,175,1.03);
+    present(c,343,236,.76,red);present(c,368,231,.59,pine);
+    stringLights(c,0,2,480,36,14);
+    c.restore();
+  }
+
+  window.LanternArt=Object.freeze({draw,background,enemy,hero,snow,departureCard});
 })();
