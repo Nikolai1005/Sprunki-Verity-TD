@@ -2,7 +2,7 @@
   'use strict';
 
   const MINUTE = 60_000;
-  const startsAt = Date.parse('2026-12-05T20:00:00+03:00');
+  const startsAt = Date.parse('2026-12-05T20:30:00+03:00');
   const shopAt = startsAt + 20 * MINUTE;
   const endsAt = shopAt + 10 * MINUTE;
   const deliveryPay = [24, 32, 40];

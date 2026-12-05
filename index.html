@@ -734,7 +734,7 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="winter-ui.css?v=6">
 <link rel="stylesheet" href="winter-expeditions.css?v=2">
 <link rel="stylesheet" href="advent-calendar.css?v=1">
-<link rel="stylesheet" href="winter-season-entry.css?v=3">
+<link rel="stylesheet" href="winter-season-entry.css?v=4">
 <link rel="stylesheet" href="winter-party.css?v=3">
 <link rel="stylesheet" href="lantern-event.css?v=1">
 <link rel="stylesheet" href="community-center.css?v=2">
@@ -1096,7 +1096,7 @@ function say(t){$('msg').textContent=t}function lm(t){$('lm').textContent=t}
 function scr(n){if((n=='th-event'||n=='th-feast')&&!thOn())n='lobby';if(cur=='story'&&n!='story')sHalt();prev=(cur=='lobby'||cur=='tasks'||cur=='promo'||cur=='trade'||cur=='story'||cur=='hw'||cur=='market'||cur=='friends'||cur=='inf'||cur=='pets'||cur=='ldb'||cur=='lo'||cur=='mail'||cur=='hk'||cur=='tro'||cur=='pty'||cur=='shp'||cur=='rdl'||cur=='fusl'||cur=='chron'||cur=='arn'||cur=='vault-abuse'||cur=='past'||cur=='tester'||cur=='th-event'||cur=='th-feast')?prev:cur;cur=n;['menu','game','lobby','tasks','promo','trade','story','hw','market','friends','inf','pets','ldb','lo','mail','hk','tro','pty','shp','rdl','fusl','chron','arn','vault-abuse','past','tester','th-event','th-feast'].forEach(function(k){$(k).className=(k==n?'':'hide')+(k=='game'?'':' p')+(k=='hw'?' hwp':'')});if(n=='lobby')lobby();if(n=='th-event')thRender();if(n=='th-feast')thFeastRender();if(n=='hw')hwRender();if(n=='tasks')tasks();if(n=='promo')pmm('');if(n=='trade')trd();if(n=='market')mkR();if(n=='friends')frOpen();if(n=='inf')infScreen();if(n=='pets')ptRender();if(n=='ldb')lbOpen();if(n=='mail')mlOpen();if(n=='hk'){hkRender();if(!HKRAF)hkRain()}if(n=='tro')trRender();if(n=='pty'){prRender();prFetch().then(prRender).catch(function(){})}}
 function menu(){var h='';for(var k in DF){var d=DF[k];h+='<button class="df'+(d.y?' y':'')+'" data-k="'+k+'" style="--c:'+d.c+'"><span class="sq">'+ico(d.ic2,d.ic,64)+'</span><b>'+d.n+'</b><small>'+d.d+'</small><small>Босс '+roundWaveLimit(k)+' волны: '+d.boss.n+'</small><em>Рекомендуются: '+d.rec.map(function(u){return M.own[u]?TY[u].n:'<i>'+TY[u].n+' 🔒</i>'}).join(', ')+'</em></button>'}
  h='<button class="df story" data-k="story" style="background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url('+ST_COVER+')"><b>История</b><small>Глава 1: сцены и вопросы Моба. Глава 2: 3D-погоня, в которой ты огромный монстр.</small><em>Награда: Monster Verity (Legendary)</em></button>'+hwCard()+(typeof prCard=='function'?prCard():'')+(typeof hkCard=='function'?hkCard():'')+(typeof infCard=='function'?infCard():'')+h;
- $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}})}
+ $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}});window.WinterSeasonEntry?.mountMode()}
 function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD,boss:{...THD.boss}}:k==='past-defense'?PastMachine.rules:DF[k];if(k=='hw'){M.hq.plays++;save()}G={key:k,blood:0,ban:null,boom:0,d:d,coins:d.co,lives:d.lv,wave:0,fear:100,p2:false,cool:0,sel:'verity',units:[],en:[],q:0,sp:0,run:false,shots:[],over:0,boss:false,next:6,spd:+M.set.spd||1};if(k=='harvest'){G.dishes=0;G.th=thNewBattle()}if(k==='past-defense')PastMachine.prepare(G);battleTutorial.clear();$('end').className='hide';scr('game');shop();hud();showU();say('Расставляй башни: волны идут сами.')}
 function hud(){$('c').textContent=Math.floor(G.coins);$('l').textContent=G.lives;$('w').textContent=G.wave;$('s').textContent=M.seeds;$('f').style.width=G.fear+'%';
  $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over||!!G.tutorial?.waiting;$('sp').textContent='Скорость ×'+G.spd;
@@ -9770,8 +9770,8 @@ function lrSceneCage(c,t){
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
 <script src="winter-progress.js?v=6"></script>
-<script src="lantern-ledger.js?v=3"></script>
-<script src="lantern-art.js?v=1"></script>
+<script src="lantern-ledger.js?v=4"></script>
+<script src="lantern-art.js?v=2"></script>
 <script src="lantern-battle.js?v=1"></script>
 <script src="lantern-online.js?v=1"></script>
 <script src="lantern-event.js?v=2"></script>
@@ -9784,7 +9784,7 @@ function lrSceneCage(c,t){
 <script src="winter-expeditions-battle.js?v=5"></script>
 <script src="advent-calendar.js?v=1"></script>
 <script src="advent-calendar-ui.js?v=1"></script>
-<script src="winter-season-entry.js?v=5"></script>
+<script src="winter-season-entry.js?v=6"></script>
 <script src="community-center-store.js?v=2"></script>
 <script src="community-center.js?v=4"></script>
 <script src="classic-verity-effects.js?v=1"></script>

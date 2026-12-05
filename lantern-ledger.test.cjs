@@ -19,13 +19,14 @@ function boot(profile = {own:{verity:1}, cos:{own:{}}, bank:710, gem:12}) {
   return {clock, window, profile, ledger:window.LanternLedger};
 }
 
-test('the raid opens at 20:00 Moscow on 5 December and closes with its ten-minute shop', async () => {
+test('the raid opens at 20:30 Moscow on 5 December and closes with its ten-minute shop', async () => {
   const {clock, ledger, profile} = boot();
   const s = ledger.session();
   const {startsAt,shopAt,endsAt} = s.window();
-  assert.equal(startsAt, Date.parse('2026-12-05T17:00:00Z'));
-  assert.equal(shopAt, Date.parse('2026-12-05T17:20:00Z'));
-  assert.equal(endsAt, Date.parse('2026-12-05T17:30:00Z'));
+  assert.equal(startsAt, Date.parse('2026-12-05T17:30:00Z'));
+  assert.equal(shopAt, Date.parse('2026-12-05T17:50:00Z'));
+  assert.equal(endsAt, Date.parse('2026-12-05T18:00:00Z'));
+  assert.equal(ledger.windowAt(startsAt - 1).phase, 'before');
   assert.equal(ledger.windowAt(shopAt - 1).phase, 'mission');
   assert.equal(ledger.windowAt(endsAt - 1).phase, 'shop');
   assert.equal(ledger.windowAt(Date.parse('2026-12-13T23:30:00+03:00')).phase, 'closed');
