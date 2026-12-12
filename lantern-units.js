@@ -2,12 +2,12 @@
   'use strict';
 
   const splash = {radii:[44, 54], targets:[2, 3], fraction:.45};
-  const farm = {income:[30, 56, 85], festiveBonus:[10, 14, 20], upgrades:[155, 225]};
+  const farm = {income:[50, 70, 100], upgrades:[155, 225]};
   const units = {
     gingerbreadity:{n:'Gingerbreadity',rar:'Epic',limited:true,cost:290,dmg:25,rate:1.10,rng:108,col:'#db9357',
       ability:'Взрывная глазурь',d:'Бросает пряничную звезду. Цель получает полный урон, до двух Шумов в радиусе 44 — ещё по 45%. Во второй фазе взрыв достаёт до трёх соседей в радиусе 54.'},
     santafarmity:{n:'SantaFarmity',rar:'Epic',limited:true,unique:true,cost:245,dmg:0,rate:1,rng:0,col:'#64af83',
-      ability:'Праздничная ярмарка',d:'За завершённую волну приносит владельцу 30 / 56 / 85 монет раунда. Каждую четвёртую волну добавляет 10 / 14 / 20. Улучшения стоят 155 и 225. Фермы Cashity и SantaFarmity занимают один общий слот на команду.'}
+      ability:'Праздничная ярмарка',d:'За завершённую волну приносит владельцу '+farm.income.join(' / ')+' монет раунда на уровнях 1–3. Улучшения стоят 155 и 225. Фермы Cashity и SantaFarmity занимают один общий слот на команду.'}
   };
 
   function star(c, x, y, size, phase) {

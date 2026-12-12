@@ -2,12 +2,18 @@
   'use strict';
 
   const WIDTH = 900, HEIGHT = 440;
-  const FLOOR = {left:32, right:868, top:140, bottom:402};
+  const floor = {left:42, right:858, top:51, bottom:398};
+  // Walkable doorways in the overhead room art. Later houses open more flanks.
+  const entrances = [[848,147],[848,277],[52,147],[52,277],[240,51],[658,51],[240,398],[658,398]];
+  const houseRoster = [
+    {lead:'scout', pool:['scout','scout','brute','thrower'], doors:[0,1,7]},
+    {lead:'brute', pool:['scout','brute','brute','thrower'], doors:[0,1,2,3,5]},
+    {lead:'thrower', pool:['scout','brute','thrower','thrower'], doors:[0,1,2,3,4,5,6,7]}
+  ];
   const TYPES = {
     scout:   {hp:42, speed:67, reach:36, damage:6, windup:.5, interval:1.55, radius:17},
     brute:   {hp:80, speed:39, reach:49, damage:11, windup:.9, interval:2, radius:24},
-    thrower: {hp:40, speed:51, reach:170, damage:8, windup:.95, interval:2.5, radius:19},
-    boss:    {hp:1580, speed:43, reach:72, damage:13, windup:1.05, interval:2.7, radius:36}
+    thrower: {hp:40, speed:51, reach:170, damage:8, windup:.95, interval:2.5, radius:19}
   };
   const TROOPS = {
     verity:    {color:'#ffdc60', reach:270, damage:1},
@@ -39,12 +45,12 @@
   }
 
   function start({canvas,house,team,onUpdate,onWin,onLose}) {
+    if (!Number.isInteger(house) || !houseRoster[house]) throw new RangeError('Выбери дом на карте.');
     const ctx=canvas.getContext('2d');
-    const base=house===3;
-    const waves=base?1:3;
+    const waves=3, roster=houseRoster[house];
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const player={
-      x:340,y:288,hp:120,maxHp:120,cool:0,hurt:0,
+      x:340,y:228,hp:120,maxHp:120,cool:0,hurt:0,
       key:typeof M!=='undefined' && M.fb?.fav || 'verity',
       name:typeof M!=='undefined' && M.fb?.nick || 'Ты'
     };
@@ -59,8 +65,8 @@
     const keys=new Set();
     const stick={x:0,y:0};
     const enemies=[],effects=[];
-    let queue=[],wave=0,spawnTimer=0,breakTime=0,heroStrike=false,reinforced=false;
-    let alive=true,finished=false,frame=0,last=0,elapsed=0,hudTimer=0,hudKey='',blast=null;
+    let queue=[],wave=0,spawnTimer=0,breakTime=0,heroStrike=false;
+    let alive=true,finished=false,frame=0,last=0,elapsed=0,hudTimer=0,hudKey='';
     canvas.width=WIDTH;canvas.height=HEIGHT;
 
     function effect(kind,x,y,endX,endY,color,ttl,radius=0) {
@@ -77,27 +83,26 @@
         const bearing=Math.atan2(enemy.y-player.y,enemy.x-player.x);
         if(Math.cos(bearing-a)<-.1)continue;
         enemy.hp-=24;enemy.hit=.14;
-        if(enemy.kind!=='boss' && distance(player,enemy)>1){
-          enemy.x=clamp(enemy.x+Math.cos(bearing)*9,FLOOR.left,FLOOR.right);
-          enemy.y=clamp(enemy.y+Math.sin(bearing)*9,FLOOR.top,FLOOR.bottom);
+        if(distance(player,enemy)>1){
+          enemy.x=clamp(enemy.x+Math.cos(bearing)*9,floor.left,floor.right);
+          enemy.y=clamp(enemy.y+Math.sin(bearing)*9,floor.top,floor.bottom);
         }
       }
     }
     function spawn(kind) {
-      const t=TYPES[kind], stageHp=base?1.12:1+house*.13+(wave-1)*.07;
-      const hp=Math.round(t.hp*(kind==='boss'?1:stageHp));
-      enemies.push({kind,...t,hp,maxHp:hp,x:kind!=='boss' && house>0 && Math.random()<.28?56:842,y:175+Math.random()*190,cool:1.1,
-        attack:null,slow:0,burn:0,burnClock:0,hit:0,blastClock:4});
+      const t=TYPES[kind], stageHp=1.2+house*.19+(wave-1)*.09;
+      const hp=Math.round(t.hp*stageHp);
+      const door=roster.doors[Math.floor(Math.random()*roster.doors.length)];
+      const [x,y]=entrances[door];
+      effect('ring',x,y,0,0,'#ffb25f',.68,27);
+      enemies.push({kind,...t,hp,maxHp:hp,x,y,cool:1.1,
+        damage:t.damage+2+house, speed:t.speed*(1.07+house*.025),
+        attack:null,slow:0,burn:0,burnClock:0,hit:0});
     }
     function beginWave() {
       wave++;
-      if(base){queue=['boss','scout','thrower','scout','brute'];}
-      else{
-        const count=3+wave+house;
-        const types=['scout','brute','thrower'];
-        const preferred=types[Math.floor(Math.random()*types.length)];
-        queue=Array.from({length:count},(_,i)=>i===0?preferred:types[Math.floor(Math.random()*types.length)]);
-      }
+      const count=3+wave+house;
+      queue=Array.from({length:count},(_,i)=>i===0?roster.lead:roster.pool[Math.floor(Math.random()*roster.pool.length)]);
       spawnTimer=.25;breakTime=0;
     }
     function hitPlayer(dmg) {
@@ -106,7 +111,7 @@
       effect('ring',player.x,player.y,0,0,'#f16a60',.25,28);
     }
     function allyTurn(ally,dt) {
-      const targetX=clamp(player.x-54,FLOOR.left,FLOOR.right), targetY=clamp(player.y+ally.side*48,FLOOR.top,FLOOR.bottom);
+      const targetX=clamp(player.x-54,floor.left,floor.right), targetY=clamp(player.y+ally.side*48,floor.top,floor.bottom);
       const d=Math.hypot(targetX-ally.x,targetY-ally.y);
       if(d>1){
         const step=Math.min(d,235*dt)/d;
@@ -145,19 +150,6 @@
         if(e.burnClock<=0){e.burnClock+=.55;e.hp-=3;}
         if(e.hp<=0)return;
       }
-      if(e.kind==='boss'){
-        if(!reinforced && e.hp<=e.maxHp/2){
-          reinforced=true;
-          queue.push('thrower','scout');
-          effect('ring',e.x,e.y,0,0,'#ffb451',.65,68);
-        }
-        e.blastClock-=dt;
-        if(e.blastClock<=0 && !blast){
-          const hardened=e.hp<e.maxHp/2;
-          blast={x:player.x,y:player.y,radius:hardened?94:78,left:1.45,total:1.45};
-          e.blastClock=hardened?5:7;
-        }
-      }
       if(e.attack){
         const aim=e.attack;
         aim.left-=dt;
@@ -171,19 +163,18 @@
       }
       e.cool=Math.max(0,e.cool-dt);
       const d=distance(e,player);
-      if(d>e.reach){
-        const pace=e.speed*(e.slow>0?(e.kind==='boss' ? .84 : .55):1);
+      if(d>e.reach+.01){
+        const pace=e.speed*(e.slow>0?.55:1);
         const step=Math.min(d-e.reach,dt*pace)/d;
         e.x+=(player.x-e.x)*step;e.y+=(player.y-e.y)*step;
       }else if(e.cool===0){
-        e.attack={x:player.x,y:player.y,radius:e.kind==='brute'?45:e.kind==='boss'?60:33,left:e.windup,total:e.windup};
+        e.attack={x:player.x,y:player.y,radius:e.kind==='brute'?45:33,left:e.windup,total:e.windup};
       }
     }
     function updateHud() {
-      const boss=enemies.find(e=>e.kind==='boss'&&e.hp>0);
       const model={wave,waves,hp:Math.ceil(player.hp),maxHp:player.maxHp,remaining:Math.max(0,enemies.length+queue.length),
-        bossHp:boss?Math.ceil(boss.hp):0,bossMax:boss?.maxHp||0,house,
-        warning:blast?'Фонарь заряжается! Выйди из золотого круга.':breakTime>0 && wave<waves?'Передышка перед следующей волной.':''};
+        house,
+        warning:breakTime>0 && wave<waves?'Передышка перед следующей волной.':''};
       const next=JSON.stringify(model);
       if(hudKey!==next){hudKey=next;onUpdate?.(model);}
     }
@@ -192,25 +183,17 @@
       let dx=stick.x + Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
       let dy=stick.y + Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
       const scale=Math.max(1,Math.hypot(dx,dy));
-      player.x=clamp(player.x+dx/scale*214*dt,FLOOR.left,FLOOR.right);
-      player.y=clamp(player.y+dy/scale*214*dt,FLOOR.top,FLOOR.bottom);
+      player.x=clamp(player.x+dx/scale*214*dt,floor.left,floor.right);
+      player.y=clamp(player.y+dy/scale*214*dt,floor.top,floor.bottom);
       player.cool=Math.max(0,player.cool-dt);player.hurt=Math.max(0,player.hurt-dt);
       if(heroStrike||keys.has('Space')||keys.has('KeyE'))strike();
       heroStrike=false;
       if(queue.length){
         spawnTimer-=dt;
-        if(spawnTimer<=0){spawn(queue.shift());spawnTimer=base?2.2:1.3;}
+        if(spawnTimer<=0){spawn(queue.shift());spawnTimer=1.24-house*.06;}
       }
       allies.forEach(a=>allyTurn(a,dt));
       enemies.forEach(e=>enemyTurn(e,dt));
-      if(blast){
-        blast.left-=dt;
-        if(blast.left<=0){
-          if(distance(blast,player)<blast.radius)hitPlayer(24);
-          effect('ring',blast.x,blast.y,0,0,'#ffd678',.45,blast.radius);
-          blast=null;
-        }
-      }
       for(let i=enemies.length-1;i>=0;i--){
         if(enemies[i].hp<=0){
           effect('ring',enemies[i].x,enemies[i].y,0,0,'#fff2bf',.25,enemies[i].radius);
@@ -227,17 +210,16 @@
       hudTimer-=dt;
       if(hudTimer<=0){hudTimer=.09;updateHud();}
     }
-    function zone(x,y,r,fraction,large) {
-      const color=large?'#f8cb58':'#e57868';
-      circle(ctx,x,y,r,large?'rgba(234,167,48,.20)':'rgba(224,74,57,.15)');
-      ring(ctx,x,y,r,color,large?4:2);
+    function zone(x,y,r,fraction) {
+      const color='#e57868';
+      circle(ctx,x,y,r,'rgba(224,74,57,.15)');
+      ring(ctx,x,y,r,color,2);
       ring(ctx,x,y,Math.max(2,r*(1-fraction)),color,2);
     }
     function draw() {
       const art=window.LanternArt;
       art.background(ctx,house);
-      if(blast)zone(blast.x,blast.y,blast.radius,blast.left/blast.total,true);
-      for(const e of enemies)if(e.attack)zone(e.attack.x,e.attack.y,e.attack.radius,e.attack.left/e.attack.total,false);
+      for(const e of enemies)if(e.attack)zone(e.attack.x,e.attack.y,e.attack.radius,e.attack.left/e.attack.total);
       for(const e of enemies){
         art.enemy(ctx,e.x,e.y,e.radius,e.kind,motion?0:elapsed,player.x<e.x?-1:1);
         if(e.hp<e.maxHp)bar(ctx,e.x,e.y-e.radius-9,Math.max(34,e.radius*1.8),e.hp/e.maxHp,'#f9a35a');

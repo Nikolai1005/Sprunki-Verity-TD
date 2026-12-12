@@ -718,6 +718,9 @@ body.ap-arena #modal {z-index:500}
 .account-profile {padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--surf2)}
 .account-profile strong {display:block;font-size:17px;overflow-wrap:anywhere}
 .account-profile small {display:block;color:var(--mute)}
+.account-profile .account-title {color:var(--acc);font-weight:800}
+#account-title {min-height:44px;max-width:100%;padding:5px 10px;font:inherit;color:var(--ink);background:var(--surf2);border:2px solid var(--line);border-radius:6px}
+#account-title-status {display:block;color:var(--mute)}
 .account-label {display:block;margin:0 0 5px}
 #account-input,#mcode {
   width:100%;min-height:100px;padding:8px;resize:vertical;box-sizing:border-box;
@@ -736,7 +739,8 @@ body.ap-arena #modal {z-index:500}
 <link rel="stylesheet" href="advent-calendar.css?v=1">
 <link rel="stylesheet" href="winter-season-entry.css?v=4">
 <link rel="stylesheet" href="winter-party.css?v=3">
-<link rel="stylesheet" href="lantern-event.css?v=1">
+<link rel="stylesheet" href="lantern-event.css?v=2">
+<link rel="stylesheet" href="lantern-house-map.css?v=1">
 <link rel="stylesheet" href="community-center.css?v=2">
 <link rel="stylesheet" href="direct-trade.css?v=1">
 <link rel="stylesheet" href="trade-enrollment.css?v=1">
@@ -764,7 +768,7 @@ body.ap-arena #modal {z-index:500}
   </div>
   <button type="button" id="battle-tutorial-skip">Пропустить</button>
 </section>
-<div class="cw"><canvas id="cv" width="640" height="400"></canvas><div id="end" class="hide"><b id="et"></b><p id="winter-match-reward" role="status" hidden></p><div class="row"><button id="e1">Выбрать сложность</button><button id="e2">В лобби</button></div></div></div>
+<div class="cw"><canvas id="cv" width="640" height="400"></canvas><div id="end" class="hide"><b id="et"></b><button type="button" class="hide" id="retry-round-save">Не сохранено · Повторить сохранение</button><p id="winter-match-reward" role="status" hidden></p><div class="row"><button id="e1">Выбрать сложность</button><button id="e2">В лобби</button></div></div></div>
 <section id="th-battle-panel" class="hide" aria-label="Набег на застолье">
   <div id="th-wave-preview" class="th-wave-preview">
     <img id="th-wave-portrait" width="56" height="56" alt="">
@@ -922,7 +926,7 @@ body.ap-arena #modal {z-index:500}
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
 <script src="winter-units.js?v=7"></script>
-<script src="lantern-units.js?v=1"></script>
+<script src="lantern-units.js?v=2"></script>
 <script src="regular-dash-lash.js?v=1"></script>
 <script src="regular-angel.js?v=1"></script>
 <script src="regular-nerdity.js?v=1"></script>
@@ -930,7 +934,7 @@ body.ap-arena #modal {z-index:500}
 <script src="regular-verity-art.js?v=1"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.84.1"></script>
-<script src="adminity-units.js?v=1.84.2"></script>
+<script src="adminity-units.js?v=1.84.3"></script>
 <script src="vault-ticket-shop.js?v=1.83.1"></script>
 <script>
 var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),C=40,G=null,cur='menu',prev='menu';
@@ -985,6 +989,7 @@ var accountReloading=false, savedGameText=null;
 try{savedGameText=localStorage.getItem(gameSaveKey);var sv=JSON.parse(savedGameText);if(sv&&sv.own)M=sv}catch(e){}
 function fix(){M.done=M.done||{};M.claimed=M.claimed||{};M.inv=M.inv||{};M.promos=M.promos||{};M.opens=M.opens||0;M.used=M.used||{}}fix();
 function rewardHistoryChanged(current,previous){
+  if(JSON.stringify(current?.coGuestRewards)!==JSON.stringify(previous?.coGuestRewards))return true;
   return ['promos','used','claimed'].some(field=>
     Object.keys(current?.[field]||{}).some(key=>current[field][key]&&!previous?.[field]?.[key])
   )||(current?.simonityClaimed&&!previous?.simonityClaimed)||
@@ -1097,7 +1102,7 @@ function scr(n){if((n=='th-event'||n=='th-feast')&&!thOn())n='lobby';if(cur=='st
 function menu(){var h='';for(var k in DF){var d=DF[k];h+='<button class="df'+(d.y?' y':'')+'" data-k="'+k+'" style="--c:'+d.c+'"><span class="sq">'+ico(d.ic2,d.ic,64)+'</span><b>'+d.n+'</b><small>'+d.d+'</small><small>Босс '+roundWaveLimit(k)+' волны: '+d.boss.n+'</small><em>Рекомендуются: '+d.rec.map(function(u){return M.own[u]?TY[u].n:'<i>'+TY[u].n+' 🔒</i>'}).join(', ')+'</em></button>'}
  h='<button class="df story" data-k="story" style="background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url('+ST_COVER+')"><b>История</b><small>Глава 1: сцены и вопросы Моба. Глава 2: 3D-погоня, в которой ты огромный монстр.</small><em>Награда: Monster Verity (Legendary)</em></button>'+hwCard()+(typeof prCard=='function'?prCard():'')+(typeof hkCard=='function'?hkCard():'')+(typeof infCard=='function'?infCard():'')+h;
  $('diffs').innerHTML=h;[].forEach.call($('diffs').children,function(b){b.onclick=function(){var k=b.dataset.k;if(k=='soon')return;k=='story'?sStart():start(k)}});window.WinterSeasonEntry?.mountMode()}
-function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD,boss:{...THD.boss}}:k==='past-defense'?PastMachine.rules:DF[k];if(k=='hw'){M.hq.plays++;save()}G={key:k,blood:0,ban:null,boom:0,d:d,coins:d.co,lives:d.lv,wave:0,fear:100,p2:false,cool:0,sel:'verity',units:[],en:[],q:0,sp:0,run:false,shots:[],over:0,boss:false,next:6,spd:+M.set.spd||1};if(k=='harvest'){G.dishes=0;G.th=thNewBattle()}if(k==='past-defense')PastMachine.prepare(G);battleTutorial.clear();$('end').className='hide';scr('game');shop();hud();showU();say('Расставляй башни: волны идут сами.')}
+function start(k){var d=k=='hw'?HWD:k=='hk'?HKD:k=='pr'?PRD:k=='harvest'?{...THD,boss:{...THD.boss}}:k==='past-defense'?PastMachine.rules:DF[k];if(k=='hw'){M.hq.plays++;save()}G={key:k,blood:0,ban:null,boom:0,d:d,coins:d.co,lives:d.lv,wave:0,fear:100,p2:false,cool:0,sel:'verity',units:[],en:[],q:0,sp:0,run:false,shots:[],over:0,boss:false,next:6,spd:+M.set.spd||1};if(k=='harvest'){G.dishes=0;G.th=thNewBattle()}if(k==='past-defense')PastMachine.prepare(G);battleTutorial.clear();$('end').className='hide';$('retry-round-save').className='hide';scr('game');shop();hud();showU();say('Расставляй башни: волны идут сами.')}
 function hud(){$('c').textContent=Math.floor(G.coins);$('l').textContent=G.lives;$('w').textContent=G.wave;$('s').textContent=M.seeds;$('f').style.width=G.fear+'%';
  $('ph').textContent='Фаза 2: '+(G.p2?'вкл':'выкл');$('ph').className=G.p2?'on':'';$('sk').disabled=G.run||!!G.over||!!G.tutorial?.waiting;$('sp').textContent='Скорость ×'+G.spd;
  var hwm=G.key=='hw';$('cdy').className=hwm?'chip':'chip hide';$('phz').className=hwm?'chip ph':'chip hide';if(hwm){$('cdyv').textContent=M.candy;$('phz').textContent='🌙 '+PHN[hwPh()]}$('cd').textContent=G.over?'Конец':G.tutorial?.waiting?'До начала волны':(G.run?'Волна идёт':'Следующая волна: '+Math.ceil(G.next)+' с')}
@@ -1152,7 +1157,15 @@ function tickAdminSpawns(dt){
   G.en.push(enemy);
   G.adminSpawnDelay=.4;
 }
-function endGame(w,t){if(w===2&&simonityQuestWin())t+=' Квест «Сигнал в метели» выполнен.';G.over=w;$('et').textContent=w==2?'ПОБЕДА':'ПОРАЖЕНИЕ';$('end').className='';say(t);save()}
+function endGame(w,t){if(w===2&&simonityQuestWin())t+=' Квест «Сигнал в метели» выполнен.';G.over=w;$('et').textContent=w==2?'ПОБЕДА':'ПОРАЖЕНИЕ';$('end').className='';say(t);
+ if(!save())$('retry-round-save').className='';
+}
+$('retry-round-save').onclick=function(){
+  if(!G?.over||G.guest||G.tester||G.adminTest)return;
+  // All changes are already in memory. Persist them without replaying the reward chain.
+  if(save()){this.className='hide';say('Результат сохранён.')}
+  else say('Сохранить не удалось. Проверь другие вкладки и свободное место на устройстве.');
+};
 function legacyBattleBoss(enemy){
   return Boolean(enemy.boss&&(ROUND_WAVES[G.key]&&enemy.ty==='walker'||enemy.ty===G.iceExpedition?.stage.parameters.boss.type));
 }
@@ -1188,7 +1201,7 @@ function lordPhasePulse(unit,dt){
   ClassicVerityEffects.add('aura',[unit.x,unit.y],{radius:160});
 }
 function upd(dt){
- if(G.past?.paused)return;
+ if(G.over||G.past?.paused)return;
  if(G.key=='harvest'&&!thOn()){thExpire();return}
  TicketLimitedBattle.step(G,dt);
  WinterUnits.step(G,dt);
@@ -2115,7 +2128,15 @@ $('ex').onclick=accountExport;
 $('im').onclick=accountLogin;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);try{navigator.storage.persist()}catch(e){}
 $('e1').onclick=function(){menu();scr('menu')};$('e2').onclick=function(){lm('Монеты копятся в банк за волны и победу.');scr('lobby')};
-var last=0;function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(G&&cur=='game'){if(!G.over&&!G.past?.paused)for(var i=0;i<G.spd;i++)upd(dt,dt/G.spd);draw()}requestAnimationFrame(loop)}
+var last=0;
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);
+  last=t;
+  // A substep can finish the match. Later substeps must not pay the same result.
+  for(let i=0;G&&cur==='game'&&!G.over&&!G.past?.paused&&i<G.spd;i++)upd(dt,dt/G.spd);
+  if(G&&cur==='game')draw();
+  requestAnimationFrame(loop);
+}
 var VER='1.84.3',VOL=.8,MQ=[],CI=0;
 var TH_END=Date.parse('2026-11-28T00:00:00+03:00');
 function thOn(){return Date.now()<TH_END}
@@ -2234,12 +2255,31 @@ async function cpy(text){
 }
 function accountProfile(data){
  var bank=Number.isFinite(data.bank)?data.bank.toLocaleString('ru-RU'):'0';
- return '<div class="account-profile"><strong>'+esc(data.fb?.nick||'Гость')+'</strong><small>'+
+ const titleId=data.cos?.title, titles=data.winter?.titles;
+ const title=titleId && titles && Object.hasOwn(titles,titleId) ? titles[titleId] : null;
+ return '<div class="account-profile"><strong>'+esc(data.fb?.nick||'Гость')+'</strong>'+
+   (typeof title==='string'?'<span class="account-title">'+esc(title)+'</span>':'')+'<small>'+
    Object.keys(data.own).length+' Верити · '+bank+' 🪙</small></div>';
 }
 function accountMenu(){
- mOpen('Аккаунт',accountProfile(M)+'<p>Сохрани личный код, чтобы открыть этот аккаунт в браузере или APK на другом устройстве.</p>',
+ const titles=Object.entries(M.winter?.titles||{}).filter(([,label])=>typeof label==='string');
+ const picker=titles.length ? '<label class="account-label" for="account-title">Титул в профиле</label>'+
+   '<select id="account-title"><option value="">Без титула</option>'+titles.map(([id,label])=>
+     '<option value="'+esc(id)+'"'+(id===M.cos?.title?' selected':'')+'>'+esc(label)+'</option>').join('')+
+   '</select><small id="account-title-status" role="status"></small>' : '';
+ mOpen('Аккаунт',accountProfile(M)+picker+'<p>Сохрани личный код, чтобы открыть этот аккаунт в браузере или APK на другом устройстве.</p>',
    [...(window.CloudProgress?[['Облачный прогресс',()=>CloudProgress.open()]]:[]),['Сохранить код',accountExport],['Войти по коду',accountLogin],['Закрыть',mClose]]);
+ const select=$('account-title');
+ if(select)select.onchange=async()=>{
+   select.disabled=true;
+   const result=await WinterProgress.equipTitle(select.value);
+   if($('account-title')!==select)return;
+   if(result.ok){
+     $('mc').querySelector('.account-profile').outerHTML=accountProfile(M);
+   } else select.value=M.cos?.title||'';
+   $('account-title-status').textContent=result.message;
+   select.disabled=false;
+ };
 }
 function accountCode(){
  var data={...M};delete data.accountRevision;delete data.cloudProgress;
@@ -2572,9 +2612,8 @@ function admStartTestBattle(){
   const god=$('adg').checked;
   MQ.length=0;
   mClose();
-  startNow(key);
+  VerityTester.startAdminBattle(key);
   G.coins=99999;
-  G.adminTest=true;
   G.god=god;
   G.wave=wave-1;
   G.next=2;
@@ -3593,7 +3632,7 @@ function hkFx(){var t=performance.now()/1000;x.save();x.font='14px monospace';(G
  x.restore()}
 (function(){var e0=endGame;endGame=function(w,t){var hk=G&&G.key=='hk';e0(w,t);if(hk&&hkOn()){hkFix();if(w==2){M.byte+=80;M.hk.c.win=(M.hk.c.win||0)+1;var kinds={};G.units.forEach(function(u){kinds[u.k]=1});if(Object.keys(kinds).length<=3)M.hk.c.three=(M.hk.c.three||0)+1;save();say('Главный Вирус удалён! +80 💾. Загляни в «💻 Взлом».')}else{save()}}hkBar()}})();
 (function(){var h0=hud;hud=function(){h0();if(G&&G.key=='hk'){$('wmx').textContent='/10';hkFix();$('ifc').className='chip hkchip';$('ifc').textContent='💾 '+M.byte}document.body.classList.toggle('hkon',!!(G&&G.key=='hk'));hkBar()}})();
-function hkBar(){var b=$('hkbar');if(!b)return;var show=G&&G.key=='hk'&&!G.over&&!G.run&&!G.hkTerm;b.className=show?'':'hide';if(show&&!b.innerHTML)b.innerHTML='<button id="hkbt">💻 Взломать терминал: +120 🪙</button>';if(show)$('hkbt').onclick=function(){G.pz=1;hkGame(function(ok){G.pz=0;G.hkTerm=1;if(ok){G.coins+=120;hkT('term');say('Терминал взломан: +120 🪙')}else say('Доступ запрещён. Попробуй в следующем перерыве.');hud()})};if(!show)b.innerHTML=''}
+function hkBar(){var b=$('hkbar');if(!b)return;var show=G&&G.key=='hk'&&!G.over&&!G.run&&!G.hkTerm;b.className=show?'':'hide';if(show&&!b.innerHTML)b.innerHTML='<button id="hkbt">💻 Взломать терминал: +120 🪙</button>';if(show)$('hkbt').onclick=function(){const active=G;G.pz=1;hkGame(function(ok){if(G!==active||G.over)return;G.pz=0;G.hkTerm=1;if(ok){G.coins+=120;if(!G.adminTest&&!G.tester)hkT('term');say('Терминал взломан: +120 🪙')}else say('Доступ запрещён. Попробуй в следующем перерыве.');hud()})};if(!show)b.innerHTML=''}
 (function(){var sw=startWave;startWave=function(){sw();if(G)G.hkTerm=0}})();
 /* ---------- мини-игра взлома ---------- */
 var HKSYM=['A','7','#','X','3','Z','@','9','K'];
@@ -3918,7 +3957,8 @@ async function coJoin(h,hn){
   try{
     await onAuth();
     const room=await db(route);
-    if(!room.ok||!room.j?.o||room.j.sn?.s&&JSON.parse(room.j.sn.s).ov){
+    const snapshot=room.j?.sn?.s?JSON.parse(room.j.sn.s):null;
+    if(!room.ok||!room.j?.o||snapshot?.ov){
       frMsg('Комната уже закрыта.');
       return;
     }
@@ -3939,6 +3979,10 @@ async function coJoin(h,hn){
     LOSKIP=1;
     try{MAPNEXT=room.j.m||'meadow';startNow(room.j.k)}finally{LOSKIP=0;CO.joining=0}
     G.guest=1;G.joinedAt=joinedAt;G.pets=[];G.coop=null;G.en=[];G.units=[];G.coins=G.d.co;G.hn=hn;
+    // joinedAt меняется при переподключении. Время открытия комнаты остаётся прежним.
+    const opened=room.j.t??snapshot?.roomId??snapshot?.id??['legacy',room.j.k,room.j.m];
+    G.guestRoom={id:JSON.stringify([h,ON.uid,opened]),uid:ON.uid,coins:snapshot?.gc};
+    G.adminTest=!!snapshot?.adminTest;
     petBar();hkBar();document.body.classList.add('coopg');coChip('🤝 Ты в игре у '+hn);
     say('Ты подключился к '+hn+'! Ставь своих Верити на свободные клетки. Твои монеты — свои.');
     coBar();clearInterval(CO.iv);CO.iv=setInterval(coGuestTick,400);
@@ -3961,6 +4005,7 @@ async function coLeave(){
 }
 async function coGuestTick(){
   if(!G?.guest||!CO.host||CO.busy)return;
+  if(G.pendingGuestFinal)return finishGuestRound(G.pendingGuestFinal);
   CO.busy=1;
   const battle=G, host=CO.host;
   const current=()=>G===battle&&CO.host===host;
@@ -3973,8 +4018,19 @@ async function coGuestTick(){
   }catch(e){}finally{CO.busy=0}
   if(current()&&++CO.miss>25)coHostGone();
 }
-function coHostGone(){if(!G||!G.guest||G.over)return;if(G.past){PastMachine.lostConnection();coLeave();return}G.over=1;clearInterval(CO.iv);$('end').className='';$('et').textContent=(G.hn||'Хост')+' закрыл игру. Твои монеты: '+Math.floor(G.coins/2)+' ушли в банк.';M.bank+=Math.floor(G.coins/2);save();coLeave()}
+function coHostGone(){
+  if(!G?.guest||G.over)return;
+  if(G.past){PastMachine.lostConnection();coLeave();return}
+  if(G.pendingGuestFinal)return finishGuestRound(G.pendingGuestFinal);
+  const message=coGuestReward();
+  if(message===null)return;
+  G.over=1;
+  $('end').className='';
+  $('et').textContent='Связь с '+(G.hn||'хостом')+' потеряна. '+message;
+  coLeave();
+}
 function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/1000):.5;CO.lt=now;CO.miss=0;
+ if(G.guestRoom){G.adminTest||=!!s.adminTest;G.guestRoom.coins=s.gc}
  G.wave=s.w;G.lives=s.l;G.fear=s.f;G.coins=s.gc;G.run=!!s.r;G.next=s.nx;G.p2=!!s.p2;G.cool=s.cl?1:0;if(ROUND_WAVES[G.key])G.d={...G.d,boss:roundBossSpec(G.key,G.wave,roundWaveLimit(G.key))||DF[G.key].boss};
  G.hasTicketEffects=false;
  var old={};G.units.forEach(function(u){old[u.k+','+u.cx+','+u.cy]=u});G.units=s.u.map(function(a){var key=a[0]+','+a[1]+','+a[2],u=old[key]||{k:a[0],cx:a[1],cy:a[2],cd:0,n:0};u.x=a[4];u.y=a[5];u.mine=a[3]==1;u.og=a[3];u.upgradeLevel=Math.max(1,Math.min(3,Number(a[6])||1));u.rhythmHits=a[7]||0;u.ticketBeatVisual=a[8]===1;
@@ -4013,29 +4069,51 @@ function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/100
  if(G.past){PastMachine.receive(s);return}
  if(s.ov&&!G.over)finishGuestRound(s);
 }
-function finishGuestRound(state){
-  const battle=G, win=state.ov===2;
-  const member=state.guest;
-  const eligible=!member||member.uid===ON.uid&&Number.isFinite(battle.joinedAt)&&member.joinedAt===battle.joinedAt;
-  const bank=eligible?Math.floor(battle.coins/2)+(win?300:0):0;
-  const gems=win&&eligible?2:0;
+function coGuestReward(state){
+  if(!G?.guest||G.over||G.past)return null;
+  const room=G.guestRoom, member=state?.guest, win=state?.ov===2;
+  if(G.tester||G.adminTest||state?.adminTest)return 'За тестовый бой наград нет.';
+  if(!ON.uid||room&&room.uid!==ON.uid||
+     member&&(member.uid!==ON.uid||!Number.isFinite(G.joinedAt)||member.joinedAt!==G.joinedAt))
+    return 'Награда доступна участнику боя.';
+  const id=room?.id??JSON.stringify([CO.host||G.hn,ON.uid,G.key,G.map]);
+  const history=Array.isArray(M.coGuestRewards)?M.coGuestRewards:[];
+  const prior=history.find(row=>row?.id===id);
+  if(prior?.final||prior&&!state)return 'Награда за этот бой уже зачислена.';
+  const coins=state?.gc??(room?room.coins:G.coins);
+  if(!Number.isFinite(coins)||coins<0)return 'Не удалось получить баланс от хоста.';
 
-  const previousBank=M.bank, previousGems=M.gem, previousQuest=M.done.simonityQuest;
+  // После разрыва связи часть награды уже в банке. Списывать потраченные монеты нельзя.
+  const paid=prior?.paid||0;
+  const bank=Math.max(0,Math.floor(coins/2)+(win?300:0)-paid);
+  const before={bank:M.bank,gem:M.gem,coGuestRewards:M.coGuestRewards};
+  const previousQuest=M.done.simonityQuest;
+  M.coGuestRewards=[{id,paid:paid+bank,final:!!state},...history.filter(row=>row?.id!==id).slice(0,63)];
   M.bank+=bank;
-  if(gems){
-    M.gem=(M.gem||0)+gems;
-    if(!state.adminTest)simonityQuestWin();
-  }
+  if(win){M.gem=(M.gem||0)+2;simonityQuestWin()}
   if(!save()){
-    M.bank=previousBank;M.gem=previousGems;
+    Object.assign(M,before);
     if(previousQuest===undefined)delete M.done.simonityQuest;
     else M.done.simonityQuest=previousQuest;
-    return;
+    try{
+      const saved=JSON.parse(localStorage.getItem(gameSaveKey));
+      const other=saved?.coGuestRewards?.find(row=>row?.id===id);
+      if(other&&(other.final||!state))return 'Награда зачислена в другой вкладке. Обнови страницу.';
+    }catch{}
+    say('Не удалось сохранить награду. Повторяем попытку…');
+    return null;
   }
+  return '+'+bank+' 🪙 в банк'+(win?', +2 💎':'')+'.'+(prior?' Уже выданные монеты учтены.':'');
+}
+function finishGuestRound(state){
+  const battle=G;
+  if(!battle?.guest||battle.over||battle.past||![1,2].includes(state?.ov))return;
+  const message=coGuestReward(state);
+  if(message===null){battle.pendingGuestFinal=state;return}
+  delete battle.pendingGuestFinal;
   battle.over=state.ov;
   $('end').className='';
-  $('et').textContent=(win?'🎉 Победа вместе с '+state.hn+'!':'База пала… Вы держались вместе до волны '+state.w+'.')+
-    (eligible?' +'+bank+' 🪙 в банк'+(gems?', +'+gems+' 💎':'')+'.':' Награда доступна участнику боя.');
+  $('et').textContent=(state.ov===2?'🎉 Победа вместе с '+state.hn+'!':'База пала… Вы держались вместе до волны '+state.w+'.')+' '+message;
   clearInterval(CO.iv);
   setTimeout(()=>{if(G===battle)coLeave()},1500);
 }
@@ -4856,7 +4934,7 @@ RA.busity='Exclusive';if(typeof MKNS!='undefined')MKNS.busity='эксклюзи�
 })();
 /* --- глобальный босс --- */
 var BUS={cmd:null,sum:0,mine:0,sent:0,ld:0,shop:null};
-function busOn(){if(G?.tester)return false;var c=BUS.cmd;return!!(c&&c.on&&Date.now()>=c.st&&Date.now()<c.en)}
+function busOn(){if(G?.tester||G?.adminTest)return false;var c=BUS.cmd;return!!(c&&c.on&&Date.now()>=c.st&&Date.now()<c.en)}
 function busHP(){var c=BUS.cmd;return c?Math.max(0,c.hp-BUS.sum):0}
 async function busPoll(){if(!onOk())return;try{var r=await db('bus/cmd',{});BUS.cmd=r.ok?r.j:null;var s=await db('bus/shop',{});BUS.shop=s.ok?s.j:null;var sl=await db('bus/sl',{});BUS.sl=sl.ok?(sl.j||{}):BUS.sl;
   if(BUS.cmd&&BUS.cmd.id){var d=await db('bus/dmg/'+BUS.cmd.id,{});var sum=0,mine=0,top=[];if(d.ok&&d.j)for(var u in d.j){var v=d.j[u]&&d.j[u].v||0;sum+=v;top.push([d.j[u].n||'?',v]);if(u==ON.uid)mine=v}BUS.sum=sum;BUS.top=top.sort(function(a,b){return b[1]-a[1]}).slice(0,5);if(mine>BUS.mine)BUS.mine=mine;busCheck()}}catch(e){}busBar();busShopBtn()}
@@ -4866,7 +4944,7 @@ setInterval(busPoll,20000);setInterval(function(){busShopBtn();if(BUS.shop&&BUS.
 function busBar(){var b=$('busbar');if(!b){b=document.createElement('div');b.id='busbar';document.body.appendChild(b)}if(!busOn()){b.className='';return}var c=BUS.cmd,hp=busHP(),p=hp/c.hp;b.className='on';b.innerHTML='<span>🚌 Шумный Автобус</span><i><b style="width:'+(p*100)+'%"></b></i><em>'+(hp<=0?'ПОВЕРЖЕН!':Math.ceil(p*100)+'%')+'</em>'}
 /* босс в боях: каждые 3 волны */
 (function(){var s0=startWave;startWave=function(){s0();if(!G||!busOn()||busHP()<=0||G.key=='raid'||G.key=='harvest'||G.guest)return;if(G.wave%3!=0)return;var h=(30+G.wave*18)*14;G.en.push({d:0,hp:h,max:h,v:22,sl:0,burn:0,vul:0,t:0,ty:'walker',boss:0,bt:0,bus:1});say('🚌 На дорогу выехал Шумный Автобус! Каждый удар по нему идёт в общий урон.')}})();
-(function(){var h0=hit;hit=function(e,d){var a=e.hp;var r=h0.apply(this,arguments);if(e&&e.bus&&a>0){BUS.mine+=Math.max(0,a-Math.max(0,e.hp))}return r}})();
+(function(){var h0=hit;hit=function(e,d){var a=e.hp;var r=h0.apply(this,arguments);if(e&&e.bus&&a>0&&!G?.adminTest&&!G?.tester){BUS.mine+=Math.max(0,a-Math.max(0,e.hp))}return r}})();
 (function(){var d0=draw;draw=function(){d0();if(!G)return;G.en.forEach(function(e){if(!e.bus||e.dead)return;var p=pos(e.d),q=pos(Math.min(tot,e.d+6)),dir=q[0]<p[0]-.1?-1:1;var cv2=draw._bc||(draw._bc=document.createElement('canvas'));cv2.width=cv2.height=96;var c=cv2.getContext('2d');busPaint(c,96,1,dir,1);x.drawImage(cv2,p[0]-48,p[1]-56);x.fillStyle='#300';x.fillRect(p[0]-30,p[1]-46,60,6);x.fillStyle='#ff4d1a';x.fillRect(p[0]-30,p[1]-46,60*Math.max(0,e.hp/e.max),6)})}})();
 /* трофей и летопись */
 if(typeof TRO!='undefined'&&typeof TROM!='undefined'&&!TROM.busx){var _b={id:'busx',n:'Экскурсия 2026',t:'s',top:'star',h:'Вместе с другими игроками победить Шумного Автобуса',ev:1};TRO.push(_b);TROM.busx=_b}
@@ -9757,7 +9835,7 @@ function lrSceneCage(c,t){
 <script src="boss-rush.js?v=1.77-mastery"></script>
 <script src="round-upgrades.js?v=1.82.1"></script>
 <script src="battle-tutorial.js?v=1.83.6"></script>
-<script src="tester.js?v=1.84.1"></script>
+<script src="tester.js?v=1.84.2"></script>
 <script src="past-machine-art.js?v=1.79"></script>
 <script src="rift-finale.js?v=1.81.1"></script>
 <script src="past-machine-battle.js?v=1.84.1"></script>
@@ -9769,18 +9847,22 @@ function lrSceneCage(c,t){
 <script src="vault-pvp.js?v=1.82"></script>
 <script src="vault-admin.js?v=1.82"></script>
 <script src="timeline.js?v=1.83.1"></script>
-<script src="winter-progress.js?v=6"></script>
-<script src="lantern-ledger.js?v=4"></script>
-<script src="lantern-art.js?v=2"></script>
-<script src="lantern-battle.js?v=1"></script>
+<script src="winter-progress.js?v=7"></script>
+<script src="lantern-ledger.js?v=5"></script>
+<script src="lantern-art.js?v=3"></script>
+<script src="lantern-battle.js?v=2"></script>
 <script src="lantern-online.js?v=1"></script>
-<script src="lantern-event.js?v=2"></script>
+<script src="lantern-house-map.js?v=1"></script>
+<script src="lantern-assault-battle.js?v=1"></script>
+<script src="lantern-assault-online.js?v=1"></script>
+<script src="lantern-assault-run.js?v=1"></script>
+<script src="lantern-event.js?v=3"></script>
 <script src="winter-party.js?v=3"></script>
 <script src="winter-expeditions-data.js?v=1"></script>
 <script src="winter-expeditions-progress.js?v=5"></script>
 <script src="winter-expeditions-ui.js?v=4"></script>
 <script src="winter-ui.js?v=9"></script>
-<script src="winter-battle.js?v=6"></script>
+<script src="winter-battle.js?v=7"></script>
 <script src="winter-expeditions-battle.js?v=5"></script>
 <script src="advent-calendar.js?v=1"></script>
 <script src="advent-calendar-ui.js?v=1"></script>

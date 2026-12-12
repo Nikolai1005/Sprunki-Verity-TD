@@ -25,6 +25,8 @@
   };
 
   endGame = function (outcome) {
+    // Check before invoking map, difficulty and achievement reward handlers.
+    if (!G || G.over) return;
     const match = G;
     const result = originalEnd.apply(this, arguments);
     if (outcome !== 2 || !match?.winterRound || match.tester || match.adminTest || match.guest ||

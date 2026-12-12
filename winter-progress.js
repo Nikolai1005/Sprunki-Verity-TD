@@ -211,7 +211,8 @@
   }
 
   function conflicts(current, previous) {
-    return JSON.stringify(current?.winter ?? null) !== JSON.stringify(previous?.winter ?? null);
+    return current?.cos?.title !== previous?.cos?.title ||
+      JSON.stringify(current?.winter ?? null) !== JSON.stringify(previous?.winter ?? null);
   }
 
   function changeSeason(change) {
@@ -223,8 +224,8 @@
       let committed = false;
       try {
         const result = change(state);
-        if (result.ok) {
-          M.winter = state;
+        if (result.ok && !result.alreadyClaimed) {
+          M.winter = {...asRecord(previous.winter), ...state};
           committed = save();
           if (committed) return result;
           return fail('Другая вкладка или сохранение обновились. Обнови страницу и попробуй ещё раз.');
@@ -234,7 +235,7 @@
         if (!committed) restore(previous);
       }
     }).then(async result => {
-      if (result.ok) {
+      if (result.ok && !result.alreadyClaimed) {
         await publishMuseum();
         announce();
       }
@@ -252,9 +253,19 @@
   function changeLantern(update) {
     return changeSeason(state => {
       const event = {...asRecord(state.lantern)};
-      const result = update(event, M.own);
+      const result = update(event, M.own, state.titles);
       if (result.ok) state.lantern = event;
       return result;
+    });
+  }
+
+  function equipTitle(id) {
+    return changeSeason(state => {
+      if (typeof id !== 'string' || (id && (!Object.hasOwn(state.titles, id) || typeof state.titles[id] !== 'string')))
+        return fail('Этот титул ещё не получен.');
+      if (id) M.cos.title = id;
+      else delete M.cos.title;
+      return success(id ? 'Титул выбран.' : 'Титул снят.');
     });
   }
 
@@ -394,7 +405,7 @@
   }
 
   const portal = window.WinterProgress = {chapter, calendarChapter, setPreviewChapter, getState, recordVictory, awardFor,
-    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, changeLantern, conflicts, artifacts, stations, gifts,
+    research, craft, sendGift, giftAvailability, collectGifts, partyReward, markIntro, changeLantern, equipTitle, conflicts, artifacts, stations, gifts,
     treeLevels, milestones, schedule, dates, profileId, profileURL, listProfiles};
 
   window.addEventListener('storage', event => {

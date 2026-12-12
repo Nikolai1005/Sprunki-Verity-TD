@@ -7,13 +7,14 @@
   const endsAt = shopAt + 10 * MINUTE;
   const deliveryPay = [24, 32, 40];
   const basePay = 36;
+  const assaultTitle = 'Санта-Босс';
   const rainPay = 4;
   const rainLimit = 3;
   const shop = [
     {key:'gingerbreadity', name:'Gingerbreadity', price:56,
       description:'Бросает в Шумов пряники, которые взрываются и задевают соседние цели.'},
     {key:'santafarmity', name:'SantaFarmity', price:76,
-      description:'В конце волны приносит монеты раунда. Каждую четвёртую волну выдаёт надбавку.'}
+      description:'В конце каждой волны приносит 50, 70 или 100 монет раунда в зависимости от уровня фермы.'}
   ];
 
   function windowAt(now = Date.now()) {
@@ -25,6 +26,13 @@
     return Number.isInteger(n) ? Math.min(max, Math.max(0, n)) : 0;
   }
 
+  function defeatedLantern(snapshot, playerId) {
+    return snapshot?.result === 'win' && snapshot.stage === 2 && snapshot.wave === 5 &&
+      snapshot.totalWave === 10 && snapshot.remaining === 0 && snapshot.bossHp === 0 &&
+      snapshot.bossMax > 0 && snapshot.coreHp > 0 && typeof playerId === 'string' && playerId.length > 0 &&
+      Array.isArray(snapshot.players) && snapshot.players.some(player => player?.id === playerId);
+  }
+
   function summary(event = {}, collection = {}) {
     const delivered = count(event.delivered, deliveryPay.length);
     const cleared = Math.max(delivered, count(event.cleared, Math.min(3, delivered + 1)));
@@ -34,7 +42,7 @@
       (baseWon ? basePay : 0) + catches.length * rainPay;
     const bought = shop.filter(item => event.bought?.[item.key] === true);
     return {
-      delivered, cleared, baseWon, catches, earned,
+      delivered, cleared, baseWon, assaultWon:baseWon && event.assaultWon === true, catches, earned,
       balance: Math.max(0, earned - bought.reduce((total,item) => total + item.price, 0)),
       lights: delivered - count(event.usedLights, delivered),
       owned: shop.filter(item => collection[item.key] || bought.includes(item)).map(item => item.key)
@@ -49,32 +57,43 @@
     const shopPreview = rehearse && startAtShop;
     const practiceStart = shopPreview ? initial.shopAt : initial.startsAt;
     let offset = rehearse ? practiceStart - initial.now : 0;
-    const training = shopPreview ? {delivered:deliveryPay.length, baseWon:true} : {};
+    const training = shopPreview ? {delivered:deliveryPay.length, baseWon:true, assaultWon:true} : {};
     const practiceCollection = {};
+    const practiceTitles = {};
     const clock = () => windowAt(Date.now() + offset);
     const state = () => rehearse ? summary(training, practiceCollection) : summary(M.winter?.lantern, M.own);
 
     const change = mutate => {
-      const apply = (record, collection) => {
+      const apply = (record, collection, titles) => {
         const {phase} = clock();
         if (phase !== 'mission' && phase !== 'shop') return fail('Время зачистки закончилось или ещё не наступило.');
-        return mutate(record, summary(record, collection), collection, phase);
+        return mutate(record, summary(record, collection), collection, phase, titles);
       };
-      return rehearse ? Promise.resolve(apply(training, practiceCollection)) : window.WinterProgress.changeLantern(apply);
+      return rehearse ? Promise.resolve(apply(training, practiceCollection, practiceTitles)) : window.WinterProgress.changeLantern(apply);
     };
 
     return {
       rehearse, shop, window:clock, state,
       win(house) {
         return change((record, progress) => {
-          if (house === 3 && progress.delivered === 3 && !progress.baseWon) {
-            record.baseWon = true;
-            return success('База освобождена! +' + basePay + ' пряников.');
-          }
           if (!Number.isInteger(house) || house < 0 || house >= 3 || house !== progress.cleared || house !== progress.delivered)
             return fail('Проверь, какой дом ещё нужно освободить.');
           record.cleared = house + 1;
           return success('Дом свободен. Положи подарок под ёлку.');
+        });
+      },
+      winAssault(finalSnapshot, playerId) {
+        if (!defeatedLantern(finalSnapshot, playerId)) return Promise.resolve(fail('Победите Санто-Фонаря в последней волне базы.'));
+        return change((record, progress, collection, phase, titles) => {
+          if (progress.delivered !== deliveryPay.length) return fail('Сначала доставь подарки во все три дома.');
+          if (progress.assaultWon && titles['santa-boss'] === assaultTitle) {
+            return {ok:true,alreadyClaimed:true,message:'База освобождена! Титул «Санта-Босс» уже в коллекции.'};
+          }
+          record.baseWon = true;
+          record.assaultWon = true;
+          titles['santa-boss'] = assaultTitle;
+          const payment = progress.baseWon ? '' : ' +' + basePay + ' пряников.';
+          return success('Санто-Фонарь побеждён!' + payment + ' Получен титул «Санта-Босс».');
         });
       },
       deliver(house) {

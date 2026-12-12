@@ -442,7 +442,22 @@
     };
   }
 
-  window.VerityTester={isSimulating:()=>inSimulation,canPreviewRaid:allowed};
+  // Admin rehearsals use the same detached profile as the tester, including the
+  // first call to startNow (which can start co-op and write event counters).
+  function startAdminBattle(mode){
+    const previous=sandbox;
+    sandbox={save:{...JSON.parse(JSON.stringify(M)),coop:false},before:previous?.before||cloneBattleState()};
+    try{
+      withTestSave(()=>{
+        startNow(mode);
+        G.adminTest=true;
+      });
+    }catch(error){
+      restoreBattleState();
+      throw error;
+    }
+  }
+  window.VerityTester={isSimulating:()=>inSimulation,canPreviewRaid:allowed,startAdminBattle};
   const originalAdminPanel=admPanel;
   admPanel=function(){
     originalAdminPanel.apply(this,arguments);
@@ -483,19 +498,29 @@
   if(preview)$('tester-demo-mail').hidden=false;
   $('tester-demo-mail').onclick=()=>scr('mail');
 
+  // Some abilities and admin actions can apply a hit outside the update loop.
+  const originalHit=hit;
+  hit=function(enemy,damage){
+    if(inSimulation||(!G?.adminTest&&!G?.tester))return originalHit.apply(this,arguments);
+    return withTestSave(()=>originalHit.apply(this,arguments));
+  };
   const originalUpdate=upd, originalDraw=draw, originalShop=shop, originalEnd=endGame;
   const originalHUD=hud, originalClick=cv.onclick, originalScreen=scr, originalShowUnit=showU;
   window.BossityBattle={tick:dt=>{
     if(G&&!G.over&&!G.guest&&(G.units.some(unit=>unit.k==='bossity')||G.bossityMinions?.length))updateBossity(dt);
   }};
   upd=function(dt){
+    if(G?.adminTest){
+      if(!sandbox)sandbox={save:JSON.parse(JSON.stringify(M)),before:cloneBattleState()};
+      return withTestSave(()=>originalUpdate(dt));
+    }
     if(!G?.tester)return originalUpdate(dt);
     const battle=G;
     rememberTest(battle);
     return withTestSave(()=>{originalUpdate(dt);rememberTest(battle)});
   };
   draw=function(){
-    if(G?.tester)return withTestSave(()=>{originalDraw();drawBossityEffects();drawBossityMinions()});
+    if(G?.tester||G?.adminTest)return withTestSave(()=>{originalDraw();drawBossityEffects();drawBossityMinions()});
     originalDraw();
     if(G){drawBossityEffects();drawBossityMinions()}
   };
@@ -520,7 +545,7 @@
     }
   };
   shop=function(){
-    if(!G?.tester)return originalShop();
+    if(!G?.tester&&!G?.adminTest)return originalShop();
     return withTestSave(()=>{
       originalShop();
       for(const button of $('shop').querySelectorAll('button')){
@@ -529,11 +554,21 @@
       }
     });
   };
-  showU=function(){return G?.tester?withTestSave(originalShowUnit):originalShowUnit()};
+  showU=function(){return G?.tester||G?.adminTest?withTestSave(originalShowUnit):originalShowUnit()};
   cv.onclick=function(event){
-    return G?.tester?withTestSave(()=>originalClick.call(this,event)):originalClick.call(this,event);
+    return G?.tester||G?.adminTest?withTestSave(()=>originalClick.call(this,event)):originalClick.call(this,event);
   };
-  endGame=function(won,text){if(G?.tester)finish(won);else originalEnd(won,text)};
+  endGame=function(won,text){
+    if(G?.tester)return finish(won);
+    if(G?.adminTest){
+      G.over=won;
+      $('et').textContent=won===2?'Тест · Победа':'Тест · Поражение';
+      $('end').className='';
+      say('Админ-тест окончен. Награды и статистика не меняются.');
+      return;
+    }
+    originalEnd(won,text);
+  };
   hud=function(){
     originalHUD();
     if(G?.tester){

@@ -204,21 +204,62 @@
     }
     c.drawImage(sleighSprite,x-135*s,y-97*s,sleighSprite.width/1.75*s,sleighSprite.height/1.75*s);
   }
-  function village(c,count) {
-    sky(c);treesBehind(c);ground(c);
-    stringLights(c,0,15,360,87,15);stringLights(c,574,12,330,66,13);
-    for(let i=0;i<3;i++){
-      cottage(c,177+i*267,282-(i===1?10:0),i===1?1.39:1.26,houseColors[i],i<count);
-      if(i<count)present(c,203+i*267,294,.75,pine);
-    }
-    fir(c,34,296,.82,true);fir(c,861,285,.96,true);
-    lamps(c,306,315,.92);lamps(c,557,312,.85);
-    for(let i=0;i<6;i++) {
-      const x=80+i*143;
-      oval(c,x,357+6*Math.cos(i),37,3,'#dee6d9');
-    }
-    present(c,813,331,1,red);present(c,846,338,.72,pine);
+  // The roof centres also locate the keyboard/touch controls over the map.
+  const houseSites = Object.freeze([{x:178,y:214},{x:448,y:135},{x:714,y:247}].map(Object.freeze));
+
+  function treeCrown(c,x,y,size,lights=false) {
+    place(c,x,y,size,()=>{
+      oval(c,4,6,25,24,'#30565157');
+      for (let i=0;i<8;i++) {
+        c.rotate(Math.PI/4);
+        path(c,'M-12 -4 L-3 -26 L3 -20 L9 -22 L12 1Z','#247361','#24544c',1);
+        path(c,'M-5 -19 L-3 -26 L3 -20 L6 -21 L2 -15Z','#d4e5cd');
+      }
+      oval(c,0,0,11,11,'#459276');
+      if(lights) {
+        for(const [a,b,color] of [[-12,-9,gold],[13,7,red],[-8,14,'#ffe9b9']])oval(c,a,b,2.8,2.8,color);
+        glint(c,0,0,7,gold);
+      }
+    });
   }
+
+  function roof(c,site,index,lit) {
+    place(c,site.x,site.y,1,()=>{
+      oval(c,6,8,90,54,'#476d6540');
+      box(c,-80,-49,160,103,'#654c39');
+      path(c,'M-88 -53 H84 V49 H-88Z',houseColors[index],ink,3);
+      path(c,'M-88 -53 H84 L55 -6 H-57Z','#d6e5d6',ink,2);
+      path(c,'M-88 49 L-57 -6 H55 L84 49Z',houseColors[index],'#663e37',2);
+      for(let x=-52;x<63;x+=17)line(c,x,0,x+2,37,'#ffffff28',2);
+      path(c,'M-86 48 q13 -6 22 0 t19 -1 t22 -1 t23 0 t23 0 t27 1 t26 -1',null,'#f1efe3',5);
+      box(c,-43,-35,19,21,'#704e45');box(c,-46,-39,23,9,'#eedcc1');
+      box(c,15,12,25,17,'#513e32');box(c,18,14,19,12,lit?'#ffe09a':'#41636c');
+      if(lit)halo(c,27,19,38,'#f8cb6740');
+      if(index===0)cookie(c,4,-21,.64);
+      if(index===1)treeCrown(c,7,-22,.57);
+      if(index===2){
+        oval(c,4,-23,14,14,gold);oval(c,4,-23,11,11,'#f4e3ba');
+        line(c,4,-23,4,-31,ink,2);line(c,4,-23,11,-20,ink,2);
+      }
+    });
+  }
+
+  function village(c,count) {
+    box(c,0,0,W,H,shade(c,0,H,'#b5dacf','#6ba3a0'));
+    path(c,'M-14 112 Q180 31 353 57 T650 56 T930 23',null,'#e1efda',31);
+    path(c,'M-25 388 Q149 365 178 269 C231 221 333 250 401 192 S544 166 601 235 Q675 317 747 305 T930 387',null,'#659794',46);
+    path(c,'M-25 388 Q149 365 178 269 C231 221 333 250 401 192 S544 166 601 235 Q675 317 747 305 T930 387',null,'#e9eedb',39);
+    c.save();c.setLineDash([6,12]);
+    path(c,'M-25 388 Q149 365 178 269 C231 221 333 250 401 192 S544 166 601 235 Q675 317 747 305 T930 387',null,'#bf985f',3);c.restore();
+    for(const [x,y,size] of [[28,57,1.3],[70,32,.8],[82,92,.73],[235,45,1.12],[304,99,.8],[342,39,1.05],[570,89,.85],[615,38,1.2],[674,75,.9],[826,65,1.33],[863,106,.83],[43,266,.9],[72,305,.66],[292,318,.83],[352,364,1.3],[559,329,.98],[617,373,.72],[864,319,1.15],[873,243,.84]]) {
+      treeCrown(c,x,y,size);
+    }
+    for (const [i,site] of houseSites.entries()) {
+      roof(c,site,i,i<count);
+      if(i<count)present(c,site.x+69,site.y+44,.64,pine);
+    }
+  }
+
   function fortress(c,x,y,s) {
     place(c,x,y,s,()=>{
       oval(c,0,4,219,16,'#203c4244');
@@ -267,9 +308,47 @@
     ground(c,377);
     cottage(c,67,399,.46,red,true);cottage(c,126,401,.37,pine,true);fir(c,194,420,.58);
   }
-  function room(c,index) {
-    const isBase=index===3;
-    const wood=isBase?'#3b4c42':['#8e5147','#536e5d','#96734c'][index];
+  function houseInterior(c,index) {
+    const timber=['#b57752','#638378','#9b804e'][index];
+    box(c,0,0,W,H,'#263b3b');
+    box(c,14,14,872,412,timber);
+    for(let y=21,row=0;y<426;y+=27,row++) {
+      line(c,15,y,885,y,'#2c393f4a',2);
+      for(let x=45+(row%3)*78;x<886;x+=205)line(c,x,y,x,Math.min(y+27,425),'#2c393f3b',2);
+    }
+    // A flat rug and the walls on all four sides establish a true overhead play area.
+    const rug=['#974f43','#366658','#726148'][index];
+    box(c,116,75,668,291,'#35443f36');box(c,111,70,668,291,rug);
+    c.strokeStyle='#d9b677';c.lineWidth=3;c.strokeRect(118,77,654,277);
+    c.setLineDash([6,9]);c.lineWidth=1.5;c.strokeRect(124,83,642,265);c.setLineDash([]);
+    for(const x of [142,748])for(const y of [100,333])glint(c,x,y,10,'#ecd29b80');
+    c.save();c.globalAlpha=.35;
+    if(index===0)cookie(c,445,216,1.75);
+    if(index===1)treeCrown(c,445,216,1.55);
+    if(index===2){
+      oval(c,445,216,34,34,'#c6ad72');oval(c,445,216,28,28,rug);
+      line(c,445,216,445,195,cream,3);line(c,445,216,460,222,cream,3);
+    }
+    c.restore();
+    for(const x of [0,879]){
+      box(c,x,0,21,440,'#704b3a');box(c,x+3,4,12,433,'#9b7955');
+      for(const y of [147,277]){
+        box(c,x,y-19,21,40,'#23393a');line(c,x,y-19,x+21,y-19,'#ffcc7c',3);
+        line(c,x,y+21,x+21,y+21,'#ffcc7c',3);
+      }
+    }
+    for(const y of [0,421]){
+      box(c,0,y,W,19,'#70513b');box(c,0,y+3,W,10,'#9a8057');
+      for(const x of [240,658]){box(c,x-20,y,40,19,'#323f39');box(c,x-19,y+6,38,5,'#c9ddca');}
+    }
+    treeCrown(c,48,42,1.18,true);present(c,78,48,.65,red);
+    for(const [x,y] of [[38,395],[850,45],[853,398]]) {
+      oval(c,x,y,8,8,ink);oval(c,x,y,5,5,'#ffd583');halo(c,x,y,30,'#ffd55f59');
+    }
+  }
+
+  function baseInterior(c) {
+    const wood='#3b4c42';
     box(c,0,0,W,H,shade(c,0,H,wood,'#384b46'));
     for(let x=0;x<W;x+=94){box(c,x,0,6,136,'#293c36a6');}
     for(let y=22;y<130;y+=32){box(c,0,y,W,3,'#263b3946');}
@@ -279,20 +358,15 @@
       box(c,x-2,24,4,59,'#967956');box(c,x-26,49,53,4,'#967956');
     }
     box(c,0,104,W,32,'#384c40');box(c,0,111,W,3,'#aa996c');
-    box(c,0,134,W,306,shade(c,134,306,isBase?'#6c7770':'#b19475',isBase?'#384f51':'#7c7568'));
+    box(c,0,134,W,306,shade(c,134,306,'#6c7770','#384f51'));
     for(let i=0;i<11;i++) line(c,125+i*64,134,-74+i*99,440,'#2c49382e',2);
     for(const y of [162,203,260,337,432])line(c,0,y,W,y,'#2b453738',2);
-    path(c,'M87 176 L801 176 L884 399 L15 399Z',isBase?'#594b4c6b':'#54726575');
-    path(c,'M87 176 L801 176 L884 399 L15 399Z',null,isBase?'#d89f666c':'#f3d9a55e',2);
+    path(c,'M87 176 L801 176 L884 399 L15 399Z','#594b4c6b');
+    path(c,'M87 176 L801 176 L884 399 L15 399Z',null,'#d89f666c',2);
     path(c,'M94 181 L796 181 L876 393 L23 393Z',null,'#f7ddb439',1.5);
-    if(isBase) {
-      lantern(c,51,75,1.26);lantern(c,855,75,1.26);
-      path(c,'M58 0 V38 L79 55 L101 36 V0Z',red,gold,2);
-      path(c,'M803 0 V36 L826 54 L848 37 V0Z',red,gold,2);
-    }else{
-      fir(c,42,139,.98,true);garland(c,552,65,1.2);
-      present(c,834,141,.8,red);present(c,862,142,.67,pine);
-    }
+    lantern(c,51,75,1.26);lantern(c,855,75,1.26);
+    path(c,'M58 0 V38 L79 55 L101 36 V0Z',red,gold,2);
+    path(c,'M803 0 V36 L826 54 L848 37 V0Z',red,gold,2);
     stringLights(c,0,3,440,59,17);stringLights(c,440,3,460,55,18);
   }
   function hearth(c,index,lit) {
@@ -356,9 +430,12 @@
     }
     c.fill();
   }
+  function gateBackdrop(c) {
+    c.drawImage(cached('base',base),0,0);
+  }
   function background(c,house) {
     const index=Math.max(0,Math.min(3,Number(house)|0));
-    c.drawImage(cached('arena'+index,ctx=>room(ctx,index)),0,0);
+    c.drawImage(cached('arena'+index,ctx=>index===3 ? baseInterior(ctx) : houseInterior(ctx,index)),0,0);
   }
   function maskEyes(c,color) {
     path(c,'M-12 -2 L-3 0 Q-4 5 -10 4Z M13 -2 L4 0 Q5 5 11 4Z',color);
@@ -418,7 +495,7 @@
     c.save();c.scale(canvas.width/W,canvas.height/H);c.lineJoin='round';c.lineCap='round';
     if(scene==='houses') {
       c.drawImage(cached('village'+delivered,ctx=>village(ctx,delivered)),0,0);
-      if(delivered<3)glint(c,177+house*267,327+Math.sin(age*2)*2.5,9,gold);
+      if(delivered<3)glint(c,houseSites[house].x+52,houseSites[house].y-35,8+Math.sin(age*2)*2,gold);
     }else if(scene==='gift'){
       const lit=Boolean(options.lit)||delivered>house;
       c.drawImage(cached('hearth'+house+lit,ctx=>hearth(ctx,house,lit)),0,0);
@@ -430,7 +507,7 @@
       for(let i=1;i<10;i++)glint(c,x-62-i*11,y+20+i*.9+4*Math.sin(i*.65),Math.max(1.7,4.5-i*.22),'#ffe9ac');
       sleigh(c,x,y,.81);
     }else if(scene==='base'){
-      c.drawImage(cached('base',base),0,0);
+      gateBackdrop(c);
       enemy(c,453,321,42,'boss',age);
     }else if(scene==='shop'){
       c.drawImage(cached('shop',shop),0,0);
@@ -473,5 +550,5 @@
     c.restore();
   }
 
-  window.LanternArt=Object.freeze({draw,background,enemy,hero,snow,departureCard});
+  window.LanternArt=Object.freeze({draw,background,gateBackdrop,sleigh,enemy,hero,snow,departureCard,houseSites});
 })();

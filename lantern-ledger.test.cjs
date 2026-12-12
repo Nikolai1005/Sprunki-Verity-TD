@@ -6,17 +6,24 @@ const test = require('node:test');
 
 function boot(profile = {own:{verity:1}, cos:{own:{}}, bank:710, gem:12}) {
   const window = new EventTarget();
-  const clock = {now:0, canSave:true};
+  const clock = {now:0, canSave:true, saves:0};
   const globals = {
     window, M:profile, document:new EventTarget(), navigator:{}, CustomEvent, URLSearchParams, location:{search:''},
     TY:{gingerbreadity:{}, santafarmity:{}}, Date:class extends Date {static now(){return clock.now;}},
-    save:() => clock.canSave
+    save:() => {clock.saves++; return clock.canSave;}
   };
   const ctx = vm.createContext(globals);
   for (const script of ['winter-progress.js','lantern-ledger.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,script),'utf8'), ctx);
   }
   return {clock, window, profile, ledger:window.LanternLedger};
+}
+
+function finalWave(overrides = {}) {
+  return {
+    result:'win', stage:2, wave:5, totalWave:10, remaining:0, bossHp:0,
+    bossMax:2500, coreHp:15, players:[{id:'one'},{id:'two'}], ...overrides
+  };
 }
 
 test('the raid opens at 20:30 Moscow on 5 December and closes with its ten-minute shop', async () => {
@@ -51,8 +58,9 @@ test('the raid opens at 20:30 Moscow on 5 December and closes with its ten-minut
   assert.equal((await s.useLight()).ok,true);
   assert.equal(s.state().lights,2);
   assert.equal((await s.buy('gingerbreadity')).ok,false);
-  assert.equal((await s.win(3)).ok,true);
   assert.equal((await s.win(3)).ok,false);
+  assert.equal((await s.winAssault(finalWave(),'one')).ok,true);
+  assert.equal(s.state().assaultWon,true);
   clock.now=shopAt;
   assert.equal(s.window().phase,'shop');
   const orders=await Promise.all([s.buy('gingerbreadity'),s.buy('gingerbreadity')]);
@@ -90,7 +98,8 @@ test('practice routes, retries and reward rain keep the event economy bounded', 
   const old=JSON.stringify(profile);
   const practice=ledger.session(true);
   for(let i=0;i<3;i++){await practice.win(i);await practice.deliver(i);}
-  await practice.win(3);
+  assert.equal((await practice.winAssault(finalWave(),'one')).ok,true);
+  assert.equal(practice.state().assaultWon,true);
   assert.equal(practice.nextShop(),true);
   assert.equal((await practice.buy('gingerbreadity')).ok,true);
   assert.equal(practice.state().balance,76);
@@ -145,4 +154,82 @@ test('old saves keep collections and a delivered gift survives reload and other 
   assert.equal(loaded.profile.winter.artifacts.crown,true);
   assert.equal(loaded.profile.winter.personal.spark,true);
   assert.equal(loaded.profile.winter.intro.winter,true);
+});
+
+test('only a participant in a completed assault after all three deliveries gets the boss title', async () => {
+  const {clock,ledger,profile} = boot();
+  const session = ledger.session();
+  clock.now = session.window().startsAt;
+  assert.equal((await session.winAssault(finalWave(),'one')).ok,false);
+  assert.equal(profile.winter,undefined);
+  profile.winter = {lantern:{delivered:3}};
+  for (const invalid of [{result:'lose'}, {wave:4}, {stage:1}, {totalWave:9}, {remaining:1},
+    {bossHp:1}, {bossMax:0}, {coreHp:0}, {players:[]}, {players:[{id:'three'}]}]) {
+    assert.equal((await session.winAssault(finalWave(invalid),'one')).ok,false);
+  }
+  assert.equal((await session.winAssault(finalWave(),'')).ok,false);
+  assert.equal(session.state().earned,96);
+  assert.equal(profile.winter.titles,undefined);
+  assert.equal(clock.saves,0);
+  clock.now = session.window().endsAt;
+  assert.equal((await session.winAssault(finalWave(),'two')).ok,false);
+});
+
+test('one reward survives a retry, simultaneous callbacks, spending, save reload and title selection', async () => {
+  const {clock,ledger,profile,window} = boot();
+  const session = ledger.session();
+  clock.now = session.window().shopAt;
+  profile.winter = {titles:{prior:'Ледяной друг'},lantern:{delivered:3},futureKey:7};
+  const winter = window.WinterProgress;
+  assert.equal((await winter.equipTitle('santa-boss')).ok,false);
+  clock.canSave = false;
+  assert.equal((await session.winAssault(finalWave(),'two')).ok,false);
+  assert.equal(session.state().earned,96);
+  assert.equal(profile.winter.titles['santa-boss'],undefined);
+  clock.canSave = true;
+  const before = clock.saves;
+  const claims = await Promise.all([session.winAssault(finalWave(),'two'),ledger.session().winAssault(finalWave(),'two')]);
+  assert.ok(claims.every(result=>result.ok));
+  assert.equal(claims.filter(result=>result.alreadyClaimed).length,1);
+  assert.equal(clock.saves,before+1);
+  assert.equal(session.state().balance,132);
+  assert.equal((await session.buy('santafarmity')).ok,true);
+  assert.equal((await winter.equipTitle('santa-boss')).ok,true);
+  assert.equal(profile.cos.title,'santa-boss');
+  assert.equal(profile.winter.titles['santa-boss'],'Санта-Босс');
+  assert.equal(profile.winter.titles.prior,'Ледяной друг');
+  assert.equal(profile.winter.futureKey,7);
+  const loaded = boot(JSON.parse(JSON.stringify(profile)));
+  loaded.clock.now = clock.now;
+  const next = loaded.ledger.session();
+  assert.equal(next.state().assaultWon,true);
+  assert.equal((await next.winAssault(finalWave(),'two')).alreadyClaimed,true);
+  assert.equal(loaded.clock.saves,0);
+  assert.equal(next.state().earned,132);
+  assert.equal(next.state().balance,56);
+  assert.equal(loaded.profile.cos.title,'santa-boss');
+  loaded.clock.canSave = false;
+  assert.equal((await loaded.window.WinterProgress.equipTitle('prior')).ok,false);
+  assert.equal(loaded.profile.cos.title,'santa-boss');
+  loaded.clock.canSave = true;
+  assert.equal((await loaded.window.WinterProgress.equipTitle('')).ok,true);
+  assert.equal(loaded.profile.cos.title,undefined);
+  assert.equal(winter.conflicts(loaded.profile,profile),true);
+});
+
+test('a legacy base victory keeps its payout but the new final battle unlocks the title', async () => {
+  const {clock,ledger,profile} = boot();
+  profile.winter = {lantern:{delivered:3,baseWon:true,bought:{gingerbreadity:true}}};
+  profile.own.gingerbreadity = 1;
+  const session = ledger.session();
+  clock.now = session.window().shopAt;
+  assert.equal(session.state().assaultWon,false);
+  assert.equal(session.state().balance,76);
+  const claim = await session.winAssault(finalWave(),'one');
+  assert.equal(claim.ok,true);
+  assert.doesNotMatch(claim.message,/36/);
+  assert.equal(session.state().assaultWon,true);
+  assert.equal(session.state().balance,76);
+  assert.equal(profile.winter.titles['santa-boss'],'Санта-Босс');
+  assert.equal(profile.own.gingerbreadity,1);
 });

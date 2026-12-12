@@ -1,0 +1,30 @@
+#lantern-event .ln-house-sites {
+  position:absolute; inset:0; pointer-events:none;
+}
+#lantern-event .ln-house-site {
+  position:absolute; transform:translate(-50%,-50%); pointer-events:auto;
+  width:24%; height:43%; min-height:44px; margin:0; padding:0;
+  display:flex; justify-content:center;
+  border:2px solid transparent; border-radius:12px; box-shadow:none;
+  background:transparent; color:#fff9dd; text-shadow:none;
+}
+#lantern-event .ln-house-site span {
+  position:absolute; top:84%; padding:3px 5px;
+  max-width:110%; width:max-content; border:1px solid #7e9f9e; border-radius:6px;
+  background:#243c40; font:800 clamp(11px,2.1vw,16px)/1.12 Nunito,system-ui,sans-serif;
+}
+#lantern-event .ln-house-site[data-state="current"] {
+  border-color:#ffe19a; box-shadow:0 0 0 2px #4e482a80,inset 0 0 10px #ffe19a42;
+}
+#lantern-event .ln-house-site[data-state="current"] span {
+  background:#59401e; border-color:#ffe1a3; color:#fff9e0;
+}
+#lantern-event .ln-house-site[data-state="done"] span {background:#235043; color:#d5ffe9}
+#lantern-event .ln-house-site:disabled {opacity:1}
+#lantern-event .ln-house-site:enabled:hover {background:#fff3bd16}
+#lantern-event .ln-house-site:focus-visible {outline:3px solid #fff; outline-offset:3px}
+/* Leave the clockmaker's roof and its label tappable while cookies fall. */
+#lantern-event .ln-house-sites ~ .ln-rain-button {
+  inset:4px auto auto 4px; max-width:32%; padding:4px 6px;
+  font-size:clamp(12px,2.5vw,15px);
+}

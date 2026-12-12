@@ -15,6 +15,7 @@
   let session, rehearsal, view, squad = [], offers = [], house = 0, lastPhase, lastFocus;
   let battle, combatHud, healButton, healthLow, joystick, joystickTip, pointer = null, attackTimer = 0;
   let clockTimer = 0, artFrame = 0, artStart = 0, scene = 'sleigh', sceneOptions = {};
+  let room, finalResult, joinCode = '', pendingWin = false;
   let activeRain, rainTimer = 0, hostTimer = 0, busy = false, writing = false, serial = 0, expiryPending = false;
   let lastBoardRead = 0, boardQuery = 0, boardStatus, trainingRain;
 
@@ -49,6 +50,7 @@
   function resetInput() {
     if (pointer !== null && joystick?.hasPointerCapture(pointer)) joystick.releasePointerCapture(pointer);
     pointer = null;
+    battle?.reset?.();
     battle?.input(0, 0);
     if (joystickTip) joystickTip.style.transform = '';
     clearInterval(attackTimer);
@@ -102,7 +104,7 @@
       cards.append(choice);
     }
     body.append(cards);
-    const start = button('fight', 'В бой · ' + squad.length + '/2', 'ln-primary');
+    const start = button('fight', (house === 3 ? 'К штурму' : 'Отправить в дом') + ' · ' + squad.length + '/2', 'ln-primary');
     start.disabled = squad.length !== 2;
     actions(start, button('map', 'К саням'));
   }
@@ -126,7 +128,9 @@
   }
 
   function navigate(next, focus = true) {
-    if (view === 'battle' && next !== 'battle') stopBattle();
+    if (battle && next !== 'battle' && next !== 'waiting') stopBattle();
+    if (next !== 'waiting') room = null;
+    if (next !== 'victory') finalResult = null;
     view = next;
     render();
     if (focus) {
@@ -141,8 +145,9 @@
     const state = session.state();
     const timing = session.window();
     body.replaceChildren();
+    LanternHouseMap.clear(stage);
     stage.classList.toggle('ln-in-battle', view === 'battle');
-    shopLink.hidden = timing.phase !== 'shop' || view === 'shop' || view === 'battle';
+    shopLink.hidden = timing.phase !== 'shop' || ['shop','battle','waiting','victory'].includes(view);
     wallet.textContent = COOKIE + ' ' + state.balance + ' · 🔥 ' + state.lights;
     wallet.title = 'Пряники для лавки и огни саней для лечения. Всего заработано пряников ' + state.earned;
     trainingRain.hidden = !rehearsal || timing.phase !== 'mission';
@@ -154,31 +159,26 @@
         break;
       case 'map': {
         setScene('houses', {delivered:state.delivered, house:Math.min(2, state.delivered)});
-        if (state.baseWon) {
-          labels('База освобождена', 'Фонари снова горят. Все три дома получили подарки.');
+        if (state.assaultWon) {
+          setScene('sleigh');
+          labels('Санто-Фонарь побеждён!',rehearsal ? 'Тренировка завершена. Титул и пряники действуют в репетиции.' :
+            'Титул «Санта-Босс» теперь можно выбрать в профиле. Все три дома получили подарки.');
+          body.append(el('div','ln-title-prize','✦ Санта-Босс ✦'));
           const controls = [];
           if (timing.phase === 'shop') controls.push(button('shop', 'В новогоднюю лавку', 'ln-primary'));
           else if (rehearsal) controls.push(button('practice-shop', 'Проверить лавку', 'ln-primary'));
           else body.append(el('p','ln-copy','Лавка откроется по отсчёту вверху.'));
-          controls.push(button('board', 'Таблица игроков'));
+          controls.push(button('flight',rehearsal || window.WINTER_PREVIEW ? 'Повторить штурм' : 'Помочь напарнику'),button('board', 'Таблица игроков'));
           actions(...controls);
         } else if (state.delivered >= 3) {
           labels('Курс на Базу Фонаря', 'Все подарки на месте. Сани готовы лететь к крепости Санто-Фонаря.');
           actions(button('flight', 'Взлететь на санях', 'ln-primary'));
         } else {
-          labels('Маршрут саней', 'Подарков под ёлками ' + state.delivered + ' из 3. В каждом доме три волны приспешников.');
-          const map = el('ol', 'ln-route');
-          HOUSES.forEach((name, i) => {
-            const row = el('li');
-            const control = button('house-' + i, '', 'ln-house');
-            control.disabled = i !== state.delivered;
-            const symbol = el('span','ln-route-order',i < state.delivered ? '✓' : String(i+1));
-            const status = i < state.delivered ? 'Подарок доставлен' : i > state.delivered ? 'Дальше по маршруту' :
-              state.cleared > i ? 'Положить подарок' : 'Выбрать отряд';
-            control.append(symbol, el('b','',name), el('small','',status));
-            row.append(control); map.append(row);
-          });
-          body.append(map);
+          const next = HOUSES[state.delivered];
+          labels('Маршрут саней · ' + state.delivered + '/3', state.cleared > state.delivered ?
+            'Нажми на «' + next + '» и положи подарок под ёлку.' :
+            'Нажми на «' + next + '» на карте, отправь туда двух Верити и отбей три волны.');
+          LanternHouseMap.mount(stage,HOUSES,state);
         }
         break;
       }
@@ -188,18 +188,28 @@
           'Выбери двух Верити. На эту вылазку Админити даёт всех троих на выбор.');
         renderSquad();
         break;
+      case 'assault':
+        setScene('base');
+        renderAssaultLobby();
+        break;
+      case 'waiting':
+        setScene('base');
+        renderWaiting();
+        break;
       case 'battle':
-        labels(house === 3 ? 'Санто-Фонарь' : HOUSES[house]);
+        cancelAnimationFrame(artFrame);
+        labels(house === 3 ? 'Ворота базы' : HOUSES[house]);
         prepareControls();
         break;
       case 'defeat':
         setScene(house === 3 ? 'base' : 'houses', {delivered:state.delivered, house});
-        labels('Отряд вернулся к саням', 'Можно выбрать другую пару Верити и повторить бой. Доставленные подарки сохранены.');
+        labels(house === 3 ? 'Огонь саней погас' : 'Отряд вернулся к саням',
+          'Можно выбрать другую пару Верити и повторить бой. Доставленные подарки сохранены.');
         actions(button('retry', 'Собрать отряд', 'ln-primary'), button('map', 'К саням'));
         break;
       case 'victory':
-        setScene(house === 3 ? 'base' : 'gift', {house});
-        labels('Волна отбита', 'Осталось подтвердить результат боя.');
+        setScene(house === 3 ? 'sleigh' : 'gift', {house});
+        labels(house === 3 ? 'База освобождена!' : 'Дом освобождён!', 'Сохраняем результат боя…');
         actions(button('save-win', 'Сохранить победу', 'ln-primary'));
         break;
       case 'gift':
@@ -210,7 +220,7 @@
       case 'delivered':
         setScene('gift', {house, lit:true});
         labels('Ёлка зажглась', 'Огонь саней можно использовать в следующем бою для лечения. Подарков под ёлками ' + state.delivered + ' из 3.');
-        actions(state.delivered === 3 ? button('flight', 'Лететь на базу', 'ln-primary') : button('map', 'К следующему дому', 'ln-primary'));
+        actions(button('map', 'К следующему дому', 'ln-primary'));
         break;
       case 'flight':
         setScene('flight', {delivered:3});
@@ -222,7 +232,7 @@
         labels('Новогодняя лавка', rehearsal ? 'В репетиции покупки пробные. В основную коллекцию Верити попадают за покупки в эфире.' :
           'Выбери Верити за заработанные пряники. Купленный персонаж останется в коллекции после праздника.');
         for (const item of session.shop) body.append(shopItem(item, state));
-        actions(button('map', state.baseWon ? 'К саням' : 'Продолжить зачистку'));
+        actions(button('map', state.assaultWon ? 'К саням' : 'Продолжить зачистку'));
         break;
       case 'end':
         setScene('shop');
@@ -230,6 +240,127 @@
         actions(button('close', 'Закрыть'));
         break;
     }
+  }
+
+  function renderAssaultLobby() {
+    labels('Штурм Базы Фонаря', 'Защищай сани вместе с отрядом. В последней волне выйдет Санто-Фонарь. Выходи из золотого круга до вспышки!');
+    const route = el('div','ln-assault-route');
+    for (const [name,text] of [['Ворота базы','5 волн'],['Зал Фонаря','5 волн · босс']]) {
+      const stop = el('div');
+      stop.append(el('b','',name),el('small','',text));
+      route.append(stop);
+    }
+    body.append(route);
+    const solo = button('assault-solo', rehearsal ? 'Начать репетицию' : 'Играть одному', rehearsal ? 'ln-primary' : '');
+    if (rehearsal || window.WINTER_PREVIEW) {
+      body.append(el('p','ln-copy','В репетиции штурм проходит на этом устройстве. В эфире можно пригласить напарника.'));
+    } else {
+      const create = button('assault-host','Создать комнату на двоих','ln-primary');
+      const code = el('input','ln-room-code');
+      code.id = 'lantern-join-code';
+      code.placeholder = 'VT-…';
+      code.autocomplete = 'off';
+      code.maxLength = 16;
+      code.spellcheck = false;
+      code.value = joinCode;
+      const label = el('label','ln-join-label','Код комнаты напарника');
+      label.htmlFor = code.id;
+      const join = button('assault-join','Войти по коду');
+      code.addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault();join.click(); }
+      });
+      const row = el('div','ln-join-row');
+      row.append(code,join);
+      body.append(create,label,row);
+    }
+    actions(solo,button('map','К саням'));
+  }
+
+  function renderWaiting() {
+    if (!room) {
+      labels('Собираем отряд…','Проверяем соединение с базой.');
+      actions(button('assault-back','Отмена'));
+      return;
+    }
+    const ready = room.members.length === 2;
+    labels(ready ? 'Отряд в сборе' : 'Ждём напарника',room.isHost ?
+      'Поделись кодом с игроком, который доставил все три подарка.' : 'Хозяин комнаты начнёт штурм, когда отряд будет готов.');
+    body.append(el('strong','ln-room-badge',room.code));
+    const list = el('div','ln-party');
+    for (const member of room.members) {
+      const row = el('div');
+      row.append(el('b','',member.name + (member.id === room.id ? ' · ты' : '')));
+      row.append(el('small','',member.team.map(k=>TY[k]?.n || 'Верити').join(' + ')));
+      list.append(row);
+    }
+    body.append(list);
+    const controls = [];
+    if (room.isHost) {
+      const start = button('assault-start','Начать штурм','ln-primary');
+      start.disabled = !ready;
+      controls.push(start);
+    }
+    controls.push(button('assault-back','Покинуть комнату'));
+    actions(...controls);
+  }
+
+  function updateAssaultHud(snapshot,id) {
+    if (!combatHud) return;
+    const player = snapshot.players.find(member=>member.id === id);
+    const heading = body.querySelector('h2');
+    const label = snapshot.stageName + ' · этап ' + snapshot.stage + '/2';
+    if (heading.textContent !== label) heading.textContent = label;
+    const stats = ['Волна ' + snapshot.wave + '/5', 'Огонь ' + Math.ceil(snapshot.coreHp) + '/' + snapshot.maxCoreHp];
+    if (player) stats.push(player.revive ? 'Возврат через ' + player.revive + ' с' : '♥ ' + Math.ceil(player.hp));
+    if (snapshot.bossHp > 0) stats.push('Фонарь ' + Math.ceil(snapshot.bossHp) + '/' + snapshot.bossMax);
+    else if (snapshot.pause > 0) stats.push((snapshot.totalWave === 5 ? 'В зал через ' : 'Волна через ') + Math.ceil(snapshot.pause) + ' с');
+    else stats.push('Врагов ' + snapshot.remaining);
+    const text = stats.join(' · ');
+    if (combatHud.textContent !== text) combatHud.textContent = text;
+  }
+
+  function enterAssault(kind) {
+    if (squad.length !== 2 || session.state().delivered !== 3 || (kind !== 'solo' && (rehearsal || window.WINTER_PREVIEW))) return;
+    if (kind === 'join') {
+      const field = body.querySelector('#lantern-join-code');
+      joinCode = field.value.trim().toUpperCase();
+      if (!joinCode) {
+        field.focus();
+        notice.textContent = 'Введи код комнаты напарника.';
+        return;
+      }
+    }
+    notice.textContent = '';
+    navigate('waiting');
+    const active = () => dialog.open && battle === run;
+    const run = LanternAssaultRun.create({
+      canvas, session, team:squad.slice(),
+      onView(next, state, error) {
+        if (!active()) return;
+        if (next === 'active') return navigate('battle');
+        if (room?.members.length !== state.members.length || room.code !== state.code ||
+            room.members.some((p,i)=>p.id!==state.members[i]?.id)) {
+          room = state;
+          render();
+        }
+        if (error) notice.textContent = error;
+      },
+      onFrame:updateAssaultHud,
+      onResult(snapshot,id) {
+        if (!active()) return;
+        if (snapshot.result !== 'win') return navigate('defeat');
+        finalResult = {snapshot,id};
+        navigate('victory');
+        void saveWin();
+      },
+      onError(message) {
+        if (!active()) return;
+        navigate('assault');
+        notice.textContent = message;
+      }
+    });
+    battle = run;
+    void run.connect(kind,joinCode);
   }
 
   function prepareControls() {
@@ -245,7 +376,8 @@
     healthLow = false;
     healButton.disabled = true;
     pads.append(joystick, el('small','ln-keys','WASD или стрелки · пробел для удара'), hit);
-    body.append(pads,healButton);
+    body.append(pads);
+    if (house !== 3) body.append(healButton);
     const steer = event => {
       if (event.pointerId !== pointer) return;
       const rect = joystick.getBoundingClientRect();
@@ -311,7 +443,7 @@
       notice.textContent = result?.message || '';
       if (result?.ok) {
         after?.();
-        if (!rehearsal && window.LanternOnline) {
+        if (!rehearsal && window.LanternOnline && !result.alreadyClaimed) {
           Promise.resolve(window.LanternOnline.publish(currentSession)).then(() => readBoard()).catch(() => {});
         }
       }
@@ -321,7 +453,10 @@
       if (current === serial) {
         busy = false;
         writing = false;
-        if (expiryPending) { expiryPending = false; tick(); }
+        if (pendingWin && view === 'victory') {
+          pendingWin = false;
+          void saveWin();
+        } else if (expiryPending) { expiryPending = false; tick(); }
       }
     }
   }
@@ -333,6 +468,7 @@
 
   function startBattle() {
     if (view !== 'squad' || squad.length !== 2 || !window.LanternBattle) return;
+    if (house === 3) return navigate('assault');
     cancelAnimationFrame(artFrame);
     navigate('battle');
     const current = serial;
@@ -346,8 +482,20 @@
     });
   }
 
-  function saveWin() {
-    return operation(() => session.win(house), () => navigate(house === 3 ? 'map' : 'gift'));
+  async function saveWin() {
+    if (view !== 'victory' || (house === 3 && !finalResult)) return;
+    // A catch or heal may still be saving when the last enemy falls.
+    if (busy) { pendingWin = true; return; }
+    const result = finalResult, current = serial, wonHouse = house;
+    const retry = body.querySelector('[data-lantern="save-win"]');
+    retry.disabled = true;
+    await operation(() => result ? session.winAssault(result.snapshot,result.id) : session.win(wonHouse),
+      () => navigate(result ? 'map' : 'gift'));
+    if (current === serial && view === 'victory' && retry.isConnected) {
+      body.querySelector('.ln-copy').textContent = 'Победу пока не удалось сохранить.';
+      retry.textContent = 'Повторить сохранение';
+      retry.disabled = false;
+    }
   }
 
   async function readBoard() {
@@ -388,8 +536,8 @@
       if (writing) expiryPending = true;
       else navigate('end');
     } else if (phase === 'shop' && lastPhase !== phase) {
-      shopLink.hidden = view === 'battle' || view === 'shop';
-      if (view !== 'battle' && session.state().baseWon) navigate('shop');
+      shopLink.hidden = ['battle','waiting','victory','shop'].includes(view);
+      if (view === 'map' && session.state().assaultWon) navigate('shop');
       else notice.textContent = 'Новогодняя лавка открыта на 10 минут. Можно закончить бой и потратить пряники.';
     }
     lastPhase = phase;
@@ -428,7 +576,7 @@
     return true;
   }
 
-  function afterDelivery() { navigate('delivered'); }
+  function afterDelivery() { navigate(session.state().delivered === 3 ? 'flight' : 'delivered'); }
 
   function act(key) {
     if (!session) return;
@@ -451,6 +599,11 @@
       const drop = window.LanternOnline?.practiceRain(session);
       if (drop) announce('Админити устроил дождь из пряников! Попробуй поймать один.', 'gingerbread', {...drop, practice:true});
       return;
+    }
+    if (key === 'assault-start' && view === 'waiting') return battle?.start();
+    if (key === 'assault-back' && view === 'waiting') return navigate('assault');
+    if (view === 'assault' && ['assault-solo','assault-host','assault-join'].includes(key)) {
+      return enterAssault(key.slice('assault-'.length));
     }
     if (key === 'map') return navigate('map');
     if (key === 'board') { standings.open = true; standings.scrollIntoView({block:'nearest'}); return; }
@@ -537,8 +690,8 @@
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
-      serial++; busy = false; writing = false; expiryPending = false;
-      stopBattle(); clearRain(); clearTimeout(clockTimer); clearTimeout(hostTimer); cancelAnimationFrame(artFrame);
+      serial++; busy = false; writing = false; expiryPending = pendingWin = false;
+      stopBattle(); LanternHouseMap.clear(stage); room = finalResult = null; clearRain(); clearTimeout(clockTimer); clearTimeout(hostTimer); cancelAnimationFrame(artFrame);
       session = null;
       const top = [...document.querySelectorAll('dialog[open]')].pop();
       if (lastFocus?.isConnected && (!top || top.contains(lastFocus))) lastFocus.focus({preventScroll:true});
@@ -560,8 +713,8 @@
     const selected = window.LanternLedger.session(rehearse, startAtShop);
     const timing = selected?.window();
     if (!timing || !['mission','shop'].includes(timing.phase)) return false;
-    serial++; busy = false; writing = false; expiryPending = false;
-    session = selected; rehearsal = rehearse;
+    serial++; busy = false; writing = false; expiryPending = pendingWin = false;
+    session = selected; rehearsal = rehearse; joinCode = '';
     lastFocus = document.activeElement;
     header.querySelector('h1').textContent = rehearse ? 'База Фонаря · репетиция' : 'Зачистка Базы Фонаря';
     host.textContent = ''; notice.textContent = ''; standings.open = false; rows.replaceChildren();

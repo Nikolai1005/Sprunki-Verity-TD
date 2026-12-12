@@ -30,7 +30,7 @@
     const current=level(tower)-1;
     const text=current<2?'Доход: '+plan.income[current]+' → '+plan.income[current+1]+' 🪙 за волну':
       'Максимум · '+plan.income[2]+' 🪙 за волну';
-    return {cost:plan.upgrades[current]||0,text:text+(plan.festiveBonus?' · каждая 4-я волна +'+plan.festiveBonus[current]+' 🪙':'')};
+    return {cost:plan.upgrades[current]||0,text};
   }
 
   function drawArt(c,key,p){
@@ -242,9 +242,11 @@
     const tower=battle.units.find(unit=>isFarm(unit.k));
     if(!tower)return;
     const paired=battle.coop?.g || battle.iceExpedition?.pairId;
-    const wallet=tower.og&&paired?'gc':'coins';
+    // A disconnected guest's tower stays on the map. Its income never belongs to the host.
+    if(tower.og&&!paired)return;
+    const wallet=tower.og?'gc':'coins';
     const plan=tower.k===keys.cash?farm:LanternUnits.farm, tier=level(tower)-1;
-    const amount=plan.income[tier]+(plan.festiveBonus && battle.wave%4===0 ? plan.festiveBonus[tier] : 0);
+    const amount=plan.income[tier];
     battle[wallet]+=amount;
     if(wallet==='coins'&&paired)battle.cashHostIncome=(battle.cashHostIncome||0)+amount;
     if(tower.k==='santafarmity')SpecialVerityEffects.emit(battle,'parcelPay',[tower.x,tower.y]);
