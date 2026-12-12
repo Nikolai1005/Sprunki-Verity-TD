@@ -91,3 +91,29 @@ test('recruits alone cannot protect the sleigh, active players can',()=>{
   assert.ok(!idle.skills.has('swing'));
   assert.equal(play(party,'strike').s.result,'win');
 });
+
+test('both views animate only the recruit closest to the shot and leave the snapshot unchanged',()=>{
+  const keys=['verity','lovity','cruelity','pumpkinity','simonity'];
+  const ctx=new Proxy({measureText:()=>({width:24})},{get:(target,k)=>target[k]??(()=>{})});
+  const canvas={width:900,height:440,getContext:()=>ctx};
+  const shots=[];
+  context.document={createElement:()=>canvas};
+  context.LanternArt={
+    background(){}, sleigh(){},
+    hero(c,x,y,r,key,outline,shot){if(shot)shots.push([key,r,x,y])}
+  };
+  for (const key of keys) {
+    const team=[key,key==='verity'?'lovity':'verity'];
+    const state=battle.create([{id:'host',team},{id:'guest',team}]).snapshot();
+    state.stage=2;
+    const ally=state.players[1].team[0];
+    state.effects.push({kind:key,x:ally.x,y:ally.y,tx:410,ty:240,progress:.4});
+    const before=JSON.stringify(state);
+    for(const id of ['host','guest']){
+      shots.length=0;
+      battle.draw(canvas,state,id);
+      assert.deepEqual(shots,[[key,16,ally.x,ally.y]]);
+      assert.equal(JSON.stringify(state),before);
+    }
+  }
+});

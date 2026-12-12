@@ -355,13 +355,29 @@
     return group;
   }
 
-  function guardian(ctx,{hero,color,offset}) {
+  // Snapshots already include the recruit key and point of release. Match each
+  // shot only once, even when both guardians chose the same two recruits.
+  function recruitShots(group,effects) {
+    const shots=new Map();
+    for(const fx of effects){
+      if(!Object.hasOwn(recruits,fx.kind))continue;
+      let closest, gap=72; // travel during the shot plus interpolation
+      for(const {hero} of group)if(hero.hp>0)for(const ally of hero.team){
+        if(ally.key!==fx.kind || shots.has(ally))continue;
+        const d=dist(ally,fx);
+        if(d<gap){closest=ally;gap=d;}
+      }
+      if(closest)shots.set(closest,fx);
+    }
+    return shots;
+  }
+
+  function guardian(ctx,{hero,color,offset},shots) {
     ctx.save();
     ctx.translate(offset,0);
     if(hero.hp>0) {
       for(const ally of hero.team) {
-        LanternArt.hero(ctx,ally.x,ally.y,16,ally.key);
-        circle(ctx,ally.x,ally.y,17,color);
+        LanternArt.hero(ctx,ally.x,ally.y,16,ally.key,color,shots.get(ally));
       }
       LanternArt.hero(ctx,hero.x,hero.y,24,hero.key);
       circle(ctx,hero.x,hero.y,25,hero.hurt?'#f4745f':color,false,3);
@@ -395,7 +411,8 @@
       if(mark.flare)warning(ctx,core.x,core.y,60,mark.progress);
     }
     const group=formation(ctx,state.players,localId);
-    for(const unit of group)guardian(ctx,unit);
+    const shots=recruitShots(group,state.effects);
+    for(const unit of group)guardian(ctx,unit,shots);
     for(const enemy of state.enemies) {
       const r=enemies[enemy.kind].radius;
       if(enemy.kind==='boss' && state.bossAwake)circle(ctx,enemy.x,enemy.y,r+8,'#ff862b66',true);

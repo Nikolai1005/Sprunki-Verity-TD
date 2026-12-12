@@ -13,12 +13,20 @@ const TY = {
 // Follow the visible enemies through the public joystick controls, without healing.
 function fight(house,team,active) {
   let hero, foes, frame, stats, seed = 1234;
-  const outcomes = [], leads = [], counts = [];
+  const outcomes = [], leads = [], counts = [], shots = new Set();
   const window = new EventTarget();
   window.matchMedia = () => ({matches:false});
   window.LanternArt = {
     background() { foes = []; },
-    hero(ctx,x,y,r) { if (r === 24) hero = {x,y}; },
+    hero(ctx,x,y,r,key,outline,shot) {
+      if (r === 24) hero = {x,y};
+      if (shot) {
+        assert.equal(r,21);
+        assert.ok(shot.progress>=0 && shot.progress<1);
+        assert.ok([shot.x,shot.y,shot.tx,shot.ty].every(Number.isFinite));
+        shots.add(key);
+      }
+    },
     enemy(ctx,x,y,r,kind) { foes.push({x,y}); leads[stats.wave-1] ??= kind; }
   };
   const ctx = new Proxy({measureText:()=>({width:25})},{get:(target,k)=>target[k] ?? (()=>{})});
@@ -52,7 +60,7 @@ function fight(house,team,active) {
   tick(100000);
   control.stop();
   assert.equal(control.heal(),false);
-  return {outcomes,counts,leads,hp:stats.hp};
+  return {outcomes,counts,leads,hp:stats.hp,shots};
 }
 
 test('each house has its own three waves and one victory callback',()=>{
@@ -60,7 +68,8 @@ test('each house has its own three waves and one victory callback',()=>{
   for (let h=0;h<3;h++) {
     for (let i=0;i<keys.length;i++) {
       const team = [keys[i],keys[(i+1)%keys.length]];
-      const {outcomes,counts,leads} = fight(h,team,true);
+      const {outcomes,counts,leads,shots} = fight(h,team,true);
+      assert.deepEqual(shots,new Set(team));
       assert.deepEqual(outcomes,['win'],JSON.stringify({h,team}));
       assert.deepEqual(counts,[4+h,5+h,6+h]);
       assert.deepEqual(leads,Array(3).fill(['scout','brute','thrower'][h]));

@@ -474,8 +474,51 @@
     }
     c.restore();
   }
-  function hero(c,x,y,r,key) {
+  // Keep the recruit's pose and its outline together. Only the canvas moves.
+  function recruitPose(c,x,y,r,key,shot) {
+    const t=motion.matches ? .5 : shot.progress;
+    const pulse=motion.matches ? 0 : Math.sin(Math.PI*t);
+    const aim=Math.atan2(shot.ty-shot.y,shot.tx-shot.x);
+    const dx=Math.cos(aim), dy=Math.sin(aim);
+    c.translate(x,y);
     c.save();
+    c.globalAlpha*=Math.min(1,(1-t)*3);
+    c.lineCap='round';
+    if(key==='lovity'){
+      c.translate(dx*r*.72,-r-6-t*9);
+      path(c,'M0 6 C-13 -2 -5 -10 0 -5 C5 -10 13 -2 0 6Z','#ff8eb2',cream,1.6);
+    }else if(key==='pumpkinity'){
+      c.translate(dx*r*.8,-r-4-t*7);
+      path(c,'M0 -9 Q7 -1 5 4 Q0 11 -5 4 Q-7 0 -5 -4 L-3 -1Z','#ff9045',cream,1.4);
+      oval(c,0,3,2.5,3,'#ffec93');
+    }else{
+      c.rotate(aim);
+      if(key==='verity')glint(c,r+5+t*8,0,9,cream);
+      if(key==='cruelity'){
+        for(const side of [-1,1])line(c,-r-9-t*7,side*7,-r+1,side*5,'#ffb18e',3.4);
+      }
+      if(key==='simonity'){
+        c.strokeStyle='#ffe483';c.lineWidth=2.8;
+        for(const gap of [4,11]){
+          c.beginPath();c.arc(0,0,r+gap+t*12,-.69,.69);c.stroke();
+        }
+      }
+    }
+    c.restore();
+    const spring=r*pulse;
+    if(key==='verity')c.translate(-dx*spring*.26,-dy*spring*.26);
+    if(key==='lovity'){c.translate(0,-spring*.42);c.rotate(-dx*pulse*.12);}
+    if(key==='cruelity'){
+      c.translate(dx*spring*.42,dy*spring*.42);
+      c.scale(1+pulse*.12,1-pulse*.07);
+    }
+    if(key==='pumpkinity'){c.translate(dx*spring*.14,-spring*.24);c.rotate(dx*pulse*.32);}
+    if(key==='simonity')c.scale(1+pulse*.1,1+pulse*.1);
+    c.translate(-x,-y);
+  }
+  function hero(c,x,y,r,key,outline,shot) {
+    c.save();
+    if(shot && shot.progress>=0 && shot.progress<1)recruitPose(c,x,y,r,key,shot);
     const sprite=typeof IM!=='undefined'&&IM[key+'1'];
     if(sprite?.complete && sprite.naturalWidth>0) {
       c.drawImage(sprite,x-r,y-r,r*2,r*2);
@@ -484,6 +527,9 @@
       oval(c,x,y,r,r,ink);oval(c,x,y,r*.89,r*.89,unit?.col||'#d99757');
       oval(c,x-r*.28,y-r*.12,r*.09,r*.12,ink);oval(c,x+r*.23,y-r*.12,r*.09,r*.12,ink);
       c.beginPath();c.arc(x,y+r*.11,r*.25,0,Math.PI);c.strokeStyle=ink;c.lineWidth=Math.max(1,r*.07);c.stroke();
+    }
+    if(outline){
+      c.beginPath();c.arc(x,y,r+1,0,Math.PI*2);c.strokeStyle=outline;c.lineWidth=2;c.stroke();
     }
     c.restore();
   }

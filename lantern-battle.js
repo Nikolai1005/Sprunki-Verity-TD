@@ -69,8 +69,8 @@
     let alive=true,finished=false,frame=0,last=0,elapsed=0,hudTimer=0,hudKey='';
     canvas.width=WIDTH;canvas.height=HEIGHT;
 
-    function effect(kind,x,y,endX,endY,color,ttl,radius=0) {
-      effects.push({kind,x,y,endX,endY,color,ttl,total:ttl,radius});
+    function effect(kind,x,y,endX,endY,color,ttl,radius=0,source) {
+      effects.push({kind,x,y,endX,endY,color,ttl,total:ttl,radius,source});
     }
     function strike() {
       if(player.cool>0 || !alive || finished)return;
@@ -125,7 +125,7 @@
       ally.cool=ally.interval*(boosted && ally.key!=='lovity' ? .85 : 1);
       const heavy=ally.key==='cruelity' && ally.shots%4===0;
       enemy.hp-=ally.damage*(heavy?2.5:1);enemy.hit=.13;
-      effect('shot',ally.x,ally.y,enemy.x,enemy.y,ally.color,.18);
+      effect('shot',ally.x,ally.y,enemy.x,enemy.y,ally.color,.18,0,ally);
       if(heavy)effect('ring',enemy.x,enemy.y,0,0,ally.color,.3,36);
       if(ally.key==='lovity')enemy.slow=1.35;
       if(ally.key==='pumpkinity'){
@@ -227,8 +227,10 @@
         if(e.slow)ring(ctx,e.x,e.y,e.radius+1,'#93e4eb');
       }
       for(const a of allies){
-        art.hero(ctx,a.x,a.y,21,a.key);
-        ring(ctx,a.x,a.y,22,'#76dfbc',2);
+        const shot=effects.find(f=>f.source===a);
+        art.hero(ctx,a.x,a.y,21,a.key,'#76dfbc',shot && {
+          x:shot.x,y:shot.y,tx:shot.endX,ty:shot.endY,progress:1-shot.ttl/shot.total
+        });
       }
       art.hero(ctx,player.x,player.y,24,player.key);
       ring(ctx,player.x,player.y,25,player.hurt>0?'#eb736c':'#ffdc68',3);
@@ -238,7 +240,7 @@
       ctx.fillStyle='#fff0c1';ctx.fillText(name,player.x,player.y-42);
       bar(ctx,player.x,player.y-32,40,player.hp/player.maxHp,'#7ae6a6');
       for(const f of effects){
-        const phase=1-f.ttl/f.total;
+        const phase=motion && f.source ? .5 : 1-f.ttl/f.total;
         ctx.save();ctx.globalAlpha=Math.max(.15,1-phase);ctx.lineCap='round';
         if(f.kind==='shot'){
           const progress=Math.min(1,phase*1.35);

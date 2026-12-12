@@ -248,6 +248,7 @@
     const plan=tower.k===keys.cash?farm:LanternUnits.farm, tier=level(tower)-1;
     const amount=plan.income[tier];
     battle[wallet]+=amount;
+    window.VerityMotion?.emit(battle,tower,[tower.x,tower.y-24],battle.p2||tower.inf>0);
     if(wallet==='coins'&&paired)battle.cashHostIncome=(battle.cashHostIncome||0)+amount;
     if(tower.k==='santafarmity')SpecialVerityEffects.emit(battle,'parcelPay',[tower.x,tower.y]);
     effect(battle,{kind:'payment',life:1.1,point:[tower.x,tower.y],amount});

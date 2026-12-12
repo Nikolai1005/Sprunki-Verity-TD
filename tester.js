@@ -45,6 +45,7 @@
       const health=phaseTwo?650:240;
       G.bossityMinions.push({owner:unit,d:tot,hp:health,max:health,phaseTwo,hits:new Set()});
       bossityEffect('summon',pos(tot-15),phaseTwo);
+      window.VerityMotion?.emit(G,unit,pos(tot-15),phaseTwo);
     }
     G.bossityMinions=G.bossityMinions.filter(minion=>{
       if(!G.units.includes(minion.owner))return false;

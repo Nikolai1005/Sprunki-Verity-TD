@@ -117,6 +117,7 @@
       for (const enemy of victims) hit(enemy,energy/victims.length);
     } finally { battle.cu = previous; }
     SpecialVerityEffects.emit(battle,'remoteBarrage',muzzle(tower),{targets:hits,phase:true});
+    window.VerityMotion?.emit(battle,tower,hits[0],true);
   }
 
   function recordHit(battle,source,enemy,damage) {

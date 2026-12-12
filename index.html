@@ -925,16 +925,18 @@ body.ap-arena #modal {z-index:500}
   <div id="past-archive" hidden></div>
   <div id="past-flash" aria-hidden="true" hidden></div>
 </section>
+<script src="verity-motion-sync.js?v=1"></script>
+<script src="verity-motion.js?v=1"></script>
 <script src="winter-units.js?v=7"></script>
 <script src="lantern-units.js?v=2"></script>
 <script src="regular-dash-lash.js?v=1"></script>
 <script src="regular-angel.js?v=1"></script>
-<script src="regular-nerdity.js?v=1"></script>
+<script src="regular-nerdity.js?v=2"></script>
 <script src="regular-verity-units.js?v=2"></script>
 <script src="regular-verity-art.js?v=1"></script>
 <script src="ticket-limited-art.js?v=1.80.2"></script>
 <script src="ticket-limited.js?v=1.84.1"></script>
-<script src="adminity-units.js?v=1.84.3"></script>
+<script src="adminity-units.js?v=1.84.4"></script>
 <script src="vault-ticket-shop.js?v=1.83.1"></script>
 <script>
 var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),C=40,G=null,cur='menu',prev='menu';
@@ -1240,6 +1242,7 @@ function upd(dt){
    if(vessel){
      vessel.po=1;vessel.pt=0;vessel.hp*=2;vessel.max*=2;u.po=vessel;
      ClassicVerityEffects.add('bond',pos(vessel.d),{from:[u.x,u.y-4]});
+     window.VerityMotion?.emit(G,u,pos(vessel.d),P2);
      say('Demonity вселился во врага!');
      return;
    }
@@ -1249,7 +1252,7 @@ function upd(dt){
   G.cu=u;u.cd=t.rate*(G.units.some(function(l){return l.k=='lovity'&&l!==u&&Math.hypot(l.x-u.x,l.y-u.y)<90})?.85:1)*(lordN(u)?.8:1)*(u.deb>0?1.5:1)*(phN(u)?.7:1)*petC(u)*xC(u)*thCooldown(u)*(AdminityShop.boosts(u)?.90:1);u.n++;var p=pos(tg.d),m=P2?2.5*(hwPh()=='mid'?1.5:1):1,d=t.dmg*m*(lordN(u)?1.15:1)*petD(u)*xD(u)*prD(u)*thAura(u)*thAttackFactor();
   const customShot=RegularVerityUnits.units[u.k]||u.k==='gingerbreadity'||TH_UNITS[u.k]||WinterUnits.units[u.k]||u.k==='monster'||u.k==='reaper'||u.k==='skel'||u.k==='raidverity'||
     (P2&&(u.k==='batv'||u.k==='verity'))||(u.k==='1x1xty'&&RiftReward.phase(u,P2)!==1);
-  if(!customShot)G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
+  if(!customShot&&!window.VerityMotion?.supports(u.k))G.shots.push({a:u.x,b:u.y,c:p[0],e:p[1],t:.12,col:t.col});
   if(u.k=='cruelity'){
     const critical=u.n%4===0;
     if(critical)d*=2.5;
@@ -1429,7 +1432,7 @@ function upd(dt){
       for(const enemy of volley){
         const [ex,ey]=pos(enemy.d);
         ClassicVerityEffects.add('bat',[ex,ey],{from:[u.x,u.y-4]});
-        G.shots.push({a:u.x,b:u.y,c:ex,e:ey,t:.1,col:t.col});
+        if(!window.VerityMotion)G.shots.push({a:u.x,b:u.y,c:ex,e:ey,t:.1,col:t.col});
         hit(enemy,d/m*1.6);
       }
     }else{
@@ -1492,6 +1495,7 @@ function upd(dt){
     ClassicVerityEffects.add('burst',p,{from:[u.x,u.y-4],color:t.col});
   }
   else hit(tg,d);
+  window.VerityMotion?.emit(G,u,p,P2);
   apElementAttack(u,p,d);
  });
  G.cu=null;RegularVerityUnits.step(G,dt);RiftReward.tick(dt);
@@ -1675,9 +1679,11 @@ function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.iceExpedition)IceEx
     x.fillStyle='rgba(0,0,0,.25)';x.fillRect(u.cx*C+4,u.cy*C+34,C-8,4);x.fillStyle='#6b4a2b';x.fillRect(u.cx*C+4,u.cy*C+22,C-8,14);x.fillStyle='#4aa83a';x.fillRect(u.cx*C+4,u.cy*C+20,C-8,6);
   }
   if(u.k==='speedity'&&window.SpecialVerityEffects?.dashing(G,u))return;
+  const posed=window.VerityMotion?.pose(x,G,u);
   var im=(u.k=='gumity'&&!p2&&u.gf&&IM['gumity_f'+u.gf])?IM['gumity_f'+u.gf]:IM[u.k+(u.k==='1x1xty'?RiftReward.phase(u,p2):p2?2:1)];if(G.key=='harvest'&&TH_PORTRAITS[u.k+(p2?2:1)]){thDrawTowerPortrait(u,p2)}else if(u.k=='monster'&&SPRI.complete&&SPRI.naturalWidth){var fh=70,fw=fh*SFW/SFH,bb=Math.sin(Date.now()/420+u.cx*1.7)*1.2;x.globalAlpha=G.cool>0||u.po?.45:1;x.drawImage(SPRI,(p2?7:6)*SFW,0,SFW,SFH,u.x-fw/2,u.cy*C+25-fh+bb,fw,fh);x.globalAlpha=1}else if(im&&im.complete&&im.naturalWidth){x.globalAlpha=G.cool>0||u.po?.45:1;x.drawImage(im,u.x-18,u.y-26,36,36);x.globalAlpha=1;}else{x.fillStyle=G.cool>0?'#777':(p2?'#c4161c':t.col);x.beginPath();x.arc(u.x,u.y-4,15,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();face(u,p2,26)}
   if(u.k=='pumpkinity'){x.fillStyle='#2b7a2b';x.fillRect(u.x-2,u.y-24,4,6)}
   skinD(u,p2);
+  if(posed)x.restore();
   if(u.k==='cadentity')drawCadentityCharge(u,p2);
  });
  G.shots.forEach(function(s){x.strokeStyle=s.col;x.lineWidth=3;x.beginPath();x.moveTo(s.a,s.b-4);x.lineTo(s.c,s.e);x.stroke()});
@@ -1685,6 +1691,7 @@ function draw(){if(G.past)PastMachine.drawBoard(x);else if(G.iceExpedition)IceEx
   x.fillStyle='#fff';x.fillRect(p[0]-r*.5,p[1]-r*.25,r*.25,r*.25);x.fillRect(p[0]+r*.25,p[1]-r*.25,r*.25,r*.25);
   if(e.boss){x.fillStyle='#ffd21f';x.fillRect(p[0]-14,p[1]-r-10,28,8);if(G.d.boss.final){x.save();x.strokeStyle='#ffd978';x.lineWidth=3;x.beginPath();x.arc(p[0],p[1],r-4,0,7);x.stroke();x.fillStyle='#fff4d2';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(Math.ceil(e.hp)+' HP',p[0],p[1]+r+13);x.restore()}}
   x.fillStyle='#000';x.fillRect(p[0]-r,p[1]-r-8,r*2,4);x.fillStyle=e.po?'#c08cff':e.boss?'#ff5a5a':'#4cd04c';x.fillRect(p[0]-r,p[1]-r-8,r*2*Math.max(0,e.hp/e.max),4);x.globalAlpha=1});
+ window.VerityMotion?.draw(x,G);
  window.HackerVerityEffects?.draw(x,G,pos);
  WinterUnits.drawEffects?.(x,G);
  window.ClassicVerityEffects?.draw(x,G);
@@ -3776,7 +3783,7 @@ function obUpd(u,dt){var P2=(G.p2&&G.cool<=0)||u.inf>0,s=syn(u);if(u.obD==null||
  if(s.sa){var c0=[u.x,u.y];G.en.forEach(function(e){var q=pos(e.d);if(Math.hypot(q[0]-c0[0],q[1]-c0[1])<=s.sa[0]&&(!(e.sl>0)||e.slp<s.sa[1])){e.sl=Math.max(e.sl||0,.2);e.slp=s.sa[1]}})}
  if(st=='home'){obHome(u);if(u.obD==null||u.obCd>0||G.cool>0||u.curse>0)return;var trig=G.en.some(function(e){return!e.dead&&!e.po&&e.d<u.obD&&u.obD-e.d<110});if(!trig)return;u.ob='jump';u.obT=0;u.obF=[u.x,u.y];u.obP=pos(u.obD);return}
  if(st=='jump'||st=='back'){u.obT+=dt;var k=Math.min(1,u.obT/.35),a=st=='jump'?u.obF:u.obP,b=st=='jump'?u.obP:[(u.cx+.5)*C,(u.cy+.5)*C];u.x=a[0]+(b[0]-a[0])*k;u.y=a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*34;
-  if(k>=1){if(st=='back'){u.ob='home';obHome(u);u.obCd=8;return}u.ob='wall';var mx=(400+40*G.wave)*(1+s.wh);u.wl2={hp:mx,max:mx,t:6};var D=TY.obesity.dmg*3*(P2?2:1)*xD(u)*petD(u);G.en.forEach(function(e){if(e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<60){hit(e,D);if(!e.dead)e.stun=Math.max(e.stun||0,e.boss?.3:1)}});specialVerityEffect('impact',[u.x,u.y],{phase:P2});if(P2)u.crack={x:u.x,y:u.y,t:3};tone(80,.3,'square',.07,40)}return}
+  if(k>=1){if(st=='back'){u.ob='home';obHome(u);u.obCd=8;return}u.ob='wall';var mx=(400+40*G.wave)*(1+s.wh);u.wl2={hp:mx,max:mx,t:6};var D=TY.obesity.dmg*3*(P2?2:1)*xD(u)*petD(u);G.en.forEach(function(e){if(e.dead||e.po)return;var q=pos(e.d);if(Math.hypot(q[0]-u.x,q[1]-u.y)<60){hit(e,D);if(!e.dead)e.stun=Math.max(e.stun||0,e.boss?.3:1)}});specialVerityEffect('impact',[u.x,u.y],{phase:P2});window.VerityMotion?.emit(G,u,[u.x,u.y],P2);if(P2)u.crack={x:u.x,y:u.y,t:3};tone(80,.3,'square',.07,40)}return}
  if(st=='wall'){var w=u.wl2;w.t-=dt;G.en.forEach(function(e){if(e.dead||e.po)return;if(e.d>=u.obD-14&&e.pd!=null&&e.pd<=u.obD-12){var fast=['runner','bat','mini','bug'].indexOf(e.ty)>=0;e.blk=(e.blk||0)+dt;var lim=e.boss?2:fast?2:99;if(e.blk<lim){e.d=u.obD-13;w.hp-=(e.boss?45:e.ty=='tank'?16:8)*dt;hit(e,(TY.obesity.dmg*.4+(s.wb?15:0))*dt)}}});
   G.en.forEach(function(e){if(e.d<u.obD-30)e.blk=0});
   (G.units||[]).forEach(function(l){if(l.k=='lovity'&&Math.hypot(l.x-u.x,l.y-u.y)<130)w.hp=Math.min(w.max,w.hp+w.max*.04*dt)});
@@ -3861,6 +3868,7 @@ function coSnap(){var s={k:G.key,w:G.wave,past:G.past?PastMachine.snapshot():und
  winterVisual:WinterUnits.visualSnapshot?.(G)||undefined,
  hackerVisual:window.HackerVerityEffects?.snapshot(G),
  classicVisual:window.ClassicVerityEffects?.snapshot(G),
+ motion:window.VerityMotionSync?.snapshot(G),
  thVisual:window.ThanksgivingEffects?.snapshot(G),
  specialVerityVisual:window.SpecialVerityEffects?.snapshot?.(G),
  simonityVisual:simonitySnapshot(),
@@ -4056,6 +4064,7 @@ function coApplySnap(s){var now=Date.now(),dtS=CO.lt?Math.max(.2,(now-CO.lt)/100
  WinterUnits.applyVisualSnapshot?.(G,s.winterVisual);
  window.HackerVerityEffects?.receive(G,s.hackerVisual);
  window.ClassicVerityEffects?.receive(G,s.classicVisual);
+ window.VerityMotionSync?.receive(G,s.motion);
  window.ThanksgivingEffects?.applySnapshot(G,s.thVisual);
  window.SpecialVerityEffects?.receive?.(G,s.specialVerityVisual);
  applySimonitySnapshot(s.simonityVisual);
@@ -5062,6 +5071,7 @@ function pressityOrigin(unit){
           }
         }
         if(hitAny){
+          window.VerityMotion?.emit(G,unit,origin,phase);
           apElementAttack(unit,origin,damage);
           if(SND)tone(90,.12,'square',.05,60);
         }
@@ -9835,7 +9845,7 @@ function lrSceneCage(c,t){
 <script src="boss-rush.js?v=1.77-mastery"></script>
 <script src="round-upgrades.js?v=1.82.1"></script>
 <script src="battle-tutorial.js?v=1.83.6"></script>
-<script src="tester.js?v=1.84.2"></script>
+<script src="tester.js?v=1.84.3"></script>
 <script src="past-machine-art.js?v=1.79"></script>
 <script src="rift-finale.js?v=1.81.1"></script>
 <script src="past-machine-battle.js?v=1.84.1"></script>
@@ -9849,11 +9859,11 @@ function lrSceneCage(c,t){
 <script src="timeline.js?v=1.83.1"></script>
 <script src="winter-progress.js?v=7"></script>
 <script src="lantern-ledger.js?v=5"></script>
-<script src="lantern-art.js?v=3"></script>
-<script src="lantern-battle.js?v=2"></script>
+<script src="lantern-art.js?v=4"></script>
+<script src="lantern-battle.js?v=3"></script>
 <script src="lantern-online.js?v=1"></script>
 <script src="lantern-house-map.js?v=1"></script>
-<script src="lantern-assault-battle.js?v=1"></script>
+<script src="lantern-assault-battle.js?v=2"></script>
 <script src="lantern-assault-online.js?v=1"></script>
 <script src="lantern-assault-run.js?v=1"></script>
 <script src="lantern-event.js?v=3"></script>
